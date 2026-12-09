@@ -1230,6 +1230,20 @@ body.bmOn .chatbar,body.bmOn #chatBar,body.bmOn #fsChat{display:none!important}
 
 .slot:has(#rsetIn){display:none!important}
 #expandBox,h3:has(+#expandBox),#decoBtn,.lbboard.hide~.lbchat{display:none!important}
+#bmPanel.mini{width:auto;max-width:calc(100% - 20px);padding:6px 8px;border-radius:999px;max-height:none}
+#bmPanel .bmMini{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+#bmPanel .bmCur{font-size:13px;font-weight:700;padding:0 6px;white-space:nowrap}
+#bmPanel .bmCur i{font-style:normal;color:#ffd23b;font-weight:600;font-size:12px}
+#bmPanel.mini button{border-radius:999px}
+#bmPanel button{white-space:nowrap}
+@media(pointer:fine){#bmPanel.mini{bottom:74px}}
+@media(pointer:coarse){#bmPanel.mini{top:106px;bottom:auto;left:8px;right:8px;width:auto;transform:none;border-radius:14px}#bmPanel .bmWhere{display:none}#bmPanel:not(.mini) .bmTools button{padding:4px 7px}}
+@media(min-width:900px) and (pointer:fine){#bmPanel:not(.mini){left:84px;transform:none;top:118px;bottom:86px;width:350px;max-height:none;grid-template-rows:auto auto 1fr auto auto;align-content:start}
+#bmPanel:not(.mini) .bmItems{max-height:none;grid-template-columns:repeat(2,minmax(0,1fr))}
+#bmPanel:not(.mini) .bmTools{margin-left:0}
+#bmPanel:not(.mini) .bmTabs{flex-wrap:wrap}
+#bmPanel:not(.mini) .bmB div{margin-left:0;flex-wrap:wrap}}
+@media(pointer:coarse){#bmPanel:not(.mini){max-height:44vh}#bmPanel:not(.mini) .bmItems{max-height:20vh}}
 #bmPanel .bmSeg{display:inline-flex;gap:2px;background:rgba(255,255,255,.08);border-radius:10px;padding:2px}#bmPanel .bmSeg button{border:0}.dsRow{display:flex;flex-wrap:wrap;gap:6px}.dsRow button{padding:6px 10px;border-radius:9px}.dsRow button.on{outline:3px solid #2f55e4}.dsRow .sw{width:30px;height:30px;padding:0;border:1px solid rgba(0,0,0,.2)}
 </style>
 
@@ -4516,7 +4530,7 @@ function bmPaintIn(b,spots){const A=tArr(b.i);const k=BM.item;const v=IFLR.index
 /* 끌어서 칠하기 · 쌓기 */
 function bmDragHandlers(cv){if(cv._bmDrag)return;cv._bmDrag=1;
   const pick=e=>{const r=cv.getBoundingClientRect();R3.ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),R3.camera);return rayFloor()};
-  cv.addEventListener('pointerdown',e=>{if(!BM.on||!BM.brush||e.button>0||!e.isPrimary)return;const C=bmCtx();const blk=C.k==='out'&&BM.cat==='blk';const fl=C.k==='in'&&BM.cat==='iflr'&&canEditB(C.b);if(!blk&&!fl)return;if(BM.mode==='sell')return;e.stopImmediatePropagation();e.preventDefault();const h=pick(e);if(!h)return;BM.drag={blk,b:C.b,list:[],seen:new Set(),y0:h.vhit?h.vhit.L:0};bmDragAdd(h);try{cv.setPointerCapture(e.pointerId)}catch(_){}},true);
+  cv.addEventListener('pointerdown',e=>{if(!BM.on||!BM.brush||e.button>0||!e.isPrimary||(BM.idle&&!BM.mini))return;const C=bmCtx();const blk=C.k==='out'&&BM.cat==='blk';const fl=C.k==='in'&&BM.cat==='iflr'&&canEditB(C.b);if(!blk&&!fl)return;if(BM.mode==='sell')return;e.stopImmediatePropagation();e.preventDefault();const h=pick(e);if(!h)return;BM.drag={blk,b:C.b,list:[],seen:new Set(),y0:h.vhit?h.vhit.L:0};bmDragAdd(h);try{cv.setPointerCapture(e.pointerId)}catch(_){}},true);
   cv.addEventListener('pointermove',e=>{if(!BM.drag)return;e.stopImmediatePropagation();const h=pick(e);if(h)bmDragAdd(h)},true);
   const up=e=>{if(!BM.drag)return;e.stopImmediatePropagation();const D=BM.drag;BM.drag=null;if(D.prev){for(const m of D.prev)m.parent&&m.parent.remove(m)}if(D.blk)bmBlockAt(D.list);else{const spots=D.list.map(h=>{const c=w2c(D.b,h.point.x,h.point.z);return{i:c.i,j:c.j}}).filter(s=>{const Dm=bDims(D.b);return s.i>=0&&s.j>=0&&s.i<Dm.cw&&s.j<Dm.cd});bmPaintIn(D.b,spots)}};
   cv.addEventListener('pointerup',up,true);cv.addEventListener('pointercancel',up,true)}
@@ -4578,6 +4592,34 @@ function wAprBuild(){const w=wData();const A=new Map();if(w)for(const b of w.b){
 {const _o=outValid;outValid=function(s,skip,isB){const e=_o(s,skip,isB);if(e)return e;const w=wData();if(!W.apr)wAprBuild();const A=W.apr;const me=isB?(BM.carryB?BM.carryB.i:s.bid):null;
   for(let j=s.j;j<s.j+s.fd;j++)for(let i=s.i;i<s.i+s.fw;i++){const o=A.get(i+','+j);if(o&&o!==me)return'건물 입구 앞은 비워 주세요'}
   if(isB){const occ=W.occ||new Set();for(const[i,j]of aprCells(s.i,s.j,s.fw,s.fd,s.r??0)){if(i<1||j<1||i>=w.NB-1||j>=w.NB-1)return'입구 앞이 땅 밖으로 나가요';if(occ.has(i+','+j)&&!(skip&&skip.has(i+','+j)))return'입구 앞에 다른 것이 있어요'}}return null}}
+/* ---- 건설창: 고르면 작은 막대로 접힘 · 완료/목록 누르면 다시 펼침 ---- */
+function bmCurName(){if(BM.carryB)return'✋ '+esc(bName(BM.carryB))+' 옮기는 중';if(BM.carry)return'✋ '+esc(BI[BM.carry.k].n)+' 옮기는 중';if(BM.carryEnt)return'🚪 입구 옮기는 중';if(BM.mode==='sell')return'💰 되팔기 · 팔 것을 누르세요';
+  if(BM.cat==='blk'){const b=VB[BM.blk]||{};return BM.tool==='dig'?'⛏️ 파기':`<span class="bmSw" style="display:inline-block;width:16px;height:16px;vertical-align:-3px;background:linear-gradient(90deg,${b.t} 60%,${b.s} 60%)"></span> ${esc(b.n||'')} ${BM.tool==='paint'?'로 바꾸기':'쌓기'} <i>${bmFmtP(BM.tool==='paint'?Math.round((b.p||0)/2):b.p)}</i>`}
+  const d=BI[BM.item];return d?`${esc(d.n)} <i>${bmFmtP(d.p)}</i>`:'놓을 것을 골라 주세요'}
+function bmMiniHTML(){const mob=matchMedia('(pointer:coarse)').matches;const carry=BM.carry||BM.carryB||BM.carryEnt;
+  return `<div class="bmMini"><span class="bmCur">${bmCurName()}</span>
+   ${BM.cat==='blk'&&!carry&&BM.mode!=='sell'?`<span class="bmSeg"><button data-mt="place" class="${BM.tool==='place'?'on':''}">🧱</button><button data-mt="dig" class="${BM.tool==='dig'?'on':''}">⛏️</button><button data-mt="paint" class="${BM.tool==='paint'?'on':''}">🖌️</button></span><button id="bmMBrush" class="${BM.brush?'on':''}" title="끌어서 여러 칸">✋${BM.brush?' 끌기':''}</button>`:''}
+   ${BM.cat!=='blk'||carry?`<button id="bmMRot">🔄${mob?'':' 회전'}</button>`:''}<button id="bmMUndo"${W.undo.length?'':' disabled'}>↩️${mob?'':' 되돌리기'}</button>
+   ${mob&&BM.pend?`<button id="bmMOk" class="p">✅ 여기에 ${BM.mode==='sell'?'팔기':'놓기'}</button>`:''}
+   <button id="bmMList">📂 목록</button><button id="bmMDone" class="p">완료</button></div>`}
+{const _r=bmRender;bmRender=function(){_r();const el=$('#bmPanel');if(!el)return;
+  if(!el._mini){el._mini=1;el.addEventListener('click',e=>{if(e.target.closest('[data-it],[data-blk],[data-tool]'))BM.mini=true;if(e.target.closest('[data-bm="sell"]'))BM.mini=true},true)}
+  if(BM.carry||BM.carryB||BM.carryEnt)BM.mini=true;
+  if(!BM.on){el.classList.remove('mini');return}
+  el.classList.toggle('mini',!!BM.mini);if(!BM.mini)return;
+  el.innerHTML=bmMiniHTML();const q=s=>el.querySelector(s);
+  el.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{BM.tool=b.dataset.mt;BM.mode='place';bmRender()});
+  if(q('#bmMBrush'))q('#bmMBrush').onclick=()=>{BM.brush=!BM.brush;bmRender()};
+  if(q('#bmMRot'))q('#bmMRot').onclick=bmRotate;q('#bmMUndo').onclick=bmUndo;
+  if(q('#bmMOk'))q('#bmMOk').onclick=()=>{const p=BM.pend;BM.pend=null;if(p)bmAct(p);bmRender()};
+  q('#bmMList').onclick=()=>{BM.mini=false;bmRender()};
+  q('#bmMDone').onclick=()=>{BM.mini=false;BM.idle=true;BM.pend=null;bmCancelCarry();if(BM.mode==='sell')BM.mode='place';if(BM.cat!=='blk')BM.item=null;bmGhostOff();bmRender()}}}
+{const _t=bmToggle;bmToggle=function(o){BM.mini=false;BM.idle=true;_t(o)}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&BM.on&&BM.mini&&!(BM.carry||BM.carryB||BM.carryEnt)){BM.mini=false;bmGhostOff();bmRender()}},true);
+/* 완료 뒤에는 아무것도 안 놓임 (놓인 것 클릭해서 들기만) */
+{const _c=bmClick;bmClick=function(h,e){if(BM.idle&&!BM.mini&&!(BM.carry||BM.carryB||BM.carryEnt)){const T=h&&bmTarget(h);if(!T)return;const pk=T.C.k==='out'?bmPickOut(T.v):T.C.k==='in'?bmPickIn(T.C.b,T.x,T.z):null;if(!pk){if(!bmClick.tt||Date.now()-bmClick.tt>4000){bmClick.tt=Date.now();toast('👇 목록에서 놓을 블럭이나 물건을 먼저 골라 주세요')}return}if(T.C.k==='out'&&!bmCanTouch(pk))return;if(T.C.k==='in'&&!canEditB(T.C.b))return;BM.idle=false;bmLift(pk);return}return _c(h,e)}}
+{const _h=bmHover;bmHover=function(h){if(BM.idle&&!BM.mini&&!(BM.carry||BM.carryB||BM.carryEnt)){bmGhostOff();return}return _h(h)}}
+{const _r=bmRender;bmRender=function(){if(BM.mini)BM.idle=false;_r()}}
 
 function init3D(){
   if(R3)return;if(!window.THREE){$('#hint3').textContent='3D 엔진을 불러오지 못했어요 (인터넷 연결 필요)';return}
@@ -5670,7 +5712,7 @@ function renderFStore(){const el=$('#fstore');if(!el)return;const show=!!(deco&&
   bindStore('#fstore',renderFStore);$('#fsX').onclick=()=>$('#decoBtn').click()}
 
 /* ===== 첫 화면 (로그인 후 로비) ===== */
-const PATCH=[['v61','블럭 캐릭터 · 건물 레벨마다 외관이 달라짐 · 판 땅이 보이게 · 회사 만들 때 채팅창 튀어나오던 문제'],['v60','블럭 월드: 마인크래프트 + 동물의 숲 · 50cm 블럭 땅 파기/쌓기 · 계단·사다리 · 나노블럭 건물·가구 · 건물 외관 꾸미기 · 개인 집 · 시설 건물 · 되돌리기 · 전체 초기화'],['v57','2단계: 물건·건물을 클릭해서 들고 옮기기(반투명 미리보기) · 직원이 빈 책상을 내 자리로 등록 · 등록된 자리는 못 팖 · 복권방 건물 · 입구 위치 · 건물 디자인 · 기능 가구 24종 추가'],['v56','자유 건설 모드: 빈 땅에서 건물 · 바닥 · 벽 · 가구 · 조경을 직접 사서 회사를 키워요 · 직급 이름 직접 정하기 · 회사 컨셉 삭제 · 전체 초기화'],['v55','컨셉마다 본관 · 복지동 · 은행 · 증권사 · 카지노 · 복권방을 새로 지음 · 건물 모양과 지붕 이름표 · 입구/출구 빛 표시 · 맵 버그 수정'],['v54','건물마다 안으로 들어가는 연출 · 장소 채팅 / 전체 채팅 · 회사 캠퍼스 · 은행 · 카지노 건물 · 터치 이동 수정'],['v53','컨셉마다 전용 야외 맵 9종 (부대 · 학교 · 연구소 · 병원 · 시청 · 카페 · 방송국 · 길드 · 스타트업) · 미니게임 · 컨셉 의상 26종'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
+const PATCH=[['v62','건설창: 고르면 작은 막대로 접히고 완료 누르면 다시 펼쳐짐 · PC에선 왼쪽에 세로로'],['v61','블럭 캐릭터 · 건물 레벨마다 외관이 달라짐 · 판 땅이 보이게 · 회사 만들 때 채팅창 튀어나오던 문제'],['v60','블럭 월드: 마인크래프트 + 동물의 숲 · 50cm 블럭 땅 파기/쌓기 · 계단·사다리 · 나노블럭 건물·가구 · 건물 외관 꾸미기 · 개인 집 · 시설 건물 · 되돌리기 · 전체 초기화'],['v57','2단계: 물건·건물을 클릭해서 들고 옮기기(반투명 미리보기) · 직원이 빈 책상을 내 자리로 등록 · 등록된 자리는 못 팖 · 복권방 건물 · 입구 위치 · 건물 디자인 · 기능 가구 24종 추가'],['v56','자유 건설 모드: 빈 땅에서 건물 · 바닥 · 벽 · 가구 · 조경을 직접 사서 회사를 키워요 · 직급 이름 직접 정하기 · 회사 컨셉 삭제 · 전체 초기화'],['v55','컨셉마다 본관 · 복지동 · 은행 · 증권사 · 카지노 · 복권방을 새로 지음 · 건물 모양과 지붕 이름표 · 입구/출구 빛 표시 · 맵 버그 수정'],['v54','건물마다 안으로 들어가는 연출 · 장소 채팅 / 전체 채팅 · 회사 캠퍼스 · 은행 · 카지노 건물 · 터치 이동 수정'],['v53','컨셉마다 전용 야외 맵 9종 (부대 · 학교 · 연구소 · 병원 · 시청 · 카페 · 방송국 · 길드 · 스타트업) · 미니게임 · 컨셉 의상 26종'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
 function showLanding(){const el=$('#landing');if(!el||KICK||!SESSION)return;if(!el.classList.contains('hide')){renderLanding();return}LBY.step='ch';LBY.busy=null;LBY.ch=chanPref();el.classList.remove('hide');document.body.classList.add('landing-on');bgStart();renderLanding();(async()=>{try{if(!ONLINE_ACCT)return;if(!Net.c&&!await ensureConn())return;lobbySub();Net.c.publish(LOBBY+'who','{}');lpSend();lbRefresh()}catch(e){}})()}
 setInterval(()=>{if(landingOn())lbRefresh()},3000);
 function hideLanding(){const el=$('#landing');if(el)el.classList.add('hide');document.body.classList.remove('landing-on')}
