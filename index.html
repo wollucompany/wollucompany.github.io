@@ -1174,6 +1174,18 @@ body.fs .fsl{z-index:11}
  #fake .rib #fakeSearch,#fake .rib>span[style]{display:none}
  #fake .rib{padding-right:50px}
 }
+
+/* v52: 오른쪽 위 돈 칸 한 줄 고정 */
+body.fs .fsr .stat{flex-wrap:nowrap!important;white-space:nowrap}
+body.fs .fsr .stat>*{flex:none}
+body.fs .fsr .stat #corpChip{max-width:15em;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+body.fs .fsr .stat .wage,body.fs .fsr .stat #rank{white-space:nowrap}
+body.fs .fsr .stat .stam>span:first-child{display:none}
+body.fs .fsr .stat #hideBtn .k{display:none}
+@media(min-width:901px){body.fs .fsr{max-width:calc(100% - 460px)}}
+@media(max-width:1700px){body.fs .fsr .stat #rank{display:none!important}}
+@media(max-width:1450px){body.fs .fsr .stat #corpChip{display:none!important}}
+@media(max-width:1150px){body.fs .fsr .stat #wage{display:none!important}}
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -2457,7 +2469,7 @@ function connectAll(){return new Promise((res,rej)=>{if(!window.mqtt)return rej(
   const st=t=>{try{$('#roomSt').textContent=t}catch(e){}};st('서버 연결 중…');
   const start=i=>{if(i>=BROKERS.length)return;started++;let c;try{c=mqtt.connect(BROKERS[i],{clientId:'lupa_'+CID+'_'+i,connectTimeout:6000,reconnectPeriod:4000,keepalive:60,clean:true})}catch(e){return}F.add(c);c.once('connect',()=>{if(!ok){ok=true;res(F)}})};
   start(0);start(1);
-  setTimeout(()=>{if(!ok)start(2)},5000);
+  setTimeout(()=>start(2),3000);
   setTimeout(()=>{if(!ok){F.end(true);rej('all')}},16000)})}
 const WAITERS=new Map();
 function fetchRetained(topic,ms=3000){return new Promise(res=>{if(!Net.c)return res(null);let t;const done=v=>{if(WAITERS.get(topic)!==done)return;WAITERS.delete(topic);clearTimeout(t);if(!Net.base||!topic.startsWith(Net.base)){try{Net.c.unsubscribe(topic)}catch(e){}}res(v||null)};t=setTimeout(()=>done(null),ms);WAITERS.set(topic,done);try{Net.c.subscribe(topic,{qos:0})}catch(e){done(null)}})}
@@ -5482,7 +5494,9 @@ function kicked(){if(KICK)return;KICK=true;try{if(joined){try{Net.pub('bye',{})}
   document.body.insertAdjacentHTML('beforeend',`<div id="kickOv"><div class="kcard"><div class="kic">🔐</div><h2>다른 곳에서 로그인했어요</h2><p>같은 아이디로 다른 기기나 창에서 접속해서<br>여기서는 자동으로 로그아웃됐어요.</p><p class="mute">한 아이디는 한 곳에서만 쓸 수 있어요. 내가 한 게 아니라면 비밀번호를 바꿔 주세요.</p><button class="p" id="kickRe">다시 로그인</button></div></div>`);
   $('#kickRe').onclick=()=>location.reload()}
 /* 연결 끊김 표시 */
-setInterval(()=>{const off=!!(ONLINE_ACCT&&Net.c&&!Net.c.connected&&!KICK);document.body.classList.toggle('netoff',off)},1500);
+let offSince=0;setInterval(()=>{const off=!!(ONLINE_ACCT&&Net.c&&!Net.c.connected&&!KICK&&navigator.onLine!==false||(ONLINE_ACCT&&navigator.onLine===false));if(!off){offSince=0;document.body.classList.remove('netoff');return}if(!offSince)offSince=Date.now();if(Date.now()-offSince>9000&&document.visibilityState==='visible')document.body.classList.add('netoff')},1000);
+addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!Net.c)return;offSince=0;try{for(const c of Net.c.cs||[])if(!c.connected&&!c.reconnecting)c.reconnect()}catch(e){}});
+addEventListener('online',()=>{try{for(const c of (Net.c&&Net.c.cs)||[])if(!c.connected)c.reconnect()}catch(e){}});
 /* 게임 중 Enter → 채팅 입력 */
 addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!FSon()||WIN||KICK)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT|BUTTON/.test(a.tagName))return;if($('#modal')&&!$('#modal').classList.contains('hide'))return;const i=$('#chatIn');if(!i)return;e.preventDefault();if(mobileUI())setChatOpen(true);i.focus()});
 function openHelp(){openModal(`<h2>❓ 조작법</h2><div class="hlp">
