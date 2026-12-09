@@ -1233,8 +1233,8 @@ body.bmOn .chatbar,body.bmOn #chatBar,body.bmOn #fsChat{display:none!important}
 #bmPanel .bmSeg{display:inline-flex;gap:2px;background:rgba(255,255,255,.08);border-radius:10px;padding:2px}#bmPanel .bmSeg button{border:0}.dsRow{display:flex;flex-wrap:wrap;gap:6px}.dsRow button{padding:6px 10px;border-radius:9px}.dsRow button.on{outline:3px solid #2f55e4}.dsRow .sw{width:30px;height:30px;padding:0;border:1px solid rgba(0,0,0,.2)}
 </style>
 
-<script src="three.min.js"></script>
-<script src="fakemqtt.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 (()=>{
 {
@@ -6857,8 +6857,6 @@ $('#lgF').onsubmit=async e=>{e.preventDefault();const id=$('#lgId').value.trim()
 if(SESSION&&!ONLINE_ACCT)setTimeout(showLanding,40);if(!SESSION){$('#login').classList.remove('hide');setTimeout(()=>{try{bgStart()}catch(e){}$('#lgId').focus()},100)}else setTimeout(showLanding,40);
 cloudBoot();
 
-
-window.__t={get G(){return G},get S(){return S},get me3(){return me3},get HOST(){return HOST},get GM(){return GM},teleport,zoneActs:id=>zoneActs(id),walk:(x,z)=>walkTo(x,z,'t'),charSvg,makeAvatar,ITEMS,EMOS,doEmote,makeFurn,FURN,GAMES,missionHit,misToday,buffLine,zoneBuff,applyDonation,profileChanged,hostMove,openGame,H_START,renderPlay,CID,get AV(){return AV},heal,cool,ART,itemPreview,BG,R3:()=>R3,MAILBOX,openCompose,mySpeed,makeRide,uid,riding,openBoss,openMeeting,MTS:()=>MTS,MT:()=>MT,zoneActs2:id=>zoneActs(id),PERF,renderEv,openDM,DMS:()=>[...DMS.entries()],isBoss:()=>G&&G.owner===uid,setMyName,openMail,MAILBOX2:()=>[...MAILBOX.values()],rnf:r=>rn(r),rideAnim,EMOS,STK,curP,trade:(...a)=>trade(...a),gainHint,curEvent,evHit,JOBRUN,markUse,tabF:(t)=>tab(t),moneyTab,buyItem,HP,seatSigF:i=>seatSig(i),SEATOBJ,seatMap:()=>seatMap(),mySeat:()=>mySeat(),PSEAT,startPlace,furnPlaceAt,furnCheck,get placing(){return placing},get deco(){return deco},seatAt,seatOwner,syncSeats,hpStartTake,hpCommit,get Homes(){return Homes},gPublish:()=>gPublish(),resign:c=>resign(c),get Net(){return Net},furnFoot,storeHTML,execReq:r=>execReq(r),DECO,makeDeco,cleanRoom2,goMySeat,sitAt,normF:o=>norm(o),showLandingF:()=>showLanding(),thumb3D,makeAvatarF:makeAvatar,visitHomeF:p=>visitHome(p),directoryF:()=>directory(),placeKey:(x,z)=>placeKey(x,z),wData:()=>wData(),zoneAtF:(x,z)=>{const q=zoneAt(x,z);return q?q.id:null},ZN:()=>ZONES.slice(0,8).map(q=>[q.id,q.x0,q.z0,q.x1,q.z1,!!q.wz]),curZ:()=>curZone(),BM:BM,bmToggle:o=>bmToggle(o),bmAct:h=>bmAct(h),VX:()=>VX,vRay:r=>vRay(r),vStand:(a,b,c,d)=>vStand(a,b,c,d),v2w:(a,b)=>v2w(a,b),w2v:(a,b)=>w2v(a,b),bmClick:h=>bmClick(h,{pointerType:'mouse'}),bmHover:h=>bmHover(h),vGet:(a,b,c)=>vGet(a,b,c),bmBlockAt:l=>bmBlockAt(l),bmNewBuilding:k=>bmNewBuilding(k),bmBuyHouse:()=>bmBuyHouse(),bmUndo:()=>bmUndo(),seatOwner:i=>seatOwner(i),wRebuild:()=>wRebuild(),bOrigin:b=>bOrigin(b),bEnt:b=>bEnt(b),t2w:(i,j)=>t2w(i,j),Gf:()=>G,SYSL:()=>SYSL,RM:(x,z)=>RM(x,z),PLACES:()=>PLACES,ZB:()=>ZB,DOORS:()=>CMS._doors,doorGo:id=>doorGo(id),walkTo:(x,z)=>walkTo(x,z),lobbySubF:()=>lobbySub(true),CMS,cmZonesSync:()=>cmZonesSync(),zoneActsF:id=>zoneActs(id),rebuild:()=>rebuild3D(),setTheme:t=>{G.rset=t},LPRES:()=>[...LPRES.values()],kicked:()=>kicked(),SESS:()=>SESS};window.__zb=id=>ZB[id];
 
 }
 })();
