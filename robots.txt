@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wollucompany.github.io/sitemap.xml
