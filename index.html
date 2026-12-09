@@ -1145,6 +1145,18 @@ body.landing-on .dmfab{z-index:177}
 body.netoff::after{content:'⚠️ 서버와 연결이 끊겼어요 · 다시 연결하는 중…';position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:350;background:#e5484d;color:#fff;font-size:13px;font-weight:700;padding:7px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(229,72,77,.4);pointer-events:none}
 .hlp{display:grid;gap:8px}.hlp div{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:start;font-size:14px;line-height:1.5}.hlp b{color:#2f55e4}
 @media(max-width:640px){.lbnav{gap:4px;margin-top:8px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.lbnav button{flex:none;padding:0 11px;min-height:34px}}
+/* v50.1 휴대폰 상단 돈 표시 간소화 */
+@media(max-width:900px){
+ body.fs .fsr{top:calc(54px + env(safe-area-inset-top));left:8px;right:auto;max-width:calc(100% - 66px);flex-wrap:nowrap}
+ body.fs .fsr .stat{flex-wrap:nowrap;gap:4px;padding:2px 3px 2px 11px;min-height:34px;max-width:100%;overflow:hidden}
+ body.fs .fsr .stat .wallet{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ body.fs .fsr .stat #wage,body.fs .fsr .stat #rank,body.fs .fsr .stat #corpChip,body.fs .fsr .stat .stam>span:first-child,body.fs .fsr .stat #hideBtn .k{display:none!important}
+ body.fs .fsr .stat .stam{display:flex;align-items:center;flex:none}body.fs .fsr .stat .stam .bar{width:34px;height:5px}
+ body.fs .fsr .stat button{min-height:28px!important;height:28px;min-width:28px!important;padding:0 6px!important;font-size:13px;flex:none}
+ body.fs .fsr #earnW.fsE{display:none!important}
+ body.fs .hud #zName,body.fs .hud #zBuff{display:none!important}
+ body.fs .monl{top:calc(56px + env(safe-area-inset-top))!important;right:8px!important}
+}
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
