@@ -1229,7 +1229,7 @@ body.bmOn .chatbar,body.bmOn #chatBar,body.bmOn #fsChat{display:none!important}
 @media(max-width:600px){#bmPanel .bmTools button{padding:5px 8px;font-size:12px}#bmPanel .bmTop{gap:4px 8px}#bmPanel .bmIt{min-height:46px;padding:6px}}
 
 .slot:has(#rsetIn){display:none!important}
-#expandBox,h3:has(+#expandBox),#decoBtn{display:none!important}
+#expandBox,h3:has(+#expandBox),#decoBtn,.lbboard.hide~.lbchat{display:none!important}
 #bmPanel .bmSeg{display:inline-flex;gap:2px;background:rgba(255,255,255,.08);border-radius:10px;padding:2px}#bmPanel .bmSeg button{border:0}.dsRow{display:flex;flex-wrap:wrap;gap:6px}.dsRow button{padding:6px 10px;border-radius:9px}.dsRow button.on{outline:3px solid #2f55e4}.dsRow .sw{width:30px;height:30px;padding:0;border:1px solid rgba(0,0,0,.2)}
 </style>
 
@@ -3447,7 +3447,7 @@ function cmBuild(add0){const th=THEME(),C0=CMI[th];if(!C0)return;const A=CMS[th]
   const mirrorB=(x,z,ry=0)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;g.add(box(1.2,.9,.06,'#dfe8f0',0,1.6,0));for(let i=0;i<8;i++){const a=i/8;const b=sph(.06,'#fff6c8',Math.cos(a*Math.PI*2)*.66,1.6+Math.sin(a*Math.PI*2)*.5,.05);b.material.emissive=new THREE.Color('#aaa060');g.add(b)}g.add(box(1.4,.06,.5,'#f2f2f2',0,1,.2));add(g)};
   const booth=(x,z,ry=0,c='#2a1f3d')=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;g.add(box(2.2,2.4,.1,c,0,1.2,-1.1));g.add(box(.1,2.4,2.2,c,-1.1,1.2,0));g.add(box(.1,2.4,2.2,c,1.1,1.2,0));const s=box(1,.6,.04,'#111',0,1.7,-1.04);s.material=new THREE.MeshBasicMaterial({color:'#ff3bd0'});g.add(s);g.add(box(1.6,.45,.6,'#4a3a6a',0,.25,.6));add(g)};
   const K={B,Cy,Sp,PL,solid,ob,wall,room,sign,post,tree,pine,bush,bench,lamp,table,stool,chair,bed,shelf,counter,flag,goal,hoop,target,sandbag,tire,car,barrel,crate,fountain,stage,spot,camRig,mic,piano,board,sofa,tv,locker,bunk,umb,crystal,anvil,forge,dummy,stall,helipad,espresso,oven,rocket,mri,iv,orLamp,beanbag,arcade,bookshelf,mirrorB,booth,add};
-  CMKIT=K;CMKIT.setAdd=f=>{add=f;K.add=f};if(FREE){PL(700,700,'#7fae6a',150,0,-.02).userData.cmfloor=1;for(let x=58;x<=242;x+=10){tree(x,-96,1.3);tree(x+5,96,1.4)}for(let z=-86;z<=86;z+=10){tree(58,z,1.3);tree(242,z+5,1.4)}return}
+  CMKIT=K;CMKIT.setAdd=f=>{add=f;K.add=f};if(FREE){for(let x=58;x<=242;x+=10){tree(x,-96,1.3);tree(x+5,96,1.4)}for(let z=-86;z<=86;z+=10){tree(58,z,1.3);tree(242,z+5,1.4)}return}
   /* 땅 · 길 · 울타리 */
   const a=AREAS.cm;PL(420,420,C0.g,150,0,-.02).userData.cmfloor=1;
   for(const[x,z,w,d]of[...(A.paths||[]),[150,-60,8,20],[151,-46,98,5]])PL(w,d,C0.p,x,z,.006);
@@ -4077,6 +4077,20 @@ const VZMAT=new THREE.MeshLambertMaterial({vertexColors:true});
 /* 캐시해서 같은 모델은 한 번만 변환 */
 function vzModel(key,res,make){let g=VZC.get(key);if(g===undefined){const src=make();try{g=vzGroup(src,res)}catch(e){console.warn('vz',key,e);g=null}VZC.set(key,g);src.traverse(o=>{if(o.geometry)o.geometry.dispose()})}if(!g)return make();const m=new THREE.Mesh(g,VZMAT);m.castShadow=true;m.receiveShadow=true;return m}
 
+/* ---- 블럭 캐릭터: 관절마다 바로 아래 메쉬를 블럭으로 (움직임 그대로) ---- */
+let VZAV=true;const VZAVC=new Map();
+function avSig(m){const g=m.geometry,p=g.parameters||{};const mt=m.material;m.updateMatrix();return g.type+JSON.stringify(p,(k,v)=>typeof v==='number'?+v.toFixed(3):(v&&v.isVector2?[+v.x.toFixed(3),+v.y.toFixed(3)]:v))+(mt.color?mt.color.getHexString():'')+(mt.emissive?mt.emissive.getHexString():'')+m.matrix.elements.map(x=>x.toFixed(3)).join(',')}
+function avVox(g,skip,res){if(!VZAV)return;res=res||.072;
+  const walk=n=>{if(skip.has(n)||isAnimU(n.userData))return;
+    const L=n.children.filter(c=>{if(!c.isMesh||skip.has(c)||c.children.length||c.userData.face||c.isSprite)return false;const mt=c.material;if(!mt||Array.isArray(mt)||mt.map||mt.vertexColors)return false;if(mt.transparent&&mt.opacity<.6)return false;return true});
+    if(L.length){const key=L.map(avSig).join('|')+'@'+res;let geo=VZAVC.get(key);
+      if(geo===undefined){const t=new THREE.Group();for(const m of L){const c=new THREE.Mesh(m.geometry,m.material);c.matrix.copy(m.matrix);c.matrixAutoUpdate=false;t.add(c)}try{geo=vzGroup(t,res)}catch(e){geo=null}VZAVC.set(key,geo);if(VZAVC.size>600){const k0=VZAVC.keys().next().value;VZAVC.delete(k0)}}
+      if(geo){const vm=new THREE.Mesh(geo,VZMAT);vm.castShadow=true;vm.userData.vox=1;n.add(vm);for(const m of L){n.remove(m);m.geometry.dispose()}}}
+    for(const c of[...n.children])if(!c.isMesh||c.children.length)walk(c)};
+  g.updateMatrixWorld(true);walk(g);
+  /* 얼굴은 블럭 머리 바깥으로 살짝 */
+  g.traverse(o=>{if(o.userData&&o.userData.face){o.scale.setScalar(1.11)}})}
+
 
 /* ===== v60: 블럭 지형 (50cm 블럭 · 지하 10칸 · 위로 30칸) ===== */
 const BS=.5,VY0=-10,VNY=40,CH=32;
@@ -4119,8 +4133,8 @@ function vPath(sx,sz,sL,tx,tz){const NB=VX.NB;const s=w2v(sx,sz),t=w2v(tx,tz);if
   while(open.length&&it++<60000){let bi=0;for(let i=1;i<open.length;i++)if(open[i][0]<open[bi][0])bi=i;const[,x,z]=open.splice(bi,1)[0];const k=key(x,z);if(x===t.x&&z===t.z)break;const L=lv.get(k);
     for(const[dx,dz,c]of D){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=NB||nz>=NB)continue;let nL=vStand(nx,nz,L,1);if(nL==null&&vHasLad(x,z,L))nL=vStand(nx,nz,vLadTop(x,z,L),0);if(nL==null&&vHasLad(nx,nz,L))nL=vStand(nx,nz,vLadTop(nx,nz,L),0);if(nL==null)continue;if(dx&&dz){const a=vStand(x+dx,z,L,1),b=vStand(x,z+dz,L,1);if(a==null||b==null)continue}if(vObstAt(nx,nz))continue;
       const nk=key(nx,nz),ng=g.get(k)+c+(nL<L?.2:0);if(ng<(g.get(nk)??1e9)){g.set(nk,ng);from.set(nk,k);lv.set(nk,nL);open.push([ng+H(nx,nz),nx,nz])}}}
-  const tk=key(t.x,t.z);if(!from.has(tk)&&!(s.x===t.x&&s.z===t.z))return null;const P=[];let c=tk;while(c!==undefined&&c!==key(s.x,s.z)){const x=c%NB,z=Math.floor(c/NB);const w=v2w(x,z);P.push({x:w.x,z:w.z});c=from.get(c)}P.reverse();
-  const S=[];for(let i=0;i<P.length;i++){if(i>0&&i<P.length-1&&i%2===1)continue;S.push(P[i])}if(S.length){S[S.length-1]={x:tx,z:tz}}return S}
+  const tk=key(t.x,t.z);if(!from.has(tk)&&!(s.x===t.x&&s.z===t.z))return null;const P=[];let c=tk;while(c!==undefined&&c!==key(s.x,s.z)){const x=c%NB,z=Math.floor(c/NB);const w=v2w(x,z);P.push({x:w.x,z:w.z,L:lv.get(c),lad:vHasLad(x,z,lv.get(c))});c=from.get(c)}P.reverse();
+  const S=[];for(let i=0;i<P.length;i++){const q=P[i],a=P[i-1]||{L:sL},b=P[i+1]||q;if(i>0&&i<P.length-1&&i%2===1&&q.L===a.L&&q.L===b.L&&!q.lad&&!a.lad&&!b.lad)continue;S.push({x:q.x,z:q.z})}if(S.length){S[S.length-1]={x:tx,z:tz}}return S}
 let vObstMap=null;function vObstAt(bx,bz){return vObstMap?vObstMap.has(bz*VX.NB+bx):false}
 /* 빠른 블럭 레이캐스트 */
 function vRay(ray,maxD=120){const o=ray.origin,d=ray.direction;const ox=(o.x-vX0())/BS,oy=o.y/BS-VY0,oz=(o.z-vZ0())/BS;let x=Math.floor(ox),y=Math.floor(oy),z=Math.floor(oz);const sx=Math.sign(d.x),sy=Math.sign(d.y),sz=Math.sign(d.z);
@@ -4246,6 +4260,18 @@ function wExtBody(Kt,b,r,F,name){const K=BKIND[b.k]||BKIND.office,L=bLook(b),d=b
     else if(b.k==='base'||b.k==='office'){if(b.lv>=3)Kt.B(w*.5,1.2,dp*.5,L.rc,cx,H+.9,cz);if(b.lv>=5){Kt.Cy(.08,.08,2.4,'#ddd',cx,H+2.7,cz,8);const bl=Kt.Sp(.18,'#ff3b3b',cx,H+3.9,cz);bl.material=new THREE.MeshBasicMaterial({color:'#ff3b3b'});bl.userData.blink=1}}
     /* 차양 (문 위는 비움) */
     if(b.k!=='stock'&&b.k!=='bank'){const n=Math.max(4,Math.floor(fl.len/1));for(let i=0;i<n;i++){const t=(i+.5)/n;const p=front(t,.45);const a=Kt.B(F.side==='n'||F.side==='s'?fl.len/n:.9,.1,F.side==='n'||F.side==='s'?.9:fl.len/n,i%2?'#ffffff':L.acc,p.x,Math.min(3.05,H-.3),p.z);a.rotation[F.side==='n'||F.side==='s'?'x':'z']=(F.side==='s'||F.side==='e'?1:-1)*.28}}}
+  /* 레벨마다 달라지는 외관 */
+  {const lv=b.lv||1,ac=L.acc==='#ffffff'?'#2f55e4':L.acc;
+   if(b.k==='house'){
+     if(lv>=2)for(const t of[.2,.8]){if(!awayDoor(t))continue;const p=front(t,.35);Kt.B(F.side==='n'||F.side==='s'?1.1:.3,.25,F.side==='n'||F.side==='s'?.3:1.1,'#7a4a2a',p.x,1.15,p.z);for(const q of[-.3,0,.3]){const pp=front(t+q/fl.len,.38);Kt.Sp(.13,['#ff5a8a','#ffd23b','#ff8a1f'][Math.abs(Math.round(q*10))%3],pp.x,1.36,pp.z)}}
+     if(lv>=3){for(const t of[.05,.95]){const p=front(t,1.4);Kt.B(.18,.8,.18,'#f4efe4',p.x,.4,p.z)}const p=front(.5,1.4);Kt.B(F.side==='n'||F.side==='s'?fl.len:.1,.12,F.side==='n'||F.side==='s'?.1:fl.len,'#f4efe4',p.x,.7,p.z)}
+     if(lv>=4){Kt.B(1.4,1.1,1.2,L.wc,cx,H+1.2,cz);Kt.B(1.6,.2,1.4,L.rc,cx,H+1.85,cz);const p=front(.5,.1);Kt.B(.7,.6,.7,'#bfe6ff',cx+(p.x-cx)*.0,H+1.2,cz+(p.z-cz)*.0+(F.side==='s'?.62:F.side==='n'?-.62:0))}
+     if(lv>=5){Kt.B(.5,1.4,.5,'#8a5a3a',r.x1-1,H+1.3,r.z1-1);for(const t of[.25,.75]){const p=front(t,.9);Kt.B(F.side==='n'||F.side==='s'?1.6:.1,.5,F.side==='n'||F.side==='s'?.1:1.6,'#f4efe4',p.x,H-.25,p.z)}}}
+   else{
+     if(lv>=2){for(const[x,z]of[[r.x0,r.z0],[r.x1,r.z0],[r.x0,r.z1],[r.x1,r.z1]])Kt.B(.35,H+.1,.35,ac,x,(H+.1)/2,z)}
+     if(lv>=3){for(const y of[H*.5])Kt.B(w+.12,.16,dp+.12,ac,cx,y,cz);for(const[x,z]of[[r.x0+.8,r.z0+.8],[r.x1-.8,r.z1-.8]]){Kt.B(.8,.4,.8,'#8a6a4a',x,H+.5,z);Kt.Sp(.45,'#4f9a4a',x,H+.95,z)}}
+     if(lv>=4){const n=Math.max(2,Math.floor(w/2.2));for(let i=0;i<n;i++){const x=r.x0+.9+i*(w-1.8)/Math.max(1,n-1);const pn=Kt.B(1.2,.08,.9,'#1f3a6a',x,H+.55,r.z1-1.2);pn.rotation.x=-.35}}
+     if(lv>=5){const fx=r.x0+.5,fz=r.z0+.5;Kt.Cy(.05,.05,3,'#e6e6e6',fx,H+1.8,fz,8);Kt.B(1.2,.7,.05,ac,fx+.62,H+2.9,fz);const sg=front(.5,-.2);Kt.B(F.side==='n'||F.side==='s'?Math.min(fl.len*.6,6):.2,.9,F.side==='n'||F.side==='s'?.2:Math.min(fl.len*.6,6),ac,sg.x,H+.95,sg.z)}}}
   const o=hqExtDoor(Kt,r,F.side,F.dp,name,L.acc==='#ffffff'?'#2f55e4':L.acc);return{...o,H:H+(b.k==='house'?1.6:b.k==='lotto'?2.6:b.k==='stock'?3:1)}}
 /* ---- 짓기 ---- */
 function wClear(){if(W.root){for(const c of[...W.root.children]){W.root.remove(c)}}for(const[L,e]of W.ob){const i=L.indexOf(e);if(i>=0)L.splice(i,1)}W.ob=[];CMS._rings=[];CMS._tick=[];if(R3)R3.blinks=null}
@@ -4318,6 +4344,7 @@ function wRebuild(){if(!R3||!G||Net.gate)return;const w=wData();if(!W.root){W.ro
   /* 블럭 지형 (덩어리 메쉬는 계속 유지, 바뀐 곳만 다시) */
   if(!VX.group||VX.group.parent!==W.root){VX.group=VX.group||new THREE.Group();VX.group.userData.pk='out';W.root.add(VX.group)}VX.group.userData.pk='out';if(VX.group.parent!==W.root)W.root.add(VX.group);vFlush(VX.group);
   {const NB=w.NB,x0=vX0(),z0=vZ0(),x1=x0+NB*BS,z1=z0+NB*BS;for(const[a,b2,c,d]of[[x0,z0,x1,z0],[x0,z1,x1,z1],[x0,z0,x0,z1],[x1,z0,x1,z1]]){const len=Math.hypot(c-a,d-b2);outG.add(box(c===a?.2:len,1.4,c===a?len:.2,'#7a6a5a',(a+c)/2,.7,(b2+d)/2))}
+   {const E=400,gm=M('#7fae6a');for(const[a,b2,c,d]of[[x0-E,z0-E,x1+E,z0],[x0-E,z1,x1+E,z1+E],[x0-E,z0,x0,z1],[x1,z0,x1+E,z1]]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(c-a,d-b2),gm);pl.rotation.x=-Math.PI/2;pl.position.set((a+c)/2,-.01,(b2+d)/2);pl.receiveShadow=true;pl.userData.cmfloor=1;outG.add(pl)}}
    AREAS.cm.x0=x0;AREAS.cm.x1=x1;AREAS.cm.z0=z0;AREAS.cm.z1=z1}
   /* 바깥 아이템 */
   const occ=new Set();vObstMap=new Set();
@@ -4436,7 +4463,7 @@ function wallEdge(b,x,z,perim){const o=bOrigin(b),D=bDims(b);const fx=x-o.x,fz=z
 /* ---- 미리보기 ---- */
 function bmHover(h){if(!BM.on||!R3||!h)return;BM.last=h;const T=bmTarget(h);if(!T){bmGhostOff();return}const C=T.C;
   if(C.k==='out'){const v=T.v;
-    if(BM.carryB){const b=BM.carryB,r=b._r??b.r;const tmp={...b,r};const d=bDims(tmp);const s={i:v.x-Math.floor((d.fw-1)/2),j:v.z-Math.floor((d.fd-1)/2),L:v.L+1,fw:d.fw,fd:d.fd};const ok=!outValid(s,occOf(b.x,b.z,bDims(b).fw,bDims(b).fd),1);const p=v2w(s.i,s.j);const cx=p.x-BS/2+s.fw*BS/2,cz=p.z-BS/2+s.fd*BS/2;bmBox(cx,s.L*BS+.03,cz,s.fw*BS,.06,s.fd*BS,ok?'#36ff9a':'#ff4d4d',.5);bmModelGhost('B'+b.i+r+ok,()=>ghostify(vzBld(b),ok),cx,s.L*BS,cz,-r*Math.PI/2);BM.bspot={...s,r,ok};return}
+    if(BM.carryB){const b=BM.carryB,r=b._r??b.r;const tmp={...b,r};const d=bDims(tmp);const s={i:v.x-Math.floor((d.fw-1)/2),j:v.z-Math.floor((d.fd-1)/2),L:v.L+1,fw:d.fw,fd:d.fd,r};const ok=!outValid(s,occOf(b.x,b.z,bDims(b).fw,bDims(b).fd),1);const p=v2w(s.i,s.j);const cx=p.x-BS/2+s.fw*BS/2,cz=p.z-BS/2+s.fd*BS/2;bmBox(cx,s.L*BS+.03,cz,s.fw*BS,.06,s.fd*BS,ok?'#36ff9a':'#ff4d4d',.5);bmModelGhost('B'+b.i+r+ok,()=>ghostify(vzBld(b),ok),cx,s.L*BS,cz,-r*Math.PI/2);BM.bspot={...s,r,ok};return}
     if(BM.mode==='sell'||(!BM.carry&&BM.cat!=='blk')){const pk=bmPickOut(v);if(pk){let x0,z0,fw,fd,L,hh;if(pk.kind==='b'){const d=bDims(pk.b);x0=pk.b.x;z0=pk.b.z;fw=d.fw;fd=d.fd;L=pk.b.L;hh=d.h}else{[fw,fd]=oDims(pk.it[0],pk.it[4]);x0=pk.it[1];z0=pk.it[2];L=pk.it[3];hh=1.6}const p=v2w(x0,z0);bmBox(p.x-BS/2+fw*BS/2,L*BS+hh/2,p.z-BS/2+fd*BS/2,fw*BS+.1,hh+.2,fd*BS+.1,BM.mode==='sell'?'#ff4d4d':'#ffd23b',.22);if(BM.gm){BM.gm.parent&&BM.gm.parent.remove(BM.gm);BM.gm=null;BM.gmKey=''}return}if(BM.mode==='sell'){bmGhostOff();return}}
     if(BM.cat==='blk'&&!BM.carry){const tool=BM.tool;let x=v.x,L=v.L,z=v.z;if(tool==='place'){x+=v.n[0];L+=v.n[1];z+=v.n[2]}const p=v2w(x,z);if(BM.gm){BM.gm.parent&&BM.gm.parent.remove(BM.gm);BM.gm=null;BM.gmKey=''}bmBox(p.x,L*BS+BS/2,p.z,BS+.02,BS+.02,BS+.02,tool==='dig'?'#ff4d4d':tool==='paint'?'#ffd23b':(VB[BM.blk]||{}).t||'#36d8ff',tool==='place'?.55:.35);return}
     const k=BM.carry?BM.carry.k:BM.item;if(!k||!BI[k]||BI[k].w!=='out'){bmGhostOff();return}const r=BM.carry?BM.carry.r:BM.rot;const s=outSpot(k,r,v);const ok=!outValid(s,BM.carry?occOf(BM.carry.it[1],BM.carry.it[2],...oDims(BM.carry.it[0],BM.carry.it[4])):null);const p=v2w(s.i,s.j);const cx=p.x-BS/2+s.fw*BS/2,cz=p.z-BS/2+s.fd*BS/2;bmBox(cx,s.L*BS+.03,cz,s.fw*BS,.06,s.fd*BS,ok?'#36ff9a':'#ff4d4d',.5);bmModelGhost('I'+k+ok,()=>ghostify(vzItem(k),ok),cx,s.L*BS,cz,-r*Math.PI/2);return}
@@ -4496,12 +4523,12 @@ function bmDragHandlers(cv){if(cv._bmDrag)return;cv._bmDrag=1;
 function bmDragAdd(h){const D=BM.drag;let key;if(D.blk){const v=h.vhit;if(!v)return;if(BM.tool==='place'&&v.L+v.n[1]!==D.y0+1&&v.n[1]===1&&D.list.length)return;key=v.x+','+v.L+','+v.z}else{const c=w2c(D.b,h.point.x,h.point.z);key=c.i+','+c.j}if(D.seen.has(key))return;D.seen.add(key);D.list.push(D.blk?{v:h.vhit}:h);
   const m=new THREE.Mesh(new THREE.BoxGeometry(D.blk?BS:1,.06,D.blk?BS:1),new THREE.MeshBasicMaterial({color:D.blk?(BM.tool==='dig'?'#ff4d4d':(VB[BM.blk]||{}).t):BI[BM.item].col,transparent:true,opacity:.7,depthWrite:false}));if(D.blk){const v=h.vhit;const p=v2w(v.x,v.z);m.position.set(p.x,(v.L+1)*BS+.04,p.z)}else{const c=w2c(D.b,h.point.x,h.point.z);const o=bOrigin(D.b);m.position.set(o.x+c.i+.5,.05,o.z+c.j+.5)}R3.scene.add(m);(D.prev=D.prev||[]).push(m)}
 /* ---- 건물 ---- */
-function freeSpot(fw,fd){const w=wData();const c=w.NB/2;for(let rad=0;rad<w.NB/2;rad+=2)for(let a=0;a<16;a++){const i=Math.round(c+Math.cos(a/16*6.283)*rad-fw/2),j=Math.round(c+Math.sin(a/16*6.283)*rad-fd/2);const L=vSurf(i,j);const s={i,j,L,fw,fd};if(!outValid(s,null,1))return s}return null}
+function freeSpot(fw,fd){const w=wData();const c=w.NB/2;const RS=[];for(let r=18;r<w.NB/2;r+=2)RS.push(r);for(let r=0;r<18;r+=2)RS.push(r);for(const rad of RS)for(let a=0;a<16;a++){const i=Math.round(c+Math.cos(a/16*6.283)*rad-fw/2),j=Math.round(c+Math.sin(a/16*6.283)*rad-fd/2);const L=vSurf(i,j);const s={i,j,L,fw,fd};if(!outValid(s,null,1))return s}return null}
 function bmNewBuilding(kind){const K=BKIND[kind];const w=wData();if(w.b.length>=12){toast('건물은 12채까지예요');return}if(!canPay(K.p))return;const tmp={k:kind,lv:1,iv:1,r:0};const d=bDims(tmp);const s=freeSpot(d.fw,d.fd);if(!s){toast('평평한 빈 땅이 없어요. 땅을 넓히거나 고르게 해 주세요');return}
   const id='b'+rid6();const cnt=w.b.filter(b=>b.k===kind).length+1;const b={i:id,k:kind,x:s.i,z:s.j,L:s.L,r:0,lv:1,iv:1,n:K.n+(cnt>1?' '+cnt:'')};const inn={t:'',w:[],m:[],o:(K.fill||[]).map(f=>[...f,rid6()])};const op={t:'bs',b,in:inn};const pm=payOp(op,K.p);bmDo(op,{t:'bd',bi:id},pm,`${S.name}님이 ${K.n}을(를) 지었어요`);toast(`${K.em} ${K.n}을(를) 지었어요! 건물을 클릭하면 들어서 옮겨요`)}
 function bmBuyHouse(){if(myHouse()){toast('집은 한 채만 살 수 있어요');return}const K=BKIND.house;const prev=BM.scope;BM.scope='me';if(!canPay(K.pp)){BM.scope=prev;return}const tmp={k:'house',lv:1,iv:1,r:0};const d=bDims(tmp);const s=freeSpot(d.fw,d.fd);if(!s){toast('빈 땅이 없어요. 사장님께 땅 넓히기를 부탁해 보세요');return}const id='h'+rid6();const b={i:id,k:'house',x:s.i,z:s.j,L:s.L,r:0,lv:1,iv:1,own:uid,n:S.name+'네 집'};const op={t:'bs',b,in:{t:'',w:[],m:[],o:(K.fill||[]).map(f=>[...f,rid6()])}};const pm=payOp(op,K.pp);bmDo(op,{t:'bd',bi:id},pm,`${S.name}님이 집을 샀어요 🏠`);toast('🏠 내 집이 생겼어요! 집을 클릭하면 들어서 옮길 수 있어요')}
 function bmUpgrade(id,what){const w=wData();const b=w.b.find(x=>x.i===id);if(!b)return;const house=b.k==='house';if(house&&b.own!==uid){toast('내 집만 키울 수 있어요');return}if(!house&&!canBuild())return;const prev=BM.scope;BM.scope=house?'me':'co';const half=house?.5:1;
-  if(what==='lv'){if(b.lv>=5)return;const p=Math.round(BUP[b.lv]*half);const nb={...b,lv:b.lv+1};const d=bDims(nb);const s={i:b.x,j:b.z,L:b.L,fw:d.fw,fd:d.fd};const why=outValid(s,occOf(b.x,b.z,bDims(b).fw,bDims(b).fd),1);if(why){toast('커질 자리가 없어요: '+why);BM.scope=prev;return}if(!confirm(`${bName(b)} 외관을 Lv.${b.lv+1}로 키울까요? (${fmtW(p)})`)){BM.scope=prev;return}if(!canPay(p)){BM.scope=prev;return}const op={t:'bs',b:nb};const pm=payOp(op,p);bmDo(op,{t:'bs',b:{...b}},pm,`${S.name}님이 ${bName(b)} 외관을 키웠어요`)}
+  if(what==='lv'){if(b.lv>=5)return;const p=Math.round(BUP[b.lv]*half);const nb={...b,lv:b.lv+1};const d=bDims(nb);const s={i:b.x,j:b.z,L:b.L,fw:d.fw,fd:d.fd,r:b.r,bid:b.i};const why=outValid(s,occOf(b.x,b.z,bDims(b).fw,bDims(b).fd),1);if(why){toast('커질 자리가 없어요: '+why);BM.scope=prev;return}if(!confirm(`${bName(b)} 외관을 Lv.${b.lv+1}로 키울까요? (${fmtW(p)})`)){BM.scope=prev;return}if(!canPay(p)){BM.scope=prev;return}const op={t:'bs',b:nb};const pm=payOp(op,p);bmDo(op,{t:'bs',b:{...b}},pm,`${S.name}님이 ${bName(b)} 외관을 키웠어요`)}
   else{if(b.iv>=6)return;const p=Math.round(IVUP[b.iv]*half);const nb={...b,iv:b.iv+1};const D=bDims(nb);if(!confirm(`${bName(b)} 실내를 ${D.cw}×${D.cd}칸으로 넓힐까요? (${fmtW(p)})`)){BM.scope=prev;return}if(!canPay(p)){BM.scope=prev;return}const op={t:'bs',b:nb};const pm=payOp(op,p);bmDo(op,{t:'bs',b:{...b}},pm,`${S.name}님이 ${bName(b)} 실내를 넓혔어요`)}BM.scope=prev}
 function bmDesign(id){const w=wData();const b=w.b.find(x=>x.i===id);if(!b)return;const house=b.k==='house';if(house&&b.own!==uid)return;const L=bLook(b);let sel={wt:L.wt,wc:L.wc,rc:L.rc,ac:L.acc};
   const draw=()=>{openModal(`<h2>🎨 ${esc(bName(b))} 꾸미기</h2><p class="mute" style="margin-top:-6px">바꿀 때마다 ${fmtW(house?EXT_P/2:EXT_P)} · 외관 레벨마다 모양이 달라져요</p>
@@ -4538,6 +4565,19 @@ for(const k in FACZ)delete FACZ[k];
 {const _sh=seatHeal;seatHeal=function(){if(FREE)return;return _sh()}}
 {const _ct=cmTick;cmTick=function(dt,now){_ct(dt,now);try{meVTick(dt)}catch(e){}}}
 setInterval(()=>{try{wZmapNear();if(R3&&joined)renderHud()}catch(e){}},500);
+
+/* ---- 건설 모드: 커서 주변 블럭 격자 ---- */
+function bmGridMesh(){if(BM.grid)return BM.grid;const N=12,P=[];for(let i=-N;i<=N;i++){P.push(i*BS,0,-N*BS,i*BS,0,N*BS,-N*BS,0,i*BS,N*BS,0,i*BS)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.28,depthWrite:false}));m.renderOrder=3;BM.grid=m;return m}
+{const _h=bmHover;bmHover=function(h){_h(h);try{const gm=bmGridMesh();const C=BM.on&&h&&bmCtx();if(!C||C.k!=='out'||!h.vhit){if(gm.parent)gm.parent.remove(gm);return}const v=h.vhit;const p=v2w(v.x,v.z);const top=vSurf(v.x,v.z);gm.position.set(p.x-BS/2+(v.x%2?BS:0)*0,top*BS+.015,p.z-BS/2);if(gm.parent!==R3.scene)R3.scene.add(gm)}catch(e){}}}
+{const _g=bmGhostOff;bmGhostOff=function(){_g();if(!BM.on&&BM.grid&&BM.grid.parent)BM.grid.parent.remove(BM.grid)}}
+{const _t=bmToggle;bmToggle=function(o){_t(o);if(!BM.on&&BM.grid&&BM.grid.parent)BM.grid.parent.remove(BM.grid)}}
+/* ---- 건물 입구 앞 6×6칸은 항상 비워 두기 (다른 건물 · 물건 · 커지는 건물이 못 가림) ---- */
+function aprCells(i,j,fw,fd,r){const side=['s','w','n','e'][r&3];const L=[];const mx=i+Math.floor(fw/2),mz=j+Math.floor(fd/2);for(let a=-3;a<=2;a++)for(let k=0;k<6;k++){if(side==='s')L.push([mx+a,j+fd+k]);else if(side==='n')L.push([mx+a,j-1-k]);else if(side==='w')L.push([i-1-k,mz+a]);else L.push([i+fw+k,mz+a])}return L}
+function wAprBuild(){const w=wData();const A=new Map();if(w)for(const b of w.b){const d=bDims(b);for(const[i,j]of aprCells(b.x,b.z,d.fw,d.fd,b.r))A.set(i+','+j,b.i)}W.apr=A}
+{const _r=wRebuild;wRebuild=function(){_r();try{wAprBuild()}catch(e){}}}
+{const _o=outValid;outValid=function(s,skip,isB){const e=_o(s,skip,isB);if(e)return e;const w=wData();if(!W.apr)wAprBuild();const A=W.apr;const me=isB?(BM.carryB?BM.carryB.i:s.bid):null;
+  for(let j=s.j;j<s.j+s.fd;j++)for(let i=s.i;i<s.i+s.fw;i++){const o=A.get(i+','+j);if(o&&o!==me)return'건물 입구 앞은 비워 주세요'}
+  if(isB){const occ=W.occ||new Set();for(const[i,j]of aprCells(s.i,s.j,s.fw,s.fd,s.r??0)){if(i<1||j<1||i>=w.NB-1||j>=w.NB-1)return'입구 앞이 땅 밖으로 나가요';if(occ.has(i+','+j)&&!(skip&&skip.has(i+','+j)))return'입구 앞에 다른 것이 있어요'}}return null}}
 
 function init3D(){
   if(R3)return;if(!window.THREE){$('#hint3').textContent='3D 엔진을 불러오지 못했어요 (인터넷 연결 필요)';return}
@@ -5295,6 +5335,7 @@ function makeAvatar(ch,eq,gold){
   const shadow=new THREE.Mesh(new THREE.CircleGeometry(.5,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.15}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.02;g.add(shadow);
   g.traverse(m=>{if(!m.isMesh)return;m.receiveShadow=false;const gm=m.geometry;if(!gm.boundingSphere)gm.computeBoundingSphere();if(gm.boundingSphere.radius*Math.max(m.scale.x,m.scale.y,m.scale.z)<.13)m.castShadow=false});
   head.scale.setScalar(ch.hs||1);if(ch.ht&&ch.ht!==1){body.scale.setScalar(ch.ht)}
+  try{avVox(g,new Set([cig,tipP,shadow,ride&&ride.g].filter(Boolean)))}catch(e){console.warn('avv',e)}
   try{avBatch(g,new Set([cig,tipP,shadow,ride&&ride.g].filter(Boolean)))}catch(e){console.warn('avb',e)}avSoft(g);
   return{g,body,chest,legL,legR,armL,armR,foreL,foreR,shinL,shinR,footL,footR,handL,handR,head,cig,tipP,shadow,ride}}
 const avKey=p=>JSON.stringify([p&&p.ch,p&&p.eq]);
@@ -5629,7 +5670,7 @@ function renderFStore(){const el=$('#fstore');if(!el)return;const show=!!(deco&&
   bindStore('#fstore',renderFStore);$('#fsX').onclick=()=>$('#decoBtn').click()}
 
 /* ===== 첫 화면 (로그인 후 로비) ===== */
-const PATCH=[['v60','블럭 월드: 마인크래프트 + 동물의 숲 · 50cm 블럭 땅 파기/쌓기 · 계단·사다리 · 나노블럭 건물·가구 · 건물 외관 꾸미기 · 개인 집 · 시설 건물 · 되돌리기 · 전체 초기화'],['v57','2단계: 물건·건물을 클릭해서 들고 옮기기(반투명 미리보기) · 직원이 빈 책상을 내 자리로 등록 · 등록된 자리는 못 팖 · 복권방 건물 · 입구 위치 · 건물 디자인 · 기능 가구 24종 추가'],['v56','자유 건설 모드: 빈 땅에서 건물 · 바닥 · 벽 · 가구 · 조경을 직접 사서 회사를 키워요 · 직급 이름 직접 정하기 · 회사 컨셉 삭제 · 전체 초기화'],['v55','컨셉마다 본관 · 복지동 · 은행 · 증권사 · 카지노 · 복권방을 새로 지음 · 건물 모양과 지붕 이름표 · 입구/출구 빛 표시 · 맵 버그 수정'],['v54','건물마다 안으로 들어가는 연출 · 장소 채팅 / 전체 채팅 · 회사 캠퍼스 · 은행 · 카지노 건물 · 터치 이동 수정'],['v53','컨셉마다 전용 야외 맵 9종 (부대 · 학교 · 연구소 · 병원 · 시청 · 카페 · 방송국 · 길드 · 스타트업) · 미니게임 · 컨셉 의상 26종'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
+const PATCH=[['v61','블럭 캐릭터 · 건물 레벨마다 외관이 달라짐 · 판 땅이 보이게 · 회사 만들 때 채팅창 튀어나오던 문제'],['v60','블럭 월드: 마인크래프트 + 동물의 숲 · 50cm 블럭 땅 파기/쌓기 · 계단·사다리 · 나노블럭 건물·가구 · 건물 외관 꾸미기 · 개인 집 · 시설 건물 · 되돌리기 · 전체 초기화'],['v57','2단계: 물건·건물을 클릭해서 들고 옮기기(반투명 미리보기) · 직원이 빈 책상을 내 자리로 등록 · 등록된 자리는 못 팖 · 복권방 건물 · 입구 위치 · 건물 디자인 · 기능 가구 24종 추가'],['v56','자유 건설 모드: 빈 땅에서 건물 · 바닥 · 벽 · 가구 · 조경을 직접 사서 회사를 키워요 · 직급 이름 직접 정하기 · 회사 컨셉 삭제 · 전체 초기화'],['v55','컨셉마다 본관 · 복지동 · 은행 · 증권사 · 카지노 · 복권방을 새로 지음 · 건물 모양과 지붕 이름표 · 입구/출구 빛 표시 · 맵 버그 수정'],['v54','건물마다 안으로 들어가는 연출 · 장소 채팅 / 전체 채팅 · 회사 캠퍼스 · 은행 · 카지노 건물 · 터치 이동 수정'],['v53','컨셉마다 전용 야외 맵 9종 (부대 · 학교 · 연구소 · 병원 · 시청 · 카페 · 방송국 · 길드 · 스타트업) · 미니게임 · 컨셉 의상 26종'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
 function showLanding(){const el=$('#landing');if(!el||KICK||!SESSION)return;if(!el.classList.contains('hide')){renderLanding();return}LBY.step='ch';LBY.busy=null;LBY.ch=chanPref();el.classList.remove('hide');document.body.classList.add('landing-on');bgStart();renderLanding();(async()=>{try{if(!ONLINE_ACCT)return;if(!Net.c&&!await ensureConn())return;lobbySub();Net.c.publish(LOBBY+'who','{}');lpSend();lbRefresh()}catch(e){}})()}
 setInterval(()=>{if(landingOn())lbRefresh()},3000);
 function hideLanding(){const el=$('#landing');if(el)el.classList.add('hide');document.body.classList.remove('landing-on')}
@@ -6006,7 +6047,7 @@ function loop(now){requestAnimationFrame(loop);if(!R3)return;const dt=Math.min(.
   let ix=0,iz=0;if(!lk&&JOY.on&&Math.hypot(JOY.x,JOY.y)>.22){ix=JOY.x;iz=JOY.y}if(!lk){if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1}
   let vx=0,vz=0;
   if(ix||iz){me3.path=null;me3.onArrive=null;R3.ring.visible=false;const s=Math.sin(R3.yaw),c=Math.cos(R3.yaw);vx=ix*c+iz*s;vz=-ix*s+iz*c;const l=Math.hypot(vx,vz);vx/=l;vz/=l}
-  else if(me3.path&&me3.path.length&&!lk){const w=me3.path[0],dx=w.x-me3.x,dz=w.z-me3.z,l=Math.hypot(dx,dz);if(l<.12){me3.path.shift();if(!me3.path.length){me3.path=null;R3.ring.visible=false;if(me3.onArrive){const f=me3.onArrive;me3.onArrive=null;f()}}}else{vx=dx/l;vz=dz/l}}
+  else if(me3.path&&me3.path.length&&!lk){const w=me3.path[0],dx=w.x-me3.x,dz=w.z-me3.z,l=Math.hypot(dx,dz);if(l<Math.max(.12,4.8*dt*mySpeed()*1.02)){me3.x=w.x;me3.z=w.z;me3.path.shift();if(!me3.path.length){me3.path=null;R3.ring.visible=false;if(me3.onArrive){const f=me3.onArrive;me3.onArrive=null;f()}}}else{vx=dx/l;vz=dz/l}}
   me3.moving=!!(vx||vz);if(me3.moving&&me3.rideAuto){me3.rideAuto=false;me3.rideOff=false;renderQuick()}
   if(me3.moving){me3.pose='';const sp=4.8*dt*mySpeed();const AR=AREAS[areaKey(me3.x)];const bx=[AR.x0,AR.x1],bz=[AR.z0,AR.z1];
     const nx=Math.max(bx[0],Math.min(bx[1],me3.x+vx*sp)),nz=Math.max(bz[0],Math.min(bz[1],me3.z+vz*sp));const inside=blockedAt(me3.x,me3.z);
