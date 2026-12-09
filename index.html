@@ -66,8 +66,9 @@ h2{font-size:20px;margin:0 0 12px;line-height:1.2}h3{font-size:16px;margin:0 0 8
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
+<style>body.app2{background:linear-gradient(160deg,#1c2540,#2f55e4) fixed}body.app2>.top,body.app2>.tabs,body.app2:not(.fs)>main{display:none!important}</style>
 </head>
-<body>
+<body class="app2">
 <div class="sr-only" id="seoIntro"><h1>월루 컴퍼니 - 직장인 월급루팡 3D 멀티 웹게임</h1><p>월루 컴퍼니는 회사를 직접 차리거나 다른 회사에 입사해서 동료들과 3D 사무실로 출근하는 무료 웹게임이에요. 업무 미니게임, 혼자 놀기와 같이 놀기, 상점 꾸미기, 주식·재테크, 회사 레벨과 랭킹, 귓속말과 쪽지까지. 설치 없이 PC와 모바일 브라우저에서 바로 즐길 수 있어요.</p></div>
 <button id="mailFab" class="mailfab hide" title="쪽지함" aria-label="쪽지함">✉️<span id="mailN" class="hide"></span></button>
 
@@ -1120,6 +1121,30 @@ body.gwOn .fsr #fsFull{display:none}
 .fsdd.shut>.fsdrop,.fsdd.shut>.fsmenu{display:none!important}
 .lbbh .lbghost{white-space:nowrap;flex:none}
 @media(max-width:640px){.lbbh{flex-wrap:wrap;gap:10px}.lbbh h1{font-size:20px}.lbcnt{width:100%;margin-left:0}}
+
+/* ===== v50 ===== */
+body.app2 .top,body.app2 .tabs,body.app2 .mailfab,body.app2 #fsEnter,body.app2 #chanBtn{display:none!important}
+body.app2:not(.fs)>main{display:none!important}
+body.app2>main>section:not(#t-office){display:none!important}
+body.app2:not(.fs) #earnW{display:none!important}
+body.app2::before{content:'월루 컴퍼니';position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:rgba(255,255,255,.35);font-size:15px;font-weight:700;letter-spacing:.2em;z-index:0;pointer-events:none}
+body.landing-on #gwin{z-index:178}
+body.landing-on .dmfab{z-index:177}
+.lbnav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.lbnav button{display:inline-flex;align-items:center;gap:6px;background:rgba(16,20,32,.42);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:999px;min-height:36px;padding:0 14px;font-size:13px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lbnav button:hover{background:rgba(47,85,228,.85);border-color:transparent}
+.lbnav span{font-size:15px}
+.lbck2{font-size:12px;color:var(--mute);margin-top:-4px}
+.lbhint{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f3f6ff;border:1px solid #d6e0ff;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:10px}.lbhint button{margin-left:auto}
+.lbm.one{grid-template-columns:minmax(0,680px);justify-content:center}
+.lbbusy{text-align:center;display:grid;justify-items:center;gap:6px;padding:40px 26px}.lbbusy h2{margin:10px 0 0}
+.lbspin{width:44px;height:44px;border-radius:50%;border:4px solid #e3e8f4;border-top-color:#2f55e4;animation:lbsp 0.9s linear infinite}@keyframes lbsp{to{transform:rotate(360deg)}}
+#kickOv{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:linear-gradient(160deg,rgba(16,22,40,.92),rgba(47,85,228,.75));padding:16px}
+#kickOv .kcard{background:var(--card);color:var(--ink);border-radius:22px;padding:28px;max-width:400px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+#kickOv .kic{font-size:44px}#kickOv h2{margin:6px 0 8px}#kickOv p{margin:0 0 10px;line-height:1.55}#kickOv button{min-height:46px;width:100%;margin-top:8px}
+body.netoff::after{content:'⚠️ 서버와 연결이 끊겼어요 · 다시 연결하는 중…';position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:350;background:#e5484d;color:#fff;font-size:13px;font-weight:700;padding:7px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(229,72,77,.4);pointer-events:none}
+.hlp{display:grid;gap:8px}.hlp div{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:start;font-size:14px;line-height:1.5}.hlp b{color:#2f55e4}
+@media(max-width:640px){.lbnav{gap:4px;margin-top:8px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.lbnav button{flex:none;padding:0 11px;min-height:34px}}
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1131,7 +1156,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const rid=()=>Math.random().toString(36).slice(2,10);
-var WIN=null;function isT(t){return cur===t||WIN===t}
+var WIN=null,KICK=false;function isT(t){return cur===t||WIN===t}
 const today=()=>{const d=new Date(Date.now()+9*3600e3);return d.getUTCFullYear()+'-'+(d.getUTCMonth()+1)+'-'+d.getUTCDate()};
 const HOL={'2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴','2026-03-01':'삼일절','2026-03-02':'대체공휴일','2026-05-01':'노동절','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거일','2026-06-06':'현충일','2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석 연휴','2026-09-25':'추석','2026-09-26':'추석 연휴','2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
  '2027-01-01':'신정','2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴','2027-02-09':'대체공휴일','2027-03-01':'삼일절','2027-05-01':'노동절','2027-05-03':'대체공휴일','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-07-19':'대체공휴일','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'};
@@ -2016,7 +2041,7 @@ setInterval(()=>{const now=Date.now(),dt=Math.min(65,Math.max(0,(now-lastEarn)/1
 
 /* ---------- 탭 ---------- */
 let cur='home';
-function tab(t){if(FSon()&&joined&&t!=='office'){openWin(t);return}if(t==='office'&&WIN)closeWin();cur=t;document.body.className=document.body.className.replace(/\btab-\w+/g,'').trim()+' tab-'+t;if(t!=='office')document.body.classList.remove('chatOpen');$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('main>section').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+t));
+function tab(t){if(t!=='office'){openWin(t);return}if(WIN)closeWin();cur=t;document.body.className=document.body.className.replace(/\btab-\w+/g,'').trim()+' tab-'+t;if(t!=='office')document.body.classList.remove('chatOpen');$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('main>section').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+t));
   if(t==='shop')renderShop();if(t==='save')renderSave();if(t==='home')renderHome();if(t==='work')renderJobs();if(t==='play'){$('#playDot').classList.add('hide');renderPlay()}if(t==='corp'){$('#corpDot').classList.add('hide');renderCorp()}if(t==='office'){offState();if(joined){init3D();resize3D()}renderPpl();setTimeout(fitView,0)}if(t==='lobby')openLobby();if(t==='money')renderMoney();try{fsSync()}catch(e){console.warn(e)}}
 $$('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 
@@ -2424,14 +2449,14 @@ const TICK=(()=>{const fs=[];const run=()=>fs.forEach(f=>{try{f()}catch(e){conso
 const agoText=t=>{if(!t)return '접속 기록 없음';const m=Math.floor((Date.now()-t)/60000);if(m<1)return '방금 전 접속';if(m<60)return m+'분 전 접속';const h=Math.floor(m/60);if(h<24)return h+'시간 전 접속';const d=Math.floor(h/24);return d<30?d+'일 전 접속':'오래전 접속'};
 const lastSeenOf=u=>Math.max(SEEN.get(u)||0,(G&&G.members[u]&&G.members[u].seen)||0,(Homes.get(u)&&Homes.get(u).ts)||0);
 const whereOf=pos=>{if(!pos)return '';const a=AREAS[areaKey(pos.x)];const z=zoneAt(pos.x,pos.z);return a.n+(z?' · '+z.n.split(' ')[0]:'')};
-let hbN=0;function hbTick(){if(!joined||Net.gate)return;Net.pub('pres',{p:myPres()});let ch=false;const now=Date.now();for(const[k,v]of Peers){if(now-v.seen>75000){Peers.delete(k);removeAvatar(k);ch=true}else{const aw=now-v.seen>20000;if(!!v.away!==aw){v.away=aw;ch=true}}}if(ch)renderPpl();updateChip();if(++hbN%15===1)pubSeen()}
+let hbN=0;function hbTick(){if(!joined||Net.gate)return;Net.pub('pres',{p:myPres()});let ch=false;const now=Date.now();for(const[k,v]of Peers){if(now-v.seen>24000){Peers.delete(k);removeAvatar(k);ch=true}else{const aw=now-v.seen>11000;if(!!v.away!==aw){v.away=aw;ch=true}}}if(ch)renderPpl();updateChip();if(++hbN%15===1)pubSeen()}
 function pubSeen(){if(joined&&!Net.gate)Net.pub('seen/'+uid,{t:Date.now(),name:S.name},true)}
 TICK(hbTick);
-addEventListener('pagehide',()=>{try{if(joined&&!Net.gate){pubSeen();Net.pub('bye',{})}}catch(e){}});
+addEventListener('pagehide',()=>{try{if(joined&&!Net.gate){pubSeen();Net.pub('bye',{});const l=Listings.get(Net.code);if(l&&G&&G.listed&&Net.c)Net.c.publish(LOBBY+'c/'+encodeURIComponent(Net.code),JSON.stringify({l:{...l,online:Math.max(0,onlineMembers()-(myR()>=0?1:0)),ts:Date.now()}}),{retain:true})}}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&joined&&!Net.gate){Net.pub('hello',{});Net.pub('pres',{p:myPres()});sendPos(true)}});
 let hb=null,joined=false;
 function myPres(){return{v:4,chn:Net.ch||1,uid,own:(ownCorp()||{}).code||'',name:S.name,status:S.status,ch:S.ch,eq:S.eq,rank:lupaRank()}}
-async function ensureConn(){if(Net.c)return true;try{Net.c=await connectAll();Net.c.on('message',onMqtt);Net.c.on('reconnect',()=>$('#roomSt').textContent='재연결 중…');Net.c.on('connect',()=>{if(joined&&!Net.gate){$('#roomSt').textContent='입장: '+Net.code;Net.pub('hello',{})}lobbySub(true)});lobbySub();if(!joined)$('#roomSt').textContent='';return true}catch(e){return false}}
+async function ensureConn(){if(Net.c)return true;try{Net.c=await connectAll();setTimeout(()=>{try{sessStart()}catch(e){}},0);Net.c.on('message',onMqtt);Net.c.on('reconnect',()=>$('#roomSt').textContent='재연결 중…');Net.c.on('connect',()=>{if(joined&&!Net.gate){$('#roomSt').textContent='입장: '+Net.code;Net.pub('hello',{})}lobbySub(true)});lobbySub();if(!joined)$('#roomSt').textContent='';return true}catch(e){return false}}
 async function join(c,create){
   Net.creating=!!create;
   if(!ONLINE_ACCT){toast('회사 기능은 로그인해야 쓸 수 있어요. 저장 · 설정 탭에서 로그인하세요');return}
@@ -2446,7 +2471,7 @@ async function join(c,create){
   $('#roomSt').textContent='회사 확인 중…';$('#log').innerHTML='';
   clearTimeout(gateT);gateT=setTimeout(gateDecide,2500);updateChip();renderCorp();renderTop();
 }
-function leave(){setTimeout(()=>{try{afterGuild.rs=undefined;afterGuild.nrs=undefined;npcRename();if(R3&&R3.theme!=='corp')rebuild3D()}catch(e){}},60);try{chUnsub()}catch(e){}try{const w=$('#dmWin');if(w)w.classList.add('hide');DMS.clear();renderDmFab()}catch(e){}if(!joined)return;if(Net.gate)closeModal(true);if(meetLocked()){toast('회의 중에는 나갈 수 없어요');return}clearTimeout(gateT);if(MH){clearInterval(MH.iv);MH=null}MT=null;renderMeet();if(chPrev!==null){chMode=chPrev;chPrev=null}if(!Net.gate)Net.pub('bye',{});Net.gate=false;try{Net.c.unsubscribe(Net.base+'#')}catch(e){}clearInterval(hb);joined=false;Net.base='';setTimeout(()=>{offState();if(bossOpen)closeBoss();if(R3){R3.lockKey=null}},0);
+function leave(){if(LBY.busy){LBY.busy=null;setTimeout(()=>{if(landingOn())renderLanding()},0)}try{if(joined&&!Net.gate&&G&&G.listed&&Net.c){const l=Listings.get(Net.code);if(l){const nl={...l,online:Math.max(0,onlineMembers()-(myR()>=0?1:0)),ts:Date.now()};Listings.set(Net.code,nl);Net.c.publish(LOBBY+'c/'+encodeURIComponent(Net.code),JSON.stringify({l:nl}),{retain:true})}}}catch(e){}setTimeout(()=>{try{afterGuild.rs=undefined;afterGuild.nrs=undefined;npcRename();if(R3&&R3.theme!=='corp')rebuild3D()}catch(e){}},60);try{chUnsub()}catch(e){}try{const w=$('#dmWin');if(w)w.classList.add('hide');DMS.clear();renderDmFab()}catch(e){}if(!joined)return;if(Net.gate)closeModal(true);if(meetLocked()){toast('회의 중에는 나갈 수 없어요');return}clearTimeout(gateT);if(MH){clearInterval(MH.iv);MH=null}MT=null;renderMeet();if(chPrev!==null){chMode=chPrev;chPrev=null}if(!Net.gate)Net.pub('bye',{});Net.gate=false;try{Net.c.unsubscribe(Net.base+'#')}catch(e){}clearInterval(hb);joined=false;Net.base='';setTimeout(()=>{offState();if(bossOpen)closeBoss();if(R3){R3.lockKey=null}},0);
   for(const k of Peers.keys())removeAvatar(k);Peers.clear();Homes.clear();G=null;GM=null;if(HOST)hostStop();syncFurn();updateNoticeBoard();
   $('#leaveBtn').classList.add('hide');$('#roomSt').textContent='나왔어요';updateChip();renderPpl();renderPlay();renderCorp();renderTop();renderHud(true)}
 function updateChip(){npcSync();try{renderChBtn()}catch(e){}const c=$('#roomChip');if(!joined||Net.gate){c.classList.add('hide');const ob=$('#onlineBar');if(ob)ob.innerHTML='';const mo=$('#mOnl');if(mo)mo.classList.add('hide');const eo=$('#ewOnl');if(eo)eo.textContent='';return}c.classList.remove('hide');c.textContent=`${G?G.name:'#'+Net.code} · ${Peers.size+1}명 접속`;const names=[S.name+' (나)',...[...Peers.values()].filter(p=>p.p).map(p=>p.p.name+(G&&G.members[p.p.uid]?(G.members[p.p.uid].rank<0?' (방문)':''):''))];c.title='접속 중: '+names.join(', ');const mo=$('#mOnl');if(mo){mo.classList.remove('hide');$('#mOnlN').textContent=names.length}const eo=$('#ewOnl');if(eo)eo.textContent=` · 👥 ${names.length}명 접속`;const ob=$('#onlineBar');if(ob)ob.innerHTML=`<b>🟢 접속 중 ${names.length}명</b> ${names.map(n=>`<span class="chip">${esc(n)}</span>`).join(' ')}`}
@@ -2633,7 +2658,7 @@ function validG(o,g,pub){try{if(g.owner!==o.owner){if(pub!==o.owner||!g.members|
   if(!boss){for(const[u,a]of Object.entries(g.claims||{}))if((+a||0)>(+(o.claims||{})[u]||0))return false;for(const k of Object.keys(g.wel||{}))if(!(o.wel||{})[k])return false;const pj=x=>JSON.stringify(Object.entries(x||{}).filter(([,v])=>+v>0).map(([k,v])=>[k,+v]).sort());if(pj(g.pay)!==pj(o.pay)||(g.pw||'')!==(o.pw||'')||(g.hireMode==='auto')!==(o.hireMode==='auto'))return false}
   return true}catch(e){return true}}
 function fixG(g){if(!g)return g;if(!g.fac||typeof g.fac!=='object')g.fac={};if(!g.seat||typeof g.seat!=='object'||Array.isArray(g.seat))g.seat={};for(const u of Object.keys(g.seat)){const v=Math.floor(+g.seat[u]);if(!g.members||!g.members[u]||g.members[u].rank<0||!(v>=0&&v<PSEAT.length))delete g.seat[u];else g.seat[u]=v}if(g.annex)g.fac.annex=true;for(const k of['wel','pay','sal','salf','contrib','claims'])if(!g[k]||typeof g[k]!=='object')g[k]={};if(!g.goal||typeof g.goal!=='object')g.goal={d:'',t:0,p:0,done:false};g.party=+g.party||0;return g}
-function sanitizeG(g){g.listed=true;g.rset=RSETS[g.rset]?g.rset:'corp';fixG(g);g.hireMode=g.hireMode==='auto'?'auto':'review';g.annex=!!g.annex;g.sales=Math.max(0,Math.floor(+g.sales||0));g.items=Array.isArray(g.items)?g.items.filter(i=>FN[i.type]).slice(0,200):[];g.reqs=Array.isArray(g.reqs)?g.reqs.slice(-30):[];g.claims=g.claims&&typeof g.claims==='object'?g.claims:{};g.logs=Array.isArray(g.logs)?g.logs:[];g.treasury=Math.max(0,Math.floor(+g.treasury||0));
+function sanitizeG(g){g.listed=true;g.hc=Math.max(1,Math.min(8,+g.hc||1));g.rset=RSETS[g.rset]?g.rset:'corp';fixG(g);g.hireMode=g.hireMode==='auto'?'auto':'review';g.annex=!!g.annex;g.sales=Math.max(0,Math.floor(+g.sales||0));g.items=Array.isArray(g.items)?g.items.filter(i=>FN[i.type]).slice(0,200):[];g.reqs=Array.isArray(g.reqs)?g.reqs.slice(-30):[];g.claims=g.claims&&typeof g.claims==='object'?g.claims:{};g.logs=Array.isArray(g.logs)?g.logs:[];g.treasury=Math.max(0,Math.floor(+g.treasury||0));
   g.owner=String(g.owner||'');g.pw=typeof g.pw==='string'?g.pw:'';g.listed=g.listed!==false;g.hire=String(g.hire||'').slice(0,60);g.name=String(g.name||'이름 없는 회사').slice(0,20);
   for(const k in g.members){const m=g.members[k];m.rank=Math.max(-1,Math.min(11,Math.floor(+m.rank)||0));if(isNaN(+g.members[k].rank))m.rank=-1;m.seen=+m.seen||0;m.name=String(m.name||'?').slice(0,12);m.role=ROLEM[m.role]?m.role:'';if(k!==g.owner&&m.rank===11)m.rank=-1}if(g.members[g.owner])g.members[g.owner].rank=11;return g}
 const rankHolder=r=>{if(r<=1)return null;for(const[u,m]of Object.entries(G.members))if(m.rank===r)return u;return null};
@@ -2718,7 +2743,7 @@ function openCreate(){const code=Net.code;let vis=null;if(ownCorp()&&ownCorp().c
   visSeg('#cfVis',null,v=>{vis=v;const pw=$('#cfPw');pw.disabled=v!=='private';if(v!=='private'){pw.value='';pw.placeholder='공개 회사는 비밀번호가 없어요'}else{pw.placeholder='입장 비밀번호 (필수)';pw.focus()}$('#cfMsg').textContent=''});
   $('#cfNo').onclick=()=>{closeModal(true);leave()};
   $('#cf').onsubmit=e=>{e.preventDefault();const pw=$('#cfPw').value;if(!vis){$('#cfMsg').textContent='공개 또는 비공개를 골라 주세요';return}if(vis==='private'&&!pw){$('#cfMsg').textContent='비밀번호를 입력하세요';$('#cfPw').focus();return}
-    G={name:$('#cfName').value.trim().slice(0,20)||code+' 주식회사',owner:uid,hire:$('#cfHire').value.trim().slice(0,60),listed:true,pw:vis==='private'?(savePlainPw(code,pw),hpw(code,pw)):'',members:{[uid]:{name:S.name,rank:11,seen:Date.now()}},treasury:0,lastAccrue:Date.now(),items:[],reqs:[],notice:'',claims:{},logs:[],ver:0};
+    G={name:$('#cfName').value.trim().slice(0,20)||code+' 주식회사',owner:uid,hc:chanPref(),hire:$('#cfHire').value.trim().slice(0,60),listed:true,pw:vis==='private'?(savePlainPw(code,pw),hpw(code,pw)):'',members:{[uid]:{name:S.name,rank:11,seen:Date.now()}},treasury:0,lastAccrue:Date.now(),items:[],reqs:[],notice:'',claims:{},logs:[],ver:0};
     if(G.pw){S.pass[code]=G.pw;touch()}gLog(`${S.name} 사장님이 ${G.name}을(를) 창업했어요`);gPublish();enterCompany();toast(`${G.name} 창업! 입사 요청과 직급은 "회사 · 결재" 탭에서 관리해요`)}}
 function askPw(){let tries=0;openModal(`<h2>🔒 ${esc(G.name)}</h2><p class="mute" style="margin-top:-6px">비공개 회사예요. 사장님께 받은 비밀번호를 입력하세요.</p>
    <form id="pf" class="row"><input id="pfIn" type="password" maxlength="20" style="flex:1" autocomplete="off"><button class="p">입장</button><button type="button" id="pfNo">돌아가기</button></form><p class="mute" id="pfMsg"></p>`,true);
@@ -2758,7 +2783,7 @@ let seenApps=null,myPrevRank=null,myPrevApply=false;
 function guildNotify(){if(!G||Net.gate)return;const apps=Object.entries(G.members).filter(([,m])=>m.apply&&m.rank<0).map(([u])=>u);
   if(isBoss()){const fresh=apps.filter(u=>seenApps&&!seenApps.has(u));if(seenApps===null&&apps.length)toast(`처리할 입사 요청이 ${apps.length}건 있어요`);for(const u of fresh)toast(`${G.members[u].name}님이 입사 지원했어요`);if((apps.length||Object.values(G.members).some(m=>m.promo&&m.rank>=0))&&!isT('corp'))$('#corpDot').classList.remove('hide')}seenApps=new Set(apps);
   const me=G.members[uid];if(me){if(myPrevApply&&!me.apply&&me.rank<0&&me.rej)toast('입사 지원이 반려됐어요');if(myPrevRank!==null&&myPrevRank<0&&me.rank>=0)toast(`${G.name}에 ${rn(me.rank)}(으)로 채용됐어요! 🎉`);else if(myPrevRank!==null&&myPrevRank>=0&&me.rank<0)toast('회사에서 내보내져 방문자가 됐어요');myPrevApply=!!me.apply;myPrevRank=me.rank;
-    if(me.rank>=0){const oc=corpOf(Net.code);const c={code:Net.code,name:G.name,rank:me.rank,owner:G.owner===uid,since:(oc&&oc.since)||Date.now(),rs:G.rset||'corp'};if(JSON.stringify(c)!==JSON.stringify(oc)){setCorp(c);touch();corpSync();if(isT('home'))renderHome();clearTimeout(homeT);homeT=setTimeout(publishHome,800)}}
+    if(me.rank>=0){const oc=corpOf(Net.code);const c={code:Net.code,name:G.name,rank:me.rank,owner:G.owner===uid,since:(oc&&oc.since)||Date.now(),rs:G.rset||'corp',hc:G.hc||1};if(JSON.stringify(c)!==JSON.stringify(oc)){setCorp(c);touch();corpSync();if(isT('home'))renderHome();clearTimeout(homeT);homeT=setTimeout(publishHome,800)}}
     else if(corpOf(Net.code)){dropCorp(Net.code);touch();corpSync();if(isT('home'))renderHome()}}}
 
 
@@ -2771,7 +2796,7 @@ function lobbyMsg(path,txt){let d=null;if(txt){try{d=JSON.parse(txt)}catch(e){re
 function lobbyLog(n,c,t){const l=$('#lobLog');const d=document.createElement('div');d.className='msg';d.innerHTML='<b></b><span class="mute"></span> <span></span>';d.children[0].textContent=n;d.children[1].textContent=`(${c}) `;d.children[2].textContent=t;l.appendChild(d);while(l.children.length>120)l.firstChild.remove();l.scrollTop=l.scrollHeight}
 function publishListing(){if(!joined||Net.gate||!G||!Net.c)return;const top=LOBBY+'c/'+encodeURIComponent(Net.code);
   if(!G.listed){try{Net.c.publish(top,'',{retain:true})}catch(e){}return}
-  const l={code:Net.code,name:G.name,rs:G.rset||'corp',score:compScore(G),lv:scoreLv(compScore(G)),mem:Object.values(G.members).filter(m=>m.rank>=0).length,online:onlineMembers(),lock:!!G.pw,hire:G.hire||'',mult:companyMult(),items:G.items.length,chs:chCounts(),ts:Date.now()};
+  const l={code:Net.code,name:G.name,rs:G.rset||'corp',score:compScore(G),lv:scoreLv(compScore(G)),mem:Object.values(G.members).filter(m=>m.rank>=0).length,online:onlineMembers(),lock:!!G.pw,hire:G.hire||'',mult:companyMult(),items:G.items.length,hc:G.hc||1,ts:Date.now()};
   try{Net.c.publish(top,JSON.stringify({l}),{retain:true})}catch(e){}}
 async function openLobby(){if(!ONLINE_ACCT){$('#corpList').innerHTML='<div class="need">구인구직과 회사는 <b>로그인</b>해야 쓸 수 있어요.<br><button class="p" style="margin-top:10px" onclick="document.getElementById(\'logoutBtn\').click()">로그인하러 가기</button></div>';return}if(!window.mqtt){$('#corpList').innerHTML='<div class="need">실시간 연결 기능을 불러오지 못했어요.<br>파일 미리보기 화면에서는 멀티가 안 될 수 있어요. <b>크롬·사파리 같은 브라우저</b>로 열어 주세요.</div>';return}
   if(!Net.c){$('#corpList').innerHTML='<p class="mute">구인구직 서버에 연결하는 중…</p>';if(!await ensureConn()){$('#corpList').innerHTML='<p class="mute">연결 실패 — 인터넷 연결이나 회사 방화벽을 확인하세요.</p>';return}}
@@ -2780,7 +2805,7 @@ function renderLobby(){if(!Net.c)return;const q=$('#lobSearch').value.trim();con
   const list=[...Listings.values()].filter(l=>l&&l.code&&now-l.ts<7*864e5&&(!q||String(l.name).includes(q)||String(l.code).includes(q.toUpperCase()))).map(l=>({...l,live:now-l.ts<120000})).sort((a,b)=>((+b.score||0)-(+a.score||0))||(b.live-a.live)||(b.online-a.online));const RK=corpRanks();
   {const on=list.filter(l=>l.live).reduce((a,l)=>a+(+l.online||0),0);$('#lobN').innerHTML=`${list.length}곳 · <span style="color:var(--ok);font-weight:700">🟢 지금 ${on}명 접속 중</span>`}
   $('#corpList').innerHTML=list.length?list.map((l,i)=>{const here=joined&&!Net.gate&&Net.code===l.code;const ago=Math.floor((now-l.ts)/3600e3);
-    const T=THEMES[l.rs]||THEMES.corp;return `<div class="cc thc" style="--thbg:${T.bg}"><div class="thband"><span>${T.em}</span><small>${esc((RSETS[l.rs]||RSETS.corp)[0].split(' ').slice(1).join(' '))}</small></div><div><b style="font-size:17px">${l.lock?'🔒 ':''}${esc(l.name)}</b> <span class="mute">#${esc(l.code)}</span><div class="mute">${(()=>{const p=RK.findIndex(r=>r.code===l.code);return p>=0&&p<3?`<b>${['🥇','🥈','🥉'][p]} ${p+1}위</b> · `:p>=0?`${p+1}위 · `:''})()}<span class="lvchip">Lv.${+l.lv||scoreLv(+l.score||0)}</span> · 구성원 ${+l.mem||0}명 · ${l.live?`<span style="color:var(--ok)">영업 중 ${+l.online||0}명 접속</span>`:`퇴근함 (${ago?ago+'시간 전':'방금'})`} · 회사 시급 ${Math.round(WAGE*(+l.mult||1)).toLocaleString()}원</div><div style="margin-top:4px">📢 ${l.hire?esc(l.hire):`<span class="mute">${esc(T.hire)}</span>`}</div></div><button class="s${here?'':' p'}" data-go="${i}"${here?' disabled':''}>${here?'근무 중':'방문하기'}</button></div>`}).join(''):'<div class="need">아직 공개된 회사가 없어요. 첫 회사를 차려보세요!</div>';
+    const T=THEMES[l.rs]||THEMES.corp;return `<div class="cc thc" style="--thbg:${T.bg}"><div class="thband"><span>${T.em}</span><small>${esc((RSETS[l.rs]||RSETS.corp)[0].split(' ').slice(1).join(' '))}</small></div><div><b style="font-size:17px">${l.lock?'🔒 ':''}${esc(l.name)}</b> <span class="mute">#${esc(l.code)} · 📺 CH ${Math.max(1,+l.hc||1)}</span><div class="mute">${(()=>{const p=RK.findIndex(r=>r.code===l.code);return p>=0&&p<3?`<b>${['🥇','🥈','🥉'][p]} ${p+1}위</b> · `:p>=0?`${p+1}위 · `:''})()}<span class="lvchip">Lv.${+l.lv||scoreLv(+l.score||0)}</span> · 구성원 ${+l.mem||0}명 · ${l.live?`<span style="color:var(--ok)">영업 중 ${+l.online||0}명 접속</span>`:`퇴근함 (${ago?ago+'시간 전':'방금'})`} · 회사 시급 ${Math.round(WAGE*(+l.mult||1)).toLocaleString()}원</div><div style="margin-top:4px">📢 ${l.hire?esc(l.hire):`<span class="mute">${esc(T.hire)}</span>`}</div></div><button class="s${here?'':' p'}" data-go="${i}"${here?' disabled':''}>${here?'근무 중':'방문하기'}</button></div>`}).join(''):'<div class="need">아직 공개된 회사가 없어요. 첫 회사를 차려보세요!</div>';
   $$('#corpList [data-go]').forEach(b=>b.onclick=()=>{const l=list[+b.dataset.go];if(meetLocked()){toast('회의 중에는 이동할 수 없어요');return}tab('office');join(l.code)})}
 $('#lobSearch').oninput=renderLobby;
 $('#lobGo').onclick=()=>{const c=$('#lobCode').value;if(c){tab('office');join(c)}};
@@ -4274,8 +4299,8 @@ function renderFStore(){const el=$('#fstore');if(!el)return;const show=!!(deco&&
   bindStore('#fstore',renderFStore);$('#fsX').onclick=()=>$('#decoBtn').click()}
 
 /* ===== 첫 화면 (로그인 후 로비) ===== */
-const PATCH=[['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
-function showLanding(){if(!ONLINE_ACCT)return;const el=$('#landing');if(!el)return;LBY.step='ch';LBY.ch=chanPref();el.classList.remove('hide');document.body.classList.add('landing-on');bgStart();renderLanding();(async()=>{try{if(!Net.c&&!await ensureConn())return;lobbySub();Net.c.publish(LOBBY+'who','{}');lpSend();lbRefresh()}catch(e){}})()}
+const PATCH=[['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
+function showLanding(){const el=$('#landing');if(!el||KICK||!SESSION)return;if(!el.classList.contains('hide')){renderLanding();return}LBY.step='ch';LBY.busy=null;LBY.ch=chanPref();el.classList.remove('hide');document.body.classList.add('landing-on');bgStart();renderLanding();(async()=>{try{if(!ONLINE_ACCT)return;if(!Net.c&&!await ensureConn())return;lobbySub();Net.c.publish(LOBBY+'who','{}');lpSend();lbRefresh()}catch(e){}})()}
 setInterval(()=>{if(landingOn())lbRefresh()},3000);
 function hideLanding(){const el=$('#landing');if(el)el.classList.add('hide');document.body.classList.remove('landing-on')}
 /* ===== 채널: 같은 회사 안에서도 사람이 많으면 나눠서 렉 줄이기 ===== */
@@ -4286,10 +4311,10 @@ function chSub(){if(!Net.c||!Net.code)return;const b=chBase();if(Net.chb===b)ret
 function chUnsub(){if(Net.chb&&Net.c){try{Net.c.unsubscribe(Net.chb+'#')}catch(e){}}Net.chb=''}
 function chCounts(){const c={};c[Net.ch||1]=1;for(const p of Peers.values())if(p.p){const n=+p.p.chn||1;c[n]=(c[n]||0)+1}return c}
 function setChannel(n,quiet){n=Math.max(1,Math.min(8,n|0));if(n===(Net.ch||1)&&Net.chb)return;Net.ch=n;LS.set('lupa.ch',String(n));chSub();for(const[k,p]of Peers)if(p.p&&(+p.p.chn||1)!==n)removeAvatar(k);Net.pub('pres',{p:myPres()});Net.pub('hello',{});sendPos(true);for(const k of Peers.keys())updateAvatar(k);updateChip();renderChBtn();if(!quiet)toast(`📺 채널 ${n}(으)로 옮겼어요`)}
-function renderChBtn(){const b=$('#chanBtn');if(!b)return;b.classList.toggle('hide',!joined||Net.gate);const c=chCounts();b.textContent=`📺 CH ${Net.ch||1} · ${c[Net.ch||1]||1}명`}
+function renderChBtn(){const b=$('#chanBtn');if(!b)return;b.classList.add('hide');if(joined&&G&&!Net.gate&&(G.hc||1)!==(Net.ch||1)){setChannel(G.hc||1,true);return}if(true)return;const c=chCounts();b.textContent=`📺 CH ${Net.ch||1} · ${c[Net.ch||1]||1}명`}
 function openChan(){const c=chCounts();openModal(`<h2>📺 채널 선택</h2><p class="mute" style="margin-top:-6px">같은 회사라도 채널이 다르면 서로 안 보여요. 채팅 · 회의 · 결재 · 월급은 모든 채널이 같이 써요.</p><div class="chgrid">${[1,2,3,4,5,6,7,8].map(n=>{const k=c[n]||0;return `<button class="${n===(Net.ch||1)?'p':''}" data-ch="${n}"><b>CH ${n}</b><span>${k}명 · ${k>=CHCAP?'🔴 혼잡':k>=CHCAP/2?'🟡 보통':'🟢 원활'}</span></button>`}).join('')}</div><div class="row" style="margin-top:10px"><button id="chX">닫기</button></div>`);$$('#modal [data-ch]').forEach(b=>b.onclick=()=>{closeModal();setChannel(+b.dataset.ch)});$('#chX').onclick=closeModal}
 /* 입장 후 내 채널이 꽉 차 있으면 한산한 채널로 자동 이동 */
-function chAuto(){setTimeout(()=>{if(!joined||Net.gate)return;const c=chCounts();if((c[Net.ch||1]||0)>CHCAP){for(let n=1;n<=8;n++)if((c[n]||0)<CHCAP*.7){setChannel(n,true);toast(`📺 사람이 많아서 채널 ${n}(으)로 옮겼어요`);break}}renderChBtn()},5000)}
+function chAuto(){return;setTimeout(()=>{if(!joined||Net.gate)return;const c=chCounts();if((c[Net.ch||1]||0)>CHCAP){for(let n=1;n<=8;n++)if((c[n]||0)<CHCAP*.7){setChannel(n,true);toast(`📺 사람이 많아서 채널 ${n}(으)로 옮겼어요`);break}}renderChBtn()},5000)}
 /* ===== 그래픽 품질 ===== */
 const GQN={auto:'자동',low:'낮음 (폰 추천)',mid:'보통',high:'높음'};
 function gq(){const v=S&&S.set&&S.set.gq||'auto';return v==='auto'?(LOWQ?'low':'mid'):v}
@@ -4646,7 +4671,7 @@ function perfTick(dt){if(dt>=.1)return;PERF.ema=PERF.ema*.95+dt*1000*.05;PERF.ac
   if(PERF.ema>34&&PERF.lv<3){PERF.lv++;const r=R3.renderer;if(PERF.lv===1)r.setPixelRatio(Math.min(devicePixelRatio,1.25));if(PERF.lv===2){R3.sun.castShadow=false}if(PERF.lv===3)r.setPixelRatio(1);resize3D();try{if(!localStorage.getItem('lupa.perfT')){localStorage.setItem('lupa.perfT','1');toast('⚙️ 렉을 줄이려고 그래픽 품질을 자동으로 조절했어요')}}catch(e){}}}
 /* 루프 */
 function loop(now){requestAnimationFrame(loop);if(!R3)return;const dt=Math.min(.1,(now-R3.last)/1000);R3.last=now;
-  if(cur!=='office'||hidden)return;perfTick(dt);setAreaVis();
+  if(cur!=='office'||hidden||!joined)return;perfTick(dt);setAreaVis();
   const lk=meetLocked();
   let ix=0,iz=0;if(!lk&&JOY.on&&Math.hypot(JOY.x,JOY.y)>.22){ix=JOY.x;iz=JOY.y}if(!lk){if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1}
   let vx=0,vz=0;
@@ -5263,21 +5288,22 @@ function fsBuild(){if($('#fsTL'))return;const v=$('#view');
   fsChat(LS.get('lupa.fsChat')!=='min',true);
   setInterval(()=>{if(FSon())fsTick()},800)}
 function fsMenu(){const p=$('#fsMenuP');if(!p)return;const T=[...$$('.tabs button')].filter(b=>!b.classList.contains('hide'));
-  p.innerHTML=`<div class="fsmh">메뉴</div>`+T.map(b=>`<button data-t="${b.dataset.t}" class="${b.dataset.t===(WIN||'office')?'on':''}">${{home:'🏠',work:'💼',solo:'🎮',shop:'🛍️',money:'📈',lobby:'📰',office:'🏢',play:'🎲',corp:'📝',save:'⚙️'}[b.dataset.t]||'•'} ${esc(b.textContent.trim())}${b.querySelector('.dot:not(.hide)')?' <i class="fsdot"></i>':''}</button>`).join('')+`<hr><button id="fsLobby">📺 로비 · 채널 선택</button><button id="fsWin">🪟 창 모드로 보기</button>`;
+  p.innerHTML=`<div class="fsmh">메뉴</div>`+T.map(b=>`<button data-t="${b.dataset.t}" class="${b.dataset.t===(WIN||'office')?'on':''}">${{home:'🏠',work:'💼',solo:'🎮',shop:'🛍️',money:'📈',lobby:'📰',office:'🏢',play:'🎲',corp:'📝',save:'⚙️'}[b.dataset.t]||'•'} ${esc(b.textContent.trim())}${b.querySelector('.dot:not(.hide)')?' <i class="fsdot"></i>':''}</button>`).join('')+`<hr><button id="fsLobby">📺 로비 · 채널 선택</button><button id="fsHelp">❓ 조작법</button><button id="fsOut">🚪 로그아웃</button>`;
   p.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{$('#fsMenuDD').classList.remove('open');if(b.dataset.t==='office')closeWin();else openWin(b.dataset.t)});$('#fsLobby').onclick=()=>{$('#fsMenuDD').classList.remove('open');showLanding()};
-  $('#fsWin').onclick=()=>{LS.set('lupa.fsOff','1');$('#fsMenuDD').classList.remove('open');fsSync();toast('창 모드예요. 위의 ⛶ 전체화면 버튼으로 돌아올 수 있어요')}}
+  $('#fsHelp').onclick=()=>{$('#fsMenuDD').classList.remove('open');openHelp()};$('#fsOut').onclick=()=>{$('#fsMenuDD').classList.remove('open');$('#logoutBtn').click()}}
 function fsChat(open,quiet){document.body.classList.toggle('fsChatMin',!open);LS.set('lupa.fsChat',open?'open':'min');const x=$('#fsChatX');if(x){x.textContent=open?'접기 ▾':'펴기 ▴';x.setAttribute('aria-expanded',open)}if(open){FS.un=0;fsBadge();const l=$('#log');if(l)l.scrollTop=l.scrollHeight}}
 function fsBadge(){const u=$('#fsUn');if(!u)return;u.textContent=FS.un>99?'99+':FS.un;u.classList.toggle('hide',!FS.un)}
 function fsTick(){{const mb=$('#fsMenuB');if(mb)mb.classList.toggle('dot',!!document.querySelector('.tabs .dot:not(.hide)'))}const zn=$('#zName');if(zn&&$('#fsZoneN'))$('#fsZoneN').textContent=zn.textContent||'사옥';const rn2=$('#fsRoomN');if(rn2){const ch=Net&&Net.ch>1?' · CH'+Net.ch:'';rn2.textContent=(G?G.name:(Net&&Net.code?'#'+Net.code:'회사'))+ch}
   const o=$('#fsOnl');if(o)o.textContent=`🟢 ${(typeof Peers!=='undefined'?Peers.size:0)+1}명`}
-function fsSync(){const on=cur==='office'&&!!joined&&LS.get('lupa.fsOff')!=='1';const was=FSon();
+function fsSync(){const on=!!joined&&!KICK;if(on&&cur!=='office')cur='office';const was=FSon();
   const fb=$('#fsEnter');if(fb)fb.classList.toggle('hide',!(cur==='office'&&joined&&!on));
+  if(on){LBY.busy=null;if(!was&&landingOn())hideLanding()}else if(!KICK&&$('#login').classList.contains('hide')&&!landingOn())showLanding();
   if(on===was){if(on)fsTick();return}
   fsBuild();document.body.classList.toggle('fs',on);document.documentElement.classList.toggle('fsh',on);
   const stat=FS.stat||(FS.stat=document.querySelector('.top .stat'));
   if(on){fsMove($('#quickBar'),$('#fsQkP'));fsMove($('#joinBar'),$('#fsRoomP'));fsMove($('#mapBtns'),$('#fsZoneP'));const tr=$('#fsTR');if(stat&&stat.parentNode!==tr){if(!stat._home)stat._home={p:stat.parentNode,n:stat.nextSibling};tr.insertBefore(stat,tr.firstChild)}
     setChatOpen&&document.body.classList.remove('chatOpen');fsTick()}
-  else{const w0=WIN;closeWin();if(w0)setTimeout(()=>tab(w0),0);fsBack($('#joinBar'));fsBack($('#quickBar'));fsBack($('#mapBtns'));fsBack(stat);$$('#fsTL .fsdd.open').forEach(x=>x.classList.remove('open'))}
+  else{closeWin();fsBack($('#joinBar'));fsBack($('#quickBar'));fsBack($('#mapBtns'));fsBack(stat);$$('#fsTL .fsdd.open').forEach(x=>x.classList.remove('open'))}
   setTimeout(()=>{try{placeEarn();placeChatForm();fitView();resize3D()}catch(e){}},30);setTimeout(()=>{try{resize3D()}catch(e){}},300)}
 /* 창 모드일 때 출근 화면 위에 다시 들어가는 버튼 */
 (()=>{const jb=$('#joinBar');if(jb&&!$('#fsEnter')){jb.insertAdjacentHTML('afterbegin','<button id="fsEnter" class="p hide" title="게임 화면을 창 가득 채워요">⛶ 전체화면</button>');$('#fsEnter').onclick=()=>{LS.del('lupa.fsOff');fsSync()}}})();
@@ -5347,65 +5373,103 @@ function bgFrame(now){if(!BG3.on)return;requestAnimationFrame(bgFrame);if(now-BG
 function bgStart(){if(!bgBuild())return;document.body.classList.add('bg-on');if(BG3.on)return;BG3.on=true;BG3.lt=0;requestAnimationFrame(bgFrame)}
 function bgStop(){BG3.on=false;document.body.classList.remove('bg-on')}
 
-/* 로비 접속자 (채널별 인원) */
-const LBY={step:'ch',ch:chanPref(),q:''};
+/* ===== v50: 로비 — 채널마다 회사가 따로, 인원은 실시간 ===== */
+const LBY={step:'ch',ch:chanPref(),q:'',busy:null};
 const LPRES=new Map(),LCHAT=[];
+const LP_TTL=40000;
 const landingOn=()=>{const l=$('#landing');return!!l&&!l.classList.contains('hide')};
-function lpSend(){if(!Net.c||!ONLINE_ACCT||typeof uid==='undefined'||!uid)return;const d={u:uid,ch:joined&&!Net.gate?(Net.ch||1):LBY.ch,w:joined&&G&&!Net.gate?'g':landingOn()?'l':'a',t:Date.now()};LPRES.set(uid,d);try{Net.c.publish(LOBBY+'p',JSON.stringify(d))}catch(e){}}
-setInterval(lpSend,25000);
-function lpCounts(){const now=Date.now(),c={},seen=new Set();for(const v of LPRES.values())if(now-v.t<75000&&!seen.has(v.u)){seen.add(v.u);const n=Math.max(1,Math.min(8,+v.ch||1));c[n]=(c[n]||0)+1}return c}
-function lobbyPres(path,d){if(path==='p'&&d&&d.u){LPRES.set(String(d.u),{u:String(d.u),ch:+d.ch||1,w:d.w,t:Date.now()});lbSoon();return true}if(path==='who'){setTimeout(lpSend,200+Math.random()*1500);return true}return false}
-let lbT=0;function lbSoon(){if(!landingOn())return;clearTimeout(lbT);lbT=setTimeout(lbRefresh,400)}
-
-/* 로비 화면 */
+const corpCh=code=>{const l=Listings.get(code);if(l&&l.hc)return Math.max(1,Math.min(8,+l.hc||1));if(joined&&G&&Net.code===code)return G.hc||1;const c=(S.corps||[]).find(c=>c.code===code);return c&&c.hc?+c.hc:1};
+function lpSend(){if(KICK||!Net.c||!ONLINE_ACCT||typeof uid==='undefined'||!uid)return;const d={u:uid,ch:joined&&!Net.gate?(Net.ch||1):LBY.ch,w:joined&&G&&!Net.gate?'g':landingOn()?'l':'a',t:Date.now()};LPRES.set(uid,d);try{Net.c.publish(LOBBY+'p',JSON.stringify(d))}catch(e){}}
+function lpBye(){if(!Net.c||!ONLINE_ACCT||!uid)return;LPRES.delete(uid);try{Net.c.publish(LOBBY+'p',JSON.stringify({u:uid,bye:1}))}catch(e){}}
+setInterval(lpSend,15000);addEventListener('pagehide',()=>{try{lpBye()}catch(e){}});
+function lpCounts(){const now=Date.now(),c={};for(const v of LPRES.values())if(now-v.t<LP_TTL){const n=Math.max(1,Math.min(8,+v.ch||1));c[n]=(c[n]||0)+1}return c}
+function lobbyPres(path,d){if(path==='p'&&d&&d.u){const u=String(d.u);if(d.bye){if(u!==uid)LPRES.delete(u)}else LPRES.set(u,{u,ch:+d.ch||1,w:d.w,t:Date.now()});lbSoon();return true}if(path==='who'){setTimeout(lpSend,150+Math.random()*900);return true}return false}
+let lbT=0;function lbSoon(){if(!landingOn())return;clearTimeout(lbT);lbT=setTimeout(lbRefresh,300)}
+function corpLive(l,now){return now-l.ts<75000}
 function chState(k){return k>=CHCAP?['full','🔴 혼잡']:k>=CHCAP/2?['mid','🟡 보통']:['ok','🟢 원활']}
-function lbMeHTML(){return `<div class="lbme"><span class="lbav">${charSvg(S.ch,S.eq)}</span><span><b>${esc(S.name)}</b><small>💰 ${fmtW(S.won)} · ${esc(lupaRank())}</small></span></div>`}
-function renderLanding(){const el=$('#landing');if(!el||el.classList.contains('hide'))return;const L=S.corps||[];const last=LS.get('lupa.code');
-  const head=`<header class="lbh"><div class="logo"><i></i>월루 컴퍼니</div><span class="lbon" id="lbOn"></span><span class="lbsp"></span>${lbMeHTML()}<button class="lbghost" id="lnOut">로그아웃</button></header>`;
+const LBNAV=[['home','🏠','내 홈피'],['work','💼','업무'],['solo','🎮','혼자 놀기'],['shop','🛍️','상점'],['money','📈','재테크'],['@mail','📮','쪽지'],['@mis','📋','미션'],['@gear','⚙️','설정']];
+function renderLanding(){const el=$('#landing');if(!el||el.classList.contains('hide'))return;const L=S.corps||[];
+  const me=`<div class="lbme"><span class="lbav">${charSvg(S.ch,S.eq)}</span><span><b>${esc(S.name)}</b><small>💰 ${fmtW(S.won)} · ${esc(lupaRank())}</small></span></div>`;
+  const head=`<header class="lbh"><div class="logo"><i></i>월루 컴퍼니</div><span class="lbon" id="lbOn"></span><span class="lbsp"></span>${me}<button class="lbghost" id="lnOut">${ONLINE_ACCT?'로그아웃':'로그인'}</button></header>
+   <nav class="lbnav">${LBNAV.map(([k,i,n])=>`<button data-nav="${k}"><span>${i}</span>${n}</button>`).join('')}</nav>`;
   const tick=`<footer class="lbf"><div class="lbtk">${[...PATCH,...PATCH].map(([v,t])=>`<span><b>${v}</b> ${esc(t)}</span>`).join('')}</div></footer>`;
   let body;
-  if(LBY.step==='ch'){const my=L.find(c=>c.code===last)||L[0];
-    body=`<main class="lbm"><section class="lbcard lbchs"><div class="lbt"><small>STEP 1</small><h1>오늘은 어느 채널로 출근할까요?</h1><p>채널마다 다른 사람들이 있어요. 같은 회사도 채널이 다르면 서로 안 보여요.</p></div>
+  if(!ONLINE_ACCT){body=`<main class="lbm one"><section class="lbcard"><div class="lbt"><small>혼자 하기 모드</small><h1>오늘도 혼자 조용히 월루 중</h1><p>이 기기에만 저장돼요. 로그인하면 채널 · 회사 · 같이 놀기를 쓸 수 있어요.</p></div>
+      <div class="lbq" style="margin-top:18px"><button class="lbcta" id="lbLogin">🔑 로그인하고 회사 다니기</button><button class="lbcta alt" data-nav2="work">💼 업무하러 가기</button><button class="lbcta alt" data-nav2="home">🏠 내 홈피</button></div></section></main>`}
+  else if(LBY.busy){body=`<main class="lbm one"><section class="lbcard lbbusy"><div class="lbspin"></div><h2>${esc(LBY.busy)} 출근하는 중…</h2><p class="mute">사무실 문을 여는 중이에요</p><button class="lbghost dark" id="lbCancel">취소</button></section></main>`}
+  else if(LBY.step==='ch'){const last=LS.get('lupa.code');const my=L.find(c=>c.code===last)||L[0];const back=joined&&G&&!Net.gate;
+    body=`<main class="lbm"><section class="lbcard lbchs"><div class="lbt"><small>STEP 1</small><h1>오늘은 어느 채널로 출근할까요?</h1><p>채널마다 다른 회사와 사람들이 있어요. 회사는 만든 채널에서만 보여요.</p></div>
       <div class="lbgrid" id="lbGrid"></div>
-      <div class="lbq">${joined&&G&&!Net.gate?`<button class="lbcta" id="lbBack">▶ ${esc(G.name)}(으)로 돌아가기</button>`:''}${my&&!(joined&&G&&Net.code===my.code)?`<button class="lbcta alt" id="lnWork">🏢 ${esc(my.name)} 바로 출근 <small>CH ${chanPref()}</small></button>`:''}${joined&&G&&!Net.gate?'':'<button class="lblink" id="lnStart">회사 없이 혼자 둘러보기 →</button>'}</div></section>
-      <aside class="lbside"><div class="lbbox"><h3>🏆 회사 랭킹</h3><div id="lbRank"></div></div><div class="lbbox"><h3>💡 오늘의 팁</h3><p>${esc(['내 홈피에서 꾸민 자리가 출근하면 그대로 보여요. 세트를 맞추면 시급 버프!','동료 자리에 가면 좋아요 · 쪽지 · 선물을 남길 수 있어요','회사 컨셉을 바꾸면 사옥 분위기와 구역 이름이 통째로 바뀌어요','렉이 있으면 📍 장소 메뉴에서 그래픽을 낮춰 보세요','출근 화면에서 ☰ 메뉴를 열면 게임을 보면서 상점 · 업무를 할 수 있어요'][new Date().getDate()%5])}</p></div></aside></main>`}
+      <div class="lbq">${back?`<button class="lbcta" id="lbBack">▶ ${esc(G.name)}(으)로 돌아가기</button>`:''}${my&&!(back&&Net.code===my.code)?`<button class="lbcta alt" id="lnWork">🏢 ${esc(my.name)} 바로 출근 <small>CH ${corpCh(my.code)}</small></button>`:''}</div></section>
+      <aside class="lbside"><div class="lbbox"><h3>🏆 회사 랭킹</h3><div id="lbRank"></div></div><div class="lbbox"><h3>💡 오늘의 팁</h3><p>${esc(['내 홈피에서 꾸민 자리가 출근하면 그대로 보여요. 세트를 맞추면 시급 버프!','동료 자리에 가면 좋아요 · 쪽지 · 선물을 남길 수 있어요','회사 컨셉을 바꾸면 사옥 분위기와 구역 이름이 통째로 바뀌어요','렉이 있으면 📍 장소 메뉴에서 그래픽을 낮춰 보세요','게임 중에 Enter를 누르면 바로 채팅을 칠 수 있어요'][new Date().getDate()%5])}</p></div></aside></main>`}
   else{const n=LBY.ch;body=`<main class="lbm"><section class="lbcard lbboard"><div class="lbbh"><button class="lbghost dark" id="lbBk">← 채널</button><div><small>STEP 2 · 📺 CH ${n}</small><h1>구인구직 게시판</h1></div><span class="lbcnt" id="lbCnt"></span></div>
-      <div class="lbtools"><input id="lbQ" placeholder="🔎 회사 이름 검색" value="${esc(LBY.q)}"><input id="lbCode" placeholder="코드로 방문" maxlength="16"><button id="lbGo">방문</button><button class="p" id="lbNew">＋ 새 회사 차리기</button></div>
-      <div class="lblist" id="lbList"></div></section>
+      <div class="lbtools"><input id="lbQ" placeholder="🔎 회사 이름 검색" value="${esc(LBY.q)}"><input id="lbCode" placeholder="코드로 방문" maxlength="16"><button id="lbGo">방문</button><button class="p" id="lbNew">＋ 이 채널에 회사 차리기</button></div>
+      <div id="lbMine"></div><div class="lblist" id="lbList"></div></section>
       <aside class="lbside lbchat"><div class="lbbox"><h3>💬 CH ${n} 로비 채팅</h3><div class="lbl" id="lbLog"></div><form id="lbF"><input id="lbIn" maxlength="150" placeholder="회사 홍보 · 이직 상담 환영" autocomplete="off"><button class="p">전송</button></form></div></aside></main>`}
   el.innerHTML=`<div class="lb">${head}${body}${tick}</div>`;
-  $('#lnOut').onclick=()=>{hideLanding();$('#logoutBtn').click()};
-  if(LBY.step==='ch'){const s=$('#lnStart');if(s)s.onclick=()=>{hideLanding();if(joined&&FSon())closeWin();tab(joined?'office':(cur&&cur!=='office'?cur:'home'))};
-    const w=$('#lnWork');if(w)w.onclick=()=>{const c=L.find(c=>c.code===last)||L[0];lbEnter(c.code,chanPref())};const bk=$('#lbBack');if(bk)bk.onclick=()=>{hideLanding();tab('office')}}
-  else{$('#lbBk').onclick=()=>{LBY.step='ch';renderLanding()};$('#lbQ').oninput=e=>{LBY.q=e.target.value;lbRefresh()};
-    $('#lbGo').onclick=()=>{const c=$('#lbCode').value.trim();if(c)lbEnter(c,LBY.ch)};$('#lbCode').onkeydown=e=>{if(e.key==='Enter')$('#lbGo').click()};
-    $('#lbNew').onclick=()=>{LS.set('lupa.ch',String(LBY.ch));hideLanding();tab('lobby');setTimeout(()=>$('#newCorpBtn').click(),30)};
+  $('#lnOut').onclick=()=>{if(!ONLINE_ACCT){LS.del('lupa.session');location.reload();return}hideLanding();$('#logoutBtn').click()};
+  $$('#landing [data-nav],#landing [data-nav2]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav||b.dataset.nav2;if(k==='@mail')$('#mailTop').click();else if(k==='@mis')$('#misBtn').click();else if(k==='@gear')$('#gearBtn').click();else tab(k)});
+  const lg=$('#lbLogin');if(lg)lg.onclick=()=>{LS.del('lupa.session');location.reload()};
+  const cc=$('#lbCancel');if(cc)cc.onclick=()=>{LBY.busy=null;try{if(joined)leave()}catch(e){}renderLanding()};
+  if(LBY.step==='ch'){const w=$('#lnWork');if(w)w.onclick=()=>{const c=L.find(c=>c.code===LS.get('lupa.code'))||L[0];lbEnter(c.code,corpCh(c.code),c.name)};const bk=$('#lbBack');if(bk)bk.onclick=()=>{hideLanding();tab('office')}}
+  else if($('#lbBk')){$('#lbBk').onclick=()=>{LBY.step='ch';renderLanding()};$('#lbQ').oninput=e=>{LBY.q=e.target.value;lbRefresh()};
+    $('#lbGo').onclick=()=>{const c=$('#lbCode').value.trim();if(c)lbEnter(c,null,c.toUpperCase())};$('#lbCode').onkeydown=e=>{if(e.key==='Enter')$('#lbGo').click()};
+    $('#lbNew').onclick=()=>{LS.set('lupa.ch',String(LBY.ch));$('#newCorpBtn').click()};
     $('#lbF').onsubmit=e=>{e.preventDefault();const t=$('#lbIn').value.trim().slice(0,150);if(!t||!Net.c)return;const comp=joined&&G&&!Net.gate?G.name:'무소속';try{Net.c.publish(LOBBY+'chat',JSON.stringify({cid:CID,name:S.name,comp,text:t,ch:LBY.ch}))}catch(e){}lobbyChatAdd(S.name,comp,t,LBY.ch);$('#lbIn').value=''};
     lbChatDraw()}
   lbRefresh()}
 function lbChatDraw(){const l=$('#lbLog');if(!l)return;const M=LCHAT.filter(m=>m.ch===LBY.ch);l.innerHTML=M.length?M.map(m=>`<div class="lbmsg"><b>${esc(m.n)}</b><small>${esc(m.c)}</small><span>${esc(m.t)}</span></div>`).join(''):'<p class="lbe">아직 조용해요. 먼저 인사해 보세요 👋</p>';l.scrollTop=l.scrollHeight}
 function lobbyChatAdd(n,c,t,ch){LCHAT.push({n,c,t,ch:Math.max(1,Math.min(8,+ch||1))});while(LCHAT.length>150)LCHAT.shift();if(landingOn()&&LBY.step==='board')lbChatDraw()}
-function lbRefresh(){if(!landingOn())return;const cnt=lpCounts();const tot=Object.values(cnt).reduce((a,b)=>a+b,0);const on=$('#lbOn');if(on)on.innerHTML=`<i></i>지금 ${Math.max(1,tot)}명 접속 중`;
-  const g=$('#lbGrid');if(g){const pref=chanPref();let best=1,bk=1e9;for(let n=1;n<=8;n++){const k=cnt[n]||0;if(k<CHCAP*.7&&k>0&&k<bk){bk=k;best=n}}if(bk===1e9)best=1;
-    g.innerHTML=[1,2,3,4,5,6,7,8].map(n=>{const k=cnt[n]||0,[cls,lab]=chState(k);return `<button class="lbc ${cls}" data-ch="${n}"><span class="lbcn">CH <b>${n}</b></span>${n===pref?'<em>최근</em>':n===best?'<em class="rec">추천</em>':''}<span class="lbbar"><i style="width:${Math.min(100,Math.round(k/CHCAP*100))}%"></i></span><span class="lbck">👥 ${k}명 <span>${lab}</span></span></button>`}).join('');
+function lbCorps(){const now=Date.now(),by={};for(const l of Listings.values())if(l&&l.code&&now-l.ts<7*864e5){const h=Math.max(1,Math.min(8,+l.hc||1));by[h]=(by[h]||0)+1}return by}
+const setH=(el,h)=>{if(el&&el._h!==h){el._h=h;el.innerHTML=h;return true}return false};
+function lbRefresh(){if(!landingOn())return;const cnt=lpCounts();const tot=Object.values(cnt).reduce((a,b)=>a+b,0);const on=$('#lbOn');if(on)on.innerHTML=`<i></i>지금 ${tot}명 접속 중`;
+  const g=$('#lbGrid');if(g){const pref=chanPref(),cb=lbCorps();let best=0,bk=1e9;for(let n=1;n<=8;n++){const k=cnt[n]||0;if(k>0&&k<CHCAP*.7&&k<bk){bk=k;best=n}}
+    if(setH(g,[1,2,3,4,5,6,7,8].map(n=>{const k=cnt[n]||0,[cls,lab]=chState(k);return `<button class="lbc ${cls}" data-ch="${n}"><span class="lbcn">CH <b>${n}</b></span>${n===pref?'<em>최근</em>':n===best?'<em class="rec">추천</em>':''}<span class="lbbar"><i style="width:${Math.min(100,Math.round(k/CHCAP*100))}%"></i></span><span class="lbck">👥 ${k}명 <span>${lab}</span></span><span class="lbck2">🏢 회사 ${cb[n]||0}곳</span></button>`}).join('')))
     $$('#lbGrid [data-ch]').forEach(b=>b.onclick=()=>{LBY.ch=+b.dataset.ch;LS.set('lupa.ch',String(LBY.ch));LBY.step='board';LBY.q='';renderLanding();try{Net.c&&Net.c.publish(LOBBY+'who','{}')}catch(e){}lpSend()})}
-  const rk=$('#lbRank');if(rk){const RK=(()=>{try{return corpRanks().slice(0,5)}catch(e){return[]}})();rk.innerHTML=RK.length?RK.map((r,i)=>`<div class="lbrk"><span>${['🥇','🥈','🥉','4','5'][i]}</span><b>${esc(r.name||r.code)}</b><small>Lv.${r.lv||1}</small></div>`).join(''):'<p class="lbe">회사 정보를 불러오는 중…</p>'}
+  const rk=$('#lbRank');if(rk){const RK=(()=>{try{return corpRanks().slice(0,5)}catch(e){return[]}})();setH(rk,RK.length?RK.map((r,i)=>`<div class="lbrk"><span>${['🥇','🥈','🥉','4','5'][i]}</span><b>${esc(r.name||r.code)}</b><small>CH${Math.max(1,+(Listings.get(r.code)||{}).hc||1)} · Lv.${r.lv||1}</small></div>`).join(''):'<p class="lbe">회사 정보를 불러오는 중…</p>')}
   const ls=$('#lbList');if(ls){const n=LBY.ch,now=Date.now(),q=LBY.q.trim(),mine=new Set((S.corps||[]).map(c=>c.code));
-    const list=[...Listings.values()].filter(l=>l&&l.code&&now-l.ts<7*864e5&&(!q||String(l.name).includes(q)||String(l.code).includes(q.toUpperCase()))).map(l=>({...l,live:now-l.ts<120000,here:+(l.chs&&l.chs[n])||0,mine:mine.has(l.code)}))
-      .sort((a,b)=>(b.mine-a.mine)||(b.here-a.here)||(b.live-a.live)||((+b.score||0)-(+a.score||0)));
-    for(const c of S.corps||[])if(!list.some(l=>l.code===c.code)&&(!q||c.name.includes(q)))list.unshift({code:c.code,name:c.name,rs:c.rs||'corp',mine:true,here:0,live:false,mem:'?',lv:'',online:0});
+    const list=[...Listings.values()].filter(l=>l&&l.code&&now-l.ts<7*864e5&&Math.max(1,+l.hc||1)===n&&(!q||String(l.name).includes(q)||String(l.code).includes(q.toUpperCase()))).map(l=>({...l,live:corpLive(l,now),on:corpLive(l,now)?(+l.online||0):0,mine:mine.has(l.code)}))
+      .sort((a,b)=>(b.mine-a.mine)||(b.on-a.on)||((+b.score||0)-(+a.score||0)));
+    const away=(S.corps||[]).filter(c=>!list.some(l=>l.code===c.code)&&corpCh(c.code)!==n);
+    const mm=$('#lbMine');if(mm)setH(mm,away.map(c=>`<div class="lbhint">🏢 내 회사 <b>${esc(c.name)}</b>은(는) <b>CH ${corpCh(c.code)}</b>에 있어요 <button class="s" data-goch="${corpCh(c.code)}">CH ${corpCh(c.code)}로 이동</button></div>`).join(''));
+    $$('#lbMine [data-goch]').forEach(b=>b.onclick=()=>{LBY.ch=+b.dataset.goch;LS.set('lupa.ch',String(LBY.ch));renderLanding()});
+    for(const c of S.corps||[])if(!list.some(l=>l.code===c.code)&&corpCh(c.code)===n&&(!q||c.name.includes(q)))list.unshift({code:c.code,name:c.name,rs:c.rs||'corp',mine:true,on:0,live:false,mem:'?',lv:''});
     const cc=$('#lbCnt');if(cc)cc.textContent=`🟢 이 채널 ${cnt[n]||0}명 · 회사 ${list.length}곳`;
-    ls.innerHTML=list.length?list.map(l=>{const T=THEMES[l.rs]||THEMES.corp;return `<button class="lbco${l.mine?' mine':''}" data-code="${esc(l.code)}"><span class="lbband" style="background:${T.bg}">${T.em}</span><span class="lbcm"><b>${l.lock?'🔒 ':''}${esc(l.name)}${l.mine?' <em>내 회사</em>':''}</b><small>#${esc(l.code)}${l.lv?` · Lv.${l.lv}`:''} · 사원 ${esc(String(l.mem??'?'))}명</small><small class="lbh2">${esc(l.hire||T.hire||'')}</small></span><span class="lbcr">${l.here?`<b class="lbg">🟢 ${l.here}명</b><small>이 채널</small>`:l.live?`<b>${+l.online||0}명</b><small>다른 채널</small>`:'<small>지금 조용함</small>'}<span class="lbgo">${l.mine?'출근':'방문'} →</span></span></button>`}).join(''):`<div class="lbempty"><b>아직 공개된 회사가 없어요</b><p>첫 회사를 차려서 사장님이 되어 보세요!</p></div>`;
-    $$('#lbList [data-code]').forEach(b=>b.onclick=()=>lbEnter(b.dataset.code,LBY.ch))}}
-function lbEnter(code,n){code=String(code||'').toUpperCase();if(!code)return;LS.set('lupa.ch',String(n||1));
-  if(joined&&Net.code===code&&!Net.gate){hideLanding();tab('office');if((Net.ch||1)!==(n||1))setChannel(n||1);return}
+    if(setH(ls,list.length?list.map(l=>{const T=THEMES[l.rs]||THEMES.corp;return `<button class="lbco${l.mine?' mine':''}" data-code="${esc(l.code)}" data-nm="${esc(l.name)}"><span class="lbband" style="background:${T.bg}">${T.em}</span><span class="lbcm"><b>${l.lock?'🔒 ':''}${esc(l.name)}${l.mine?' <em>내 회사</em>':''}</b><small>#${esc(l.code)}${l.lv?` · Lv.${l.lv}`:''} · 사원 ${esc(String(l.mem??'?'))}명</small><small class="lbh2">${esc(l.hire||T.hire||'')}</small></span><span class="lbcr">${l.on?`<b class="lbg">🟢 ${l.on}명</b><small>출근 중</small>`:'<small>지금 아무도 없음</small>'}<span class="lbgo">${l.mine?'출근':'방문'} →</span></span></button>`}).join(''):`<div class="lbempty"><b>CH ${n}에는 아직 회사가 없어요</b><p>이 채널 첫 회사를 차려서 사장님이 되어 보세요!</p></div>`))
+    $$('#lbList [data-code]').forEach(b=>b.onclick=()=>lbEnter(b.dataset.code,LBY.ch,b.dataset.nm))}}
+function lbEnter(code,n,nm){code=String(code||'').toUpperCase();if(!code)return;n=n||corpCh(code);LS.set('lupa.ch',String(n));
+  if(joined&&Net.code===code&&!Net.gate){hideLanding();tab('office');if((Net.ch||1)!==n)setChannel(n,true);return}
   if(joined&&typeof meetLocked==='function'&&meetLocked()){toast('회의 중에는 이동할 수 없어요');return}
-  hideLanding();tab('office');join(code)}
-refreshAll();document.body.classList.add('tab-'+cur);
+  LBY.busy=nm||code;renderLanding();tab('office');join(code);
+  clearTimeout(lbEnter.t);lbEnter.t=setTimeout(()=>{if(LBY.busy&&!FSon()){LBY.busy=null;if(landingOn())renderLanding()}},15000)}
+/* ===== v50: 한 계정 한 곳 접속 · 연결 상태 · 조작법 · Enter 채팅 ===== */
+const SESS={id:rid()+rid(),st:Date.now(),t:null,on:false};
+function sessStart(){if(!ONLINE_ACCT||!Net.c||SESS.on||!SESSION||!SESSION.t)return;SESS.on=true;SESS.t=SESSION.t+'_sess';
+  Net.c.on('message',(t,txt)=>{if(t!==SESS.t||KICK)return;let d=null;try{d=JSON.parse(txt)}catch(e){return}if(!d||!d.sid||d.sid===SESS.id)return;if(+d.ts>SESS.st)kicked()});
+  try{Net.c.subscribe(SESS.t,{qos:0})}catch(e){}
+  const pub=()=>{try{Net.c.publish(SESS.t,JSON.stringify({sid:SESS.id,ts:SESS.st}),{retain:true})}catch(e){}};setTimeout(pub,600)}
+function kicked(){if(KICK)return;KICK=true;try{if(joined){try{Net.pub('bye',{})}catch(e){}leave()}}catch(e){}try{lpBye()}catch(e){}
+  LS.del('lupa.session');try{closeWin()}catch(e){}try{hideLanding()}catch(e){}
+  document.body.insertAdjacentHTML('beforeend',`<div id="kickOv"><div class="kcard"><div class="kic">🔐</div><h2>다른 곳에서 로그인했어요</h2><p>같은 아이디로 다른 기기나 창에서 접속해서<br>여기서는 자동으로 로그아웃됐어요.</p><p class="mute">한 아이디는 한 곳에서만 쓸 수 있어요. 내가 한 게 아니라면 비밀번호를 바꿔 주세요.</p><button class="p" id="kickRe">다시 로그인</button></div></div>`);
+  $('#kickRe').onclick=()=>location.reload()}
+/* 연결 끊김 표시 */
+setInterval(()=>{const off=!!(ONLINE_ACCT&&Net.c&&!Net.c.connected&&!KICK);document.body.classList.toggle('netoff',off)},1500);
+/* 게임 중 Enter → 채팅 입력 */
+addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!FSon()||WIN||KICK)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT|BUTTON/.test(a.tagName))return;if($('#modal')&&!$('#modal').classList.contains('hide'))return;const i=$('#chatIn');if(!i)return;e.preventDefault();if(mobileUI())setChatOpen(true);i.focus()});
+function openHelp(){openModal(`<h2>❓ 조작법</h2><div class="hlp">
+  <div><b>이동</b><span>바닥 클릭 · WASD / 방향키 · 휴대폰은 왼쪽 아래 조이스틱</span></div>
+  <div><b>시점</b><span>화면 끌기로 둘러보기 · 휠이나 두 손가락으로 확대/축소</span></div>
+  <div><b>채팅</b><span>Enter로 바로 입력 · Tab으로 전체/장소 채팅 전환 · 오른쪽 채팅창은 접을 수 있어요</span></div>
+  <div><b>메뉴</b><span>☰ 메뉴에서 내 홈피 · 업무 · 상점 등을 게임 위 창으로 열어요</span></div>
+  <div><b>위장</b><span>Esc 또는 \` 키 — 팀장님이 오면 업무 화면으로 순간 변신</span></div>
+  <div><b>채널</b><span>채널마다 회사가 따로 있어요. ☰ → 로비 · 채널 선택에서 옮겨요</span></div>
+  <div><b>계정</b><span>한 아이디는 한 곳에서만 접속돼요. 새로 로그인하면 이전 접속은 로그아웃돼요</span></div></div>
+  <div class="row" style="margin-top:12px"><button class="p" id="hlpX">알겠어요</button></div>`);$('#hlpX').onclick=closeModal}
+cur='office';refreshAll();document.body.classList.add('tab-'+cur);
 const lastCode=LS.get('lupa.code');if(lastCode)$('#codeIn').value=lastCode;
 if(!window.mqtt){$('#roomOff').textContent='실시간 연결 라이브러리를 불러오지 못했어요 (인터넷 연결 필요). 혼자 기능은 모두 쓸 수 있어요.';$('#roomOff').classList.remove('hide')}
 try{const h=decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/[^A-Z0-9가-힣_-]/g,'').slice(0,16);history.replaceState(null,'',location.pathname+location.search);if(h&&window.mqtt&&ONLINE_ACCT){openModal(`<h2>초대 링크</h2><p>회사 코드 <b>${esc(h)}</b>로 초대받았어요. 구경하러 갈까요?</p><div class="row"><button class="p" id="ivY">구경 가기</button><button id="ivN">나중에</button></div>`);$('#ivY').onclick=()=>{closeModal();tab('office');join(h)};$('#ivN').onclick=()=>closeModal()}}catch(e){}
-tab('home');offState();normLeave();setTimeout(()=>claimLotto(false),4000);if(TAMPER)setTimeout(()=>toast('⚠️ 이 기기의 저장 데이터가 변조된 것 같아요. 서버 저장본으로 되돌릴게요'),1500);
+tab('office');offState();normLeave();setTimeout(()=>claimLotto(false),4000);if(TAMPER)setTimeout(()=>toast('⚠️ 이 기기의 저장 데이터가 변조된 것 같아요. 서버 저장본으로 되돌릴게요'),1500);
 addEventListener('pagehide',()=>{if(joined)Net.pub('bye',{})});
 
 /* ---------- 계정: 로그인 · 클라우드 저장 ---------- */
@@ -5420,7 +5484,7 @@ async function decPayload(raw,p){const pt=await crypto.subtle.decrypt({name:'AES
 const pubRetained=(topic,payload)=>new Promise(res=>{try{Net.c.publish(topic,payload,{qos:1,retain:true},()=>res(true))}catch(e){res(false)}setTimeout(()=>res(false),5000)});
 let cloudBusy=false,lastCloud=0;
 function corpSync(){clearTimeout(corpSync.t);corpSync.t=setTimeout(()=>{if(cloudBusy)return corpSync();cloudSave(true)},800)}
-async function cloudSave(force){if(!ONLINE_ACCT||cloudBusy||!Net.c)return false;if(!force&&Date.now()-lastCloud<45000)return false;cloudBusy=true;let ok=false;
+async function cloudSave(force){if(KICK||!ONLINE_ACCT||cloudBusy||!Net.c)return false;if(!force&&Date.now()-lastCloud<45000)return false;cloudBusy=true;let ok=false;
   try{S.cver=(S.cver||0)+1;save();const p=await encPayload(ub64(SESSION.k),{uid,S});ok=await pubRetained(SESSION.t,JSON.stringify({v:1,salt:SESSION.salt,...p,ts:Date.now()}));if(ok){lastCloud=Date.now();renderAcct()}}catch(e){}cloudBusy=false;return ok}
 function renderAcct(){const el=$('#acctInfo');if(!el)return;el.innerHTML=ONLINE_ACCT?`<b>${esc(SESSION.id)}</b>로 로그인 중 · ${lastCloud?'마지막 서버 저장 '+new Date(lastCloud).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'서버 저장 준비 중'}`:'로그인하지 않았어요 (이 기기에만 저장)';$('#cloudBtn').classList.toggle('hide',!ONLINE_ACCT);$('#logoutBtn').textContent=ONLINE_ACCT?'로그아웃':'로그인하기'}
 $('#cloudBtn').onclick=async()=>{toast((await cloudSave(true))?'서버에 저장했어요':'저장하지 못했어요. 인터넷 연결을 확인하세요')};
@@ -5457,7 +5521,7 @@ $('#lgF').onsubmit=async e=>{e.preventDefault();const id=$('#lgId').value.trim()
     const data=local&&(local.cver||0)>(o.S.cver||0)?local:o.S;LS.set('lupa.acct.'+id,JSON.stringify(data));
     LS.set('lupa.session',JSON.stringify({id,uid:o.uid,k:b64(raw),salt:d.salt,t}));lgMsg('출근 완료!');setTimeout(()=>location.reload(),200)}
   catch(err){lgMsg('문제가 생겼어요: '+(err&&err.message||err))}finally{btn.disabled=false}};
-if(!SESSION){$('#login').classList.remove('hide');setTimeout(()=>{try{bgStart()}catch(e){}$('#lgId').focus()},100)}else setTimeout(showLanding,40);
+if(SESSION&&!ONLINE_ACCT)setTimeout(showLanding,40);if(!SESSION){$('#login').classList.remove('hide');setTimeout(()=>{try{bgStart()}catch(e){}$('#lgId').focus()},100)}else setTimeout(showLanding,40);
 cloudBoot();
 
 
