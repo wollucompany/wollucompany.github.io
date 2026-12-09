@@ -1242,6 +1242,7 @@ body.bmOn #evBar{display:none!important}
 #bmStack button i{font-style:normal;font-size:19px;line-height:1}#bmStack button span{font-size:9.5px;opacity:.9;line-height:1.1;margin-top:1px}
 #bmStack button.on{background:#2f55e4;border-color:#9db2ff}#bmStack button:disabled{opacity:.4}
 @media(pointer:coarse){#bmStack{top:150px;gap:5px}#bmStack button{width:46px;height:46px}#bmStack button i{font-size:17px}}
+#fpHint{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:47;background:rgba(18,22,32,.82);color:#fff;padding:6px 14px;border-radius:999px;font-size:12.5px;pointer-events:none}#fpHint.hide{display:none}
 #fpCross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;color:#fff;font-size:30px;font-weight:300;text-shadow:0 0 4px #000;pointer-events:none}#fpCross.hide{display:none}
 #likeBtn{position:fixed;right:14px;bottom:200px;z-index:44;background:#ffd23b;color:#2b2200;border:0;border-radius:999px;padding:10px 16px;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.3)}#likeBtn.hide{display:none}
 #bmPanel.mini{width:auto;max-width:calc(100% - 20px);padding:6px 8px;border-radius:999px;max-height:none}
@@ -4714,6 +4715,34 @@ function inRectOK(x,z){if(!FREE||x<400)return true;const w=G&&wData();if(!w||!w.
 /* ---- 직급 · 담당은 사장실 관리로 ---- */
 {const _o=openBoss;openBoss=function(){_o();try{const s=$('#bwSet');if(s&&!$('#bwRankBtns')){s.insertAdjacentHTML('afterbegin','<div id="bwRankBtns" class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="bwRk">✏️ 직급 이름 정하기</button><button id="bwCrew">👷 건설 담당 지정</button></div>');$('#bwRk').onclick=bmRankEdit;$('#bwCrew').onclick=bmCrewEdit}}catch(e){}}}
 
+/* ---- 1인칭: 마인크래프트처럼 마우스로 시야 (포인터 잠금) ---- */
+function fpCv(){return R3&&R3.renderer&&R3.renderer.domElement}
+function fpLocked(){return!!(R3&&R3.fp&&document.pointerLockElement===fpCv())}
+function fpCenterEv(btn){const r=fpCv().getBoundingClientRect();return{clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerType:'mouse',button:btn||0,isPrimary:true,preventDefault(){},stopPropagation(){}}}
+function fpLock(){const cv=fpCv();if(!cv||!cv.requestPointerLock||matchMedia('(pointer:coarse)').matches)return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+{const _f=fpToggle;fpToggle=function(on){_f(on);if(!R3)return;if(R3.fp){R3.fpp=0;fpLock()}else{if(document.pointerLockElement)document.exitPointerLock();R3.fpp=null}fpLayers();fpHint()}}
+function fpHint(){let h=$('#fpHint');if(!h){h=document.createElement('div');h.id='fpHint';document.body.appendChild(h)}const on=R3&&R3.fp&&!matchMedia('(pointer:coarse)').matches;h.classList.toggle('hide',!on);h.innerHTML=fpLocked()?'🔒 시야 잠금 · <b>Esc</b> 풀기 · 좌클릭 '+(BM.on?'놓기 · 우클릭 파기':'이동'):'🖱️ 화면을 클릭하면 시야 잠금 (마우스로 둘러보기)'}
+document.addEventListener('pointerlockchange',()=>{try{fpHint();const b=$('#stLock');if(b)b.classList.toggle('on',fpLocked())}catch(e){}});
+/* 마우스 움직임 = 시야 */
+addEventListener('mousemove',e=>{if(!fpLocked())return;R3.yaw-=e.movementX*.0026;R3.fpp=Math.max(-1.5,Math.min(1.5,(R3.fpp||0)-e.movementY*.0026));if(BM.on)fpHover()},true);
+/* 잠금 중 클릭: 가운데 조준점 기준 · 우클릭은 파기 */
+addEventListener('pointerdown',e=>{const cv=fpCv();if(!R3||!R3.fp||e.target!==cv)return;if(!fpLocked()){if(e.pointerType==='mouse'&&!matchMedia('(pointer:coarse)').matches){fpLock();e.stopImmediatePropagation();e.preventDefault()}return}
+  e.stopImmediatePropagation();e.preventDefault();const ev=fpCenterEv(e.button);
+  if(BM.on&&e.button===2&&(BM.cat==='blk'||BM.mode==='place')){const t=BM.tool,c=BM.cat,m=BM.mode;BM.cat='blk';BM.tool='dig';BM.mode='place';BM.idle=false;try{sceneClick(ev)}finally{BM.tool=t;BM.cat=c;BM.mode=m}bmGhostOff();fpHover();return}
+  if(e.button===0){if(BM.on)BM.idle=false;sceneClick(ev);fpHover()}},true);
+for(const t of['pointerup','pointermove','click'])addEventListener(t,e=>{if(fpLocked()&&e.target===fpCv()){e.stopImmediatePropagation()}},true);
+addEventListener('contextmenu',e=>{if(R3&&R3.fp&&e.target===fpCv())e.preventDefault()},true);
+function fpHover(){try{if(!BM.on)return;furnHover(fpCenterEv())}catch(e){}}
+setInterval(()=>{if(fpLocked()&&BM.on)fpHover()},250);
+/* 끌어서 볼 때(잠금 아님)도 위아래 시야 맞추기 */
+addEventListener('pointermove',()=>{if(R3&&R3.fp&&!fpLocked()&&R3._pdrag!==R3.pitch){R3._pdrag=R3.pitch;R3.fpp=.62-R3.pitch}},true);
+/* 내 캐릭터는 1인칭 카메라에 안 보이게 (레이어) */
+function fpLayers(){if(!R3)return;const cam=R3.camera;try{R3.sun.shadow.camera.layers.enable(1)}catch(e){}if(!cam._l1){cam._l1=1;cam.layers.enable(1)}if(R3.fp)cam.layers.disable(1);else cam.layers.enable(1);const a=AV.get(CID);if(a&&a.parts&&a.parts.g)a.parts.g.traverse(o=>o.layers.set(1))}
+setInterval(()=>{try{if(!R3)return;const a=AV.get(CID);if(a&&a.parts&&a.parts.g&&a.parts.g._fpl!==a.parts.g.id){a.parts.g._fpl=a.parts.g.id;fpLayers()}if(R3.fp)fpLayers()}catch(e){}},500);
+/* 오른쪽 버튼에 시야 잠금 추가 */
+{const _h=bmStackHTML;bmStackHTML=function(){let s=_h();if(R3&&R3.fp&&!matchMedia('(pointer:coarse)').matches)s+=`<button id="stLock" class="${fpLocked()?'on':''}" title="시야 잠금"><i>🔒</i><span>시야잠금</span></button>`;return s}}
+{const _s=bmStack;bmStack=function(){_s();const b=$('#stLock');if(b)b.onclick=()=>{if(fpLocked())document.exitPointerLock();else fpLock()}}}
+
 function init3D(){
   if(R3)return;if(!window.THREE){$('#hint3').textContent='3D 엔진을 불러오지 못했어요 (인터넷 연결 필요)';return}
   const view=$('#view');const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -5805,7 +5834,7 @@ function renderFStore(){const el=$('#fstore');if(!el)return;const show=!!(deco&&
   bindStore('#fstore',renderFStore);$('#fsX').onclick=()=>$('#decoBtn').click()}
 
 /* ===== 첫 화면 (로그인 후 로비) ===== */
-const PATCH=[['v64','오른쪽 동그란 도구 버튼(쌓기·파기·바꾸기·끌기·되팔기·되돌리기·1인칭) · 1인칭 시점 · 건설창 얇게/접기 · 계단·사다리 모양 · 사다리는 벽 옆면에만 · 건물 안에서 맵 밖으로 나가던 버그 · 직급/담당은 사장실 관리로'],['v63','새 회사에 꽃밭·흙길·연못 · 조경 세트 · 계절 블럭(벚꽃·단풍·얼음·금) 회사 레벨 해금 · 집 좋아요 ⭐ · 땅 밖 블럭 산 · 건설할 때 미션 띠 숨김 · 이름표 작게 · 재밌는 회사 이름 추천'],['v62','건설창: 고르면 작은 막대로 접히고 완료 누르면 다시 펼쳐짐 · PC에선 왼쪽에 세로로'],['v61','블럭 캐릭터 · 건물 레벨마다 외관이 달라짐 · 판 땅이 보이게 · 회사 만들 때 채팅창 튀어나오던 문제'],['v60','블럭 월드: 마인크래프트 + 동물의 숲 · 50cm 블럭 땅 파기/쌓기 · 계단·사다리 · 나노블럭 건물·가구 · 건물 외관 꾸미기 · 개인 집 · 시설 건물 · 되돌리기 · 전체 초기화'],['v57','2단계: 물건·건물을 클릭해서 들고 옮기기(반투명 미리보기) · 직원이 빈 책상을 내 자리로 등록 · 등록된 자리는 못 팖 · 복권방 건물 · 입구 위치 · 건물 디자인 · 기능 가구 24종 추가'],['v56','자유 건설 모드: 빈 땅에서 건물 · 바닥 · 벽 · 가구 · 조경을 직접 사서 회사를 키워요 · 직급 이름 직접 정하기 · 회사 컨셉 삭제 · 전체 초기화'],['v55','컨셉마다 본관 · 복지동 · 은행 · 증권사 · 카지노 · 복권방을 새로 지음 · 건물 모양과 지붕 이름표 · 입구/출구 빛 표시 · 맵 버그 수정'],['v54','건물마다 안으로 들어가는 연출 · 장소 채팅 / 전체 채팅 · 회사 캠퍼스 · 은행 · 카지노 건물 · 터치 이동 수정'],['v53','컨셉마다 전용 야외 맵 9종 (부대 · 학교 · 연구소 · 병원 · 시청 · 카페 · 방송국 · 길드 · 스타트업) · 미니게임 · 컨셉 의상 26종'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
+const PATCH=[['v65','1인칭: 마우스 움직이면 시야가 따라감(시야 잠금 · Esc로 풀기) · 좌클릭 놓기 · 우클릭 파기 · 1인칭에서 내 머리가 안 보이게'],['v64','오른쪽 동그란 도구 버튼(쌓기·파기·바꾸기·끌기·되팔기·되돌리기·1인칭) · 1인칭 시점 · 건설창 얇게/접기 · 계단·사다리 모양 · 사다리는 벽 옆면에만 · 건물 안에서 맵 밖으로 나가던 버그 · 직급/담당은 사장실 관리로'],['v63','새 회사에 꽃밭·흙길·연못 · 조경 세트 · 계절 블럭(벚꽃·단풍·얼음·금) 회사 레벨 해금 · 집 좋아요 ⭐ · 땅 밖 블럭 산 · 건설할 때 미션 띠 숨김 · 이름표 작게 · 재밌는 회사 이름 추천'],['v62','건설창: 고르면 작은 막대로 접히고 완료 누르면 다시 펼쳐짐 · PC에선 왼쪽에 세로로'],['v61','블럭 캐릭터 · 건물 레벨마다 외관이 달라짐 · 판 땅이 보이게 · 회사 만들 때 채팅창 튀어나오던 문제'],['v60','블럭 월드: 마인크래프트 + 동물의 숲 · 50cm 블럭 땅 파기/쌓기 · 계단·사다리 · 나노블럭 건물·가구 · 건물 외관 꾸미기 · 개인 집 · 시설 건물 · 되돌리기 · 전체 초기화'],['v57','2단계: 물건·건물을 클릭해서 들고 옮기기(반투명 미리보기) · 직원이 빈 책상을 내 자리로 등록 · 등록된 자리는 못 팖 · 복권방 건물 · 입구 위치 · 건물 디자인 · 기능 가구 24종 추가'],['v56','자유 건설 모드: 빈 땅에서 건물 · 바닥 · 벽 · 가구 · 조경을 직접 사서 회사를 키워요 · 직급 이름 직접 정하기 · 회사 컨셉 삭제 · 전체 초기화'],['v55','컨셉마다 본관 · 복지동 · 은행 · 증권사 · 카지노 · 복권방을 새로 지음 · 건물 모양과 지붕 이름표 · 입구/출구 빛 표시 · 맵 버그 수정'],['v54','건물마다 안으로 들어가는 연출 · 장소 채팅 / 전체 채팅 · 회사 캠퍼스 · 은행 · 카지노 건물 · 터치 이동 수정'],['v53','컨셉마다 전용 야외 맵 9종 (부대 · 학교 · 연구소 · 병원 · 시청 · 카페 · 방송국 · 길드 · 스타트업) · 미니게임 · 컨셉 의상 26종'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
 function showLanding(){const el=$('#landing');if(!el||KICK||!SESSION)return;if(!el.classList.contains('hide')){renderLanding();return}LBY.step='ch';LBY.busy=null;LBY.ch=chanPref();el.classList.remove('hide');document.body.classList.add('landing-on');bgStart();renderLanding();(async()=>{try{if(!ONLINE_ACCT)return;if(!Net.c&&!await ensureConn())return;lobbySub();Net.c.publish(LOBBY+'who','{}');lpSend();lbRefresh()}catch(e){}})()}
 setInterval(()=>{if(landingOn())lbRefresh()},3000);
 function hideLanding(){const el=$('#landing');if(el)el.classList.add('hide');document.body.classList.remove('landing-on')}
@@ -6192,7 +6221,7 @@ function loop(now){requestAnimationFrame(loop);if(!R3)return;const dt=Math.min(.
   sendPos(false);npcUpdate(dt,now);try{cmTick(dt,now)}catch(e){}smokeUpdate(dt);
   const mine=AV.get(CID);if(mine){mine.cur={x:me3.x,z:me3.z,r:me3.r};mine.tgt={...mine.cur,m:me3.moving,ps:me3.pose}}
   const cam=R3.camera,cy=Math.sin(R3.pitch)*R3.dist,ch=Math.cos(R3.pitch)*R3.dist;
-  {const vy=me3.vy||0;if(R3.fp){const lp=.62-R3.pitch,ey=2.0+vy;cam.position.set(me3.x,ey,me3.z);cam.lookAt(me3.x-Math.sin(R3.yaw)*Math.cos(lp),ey+Math.sin(lp),me3.z-Math.cos(R3.yaw)*Math.cos(lp))}else{cam.position.set(me3.x+Math.sin(R3.yaw)*ch,cy+1+vy,me3.z+Math.cos(R3.yaw)*ch);cam.lookAt(me3.x,1.5+vy,me3.z)}}
+  {const vy=me3.vy||0;if(R3.fp){const lp=R3.fpp??(.62-R3.pitch),ey=2.0+vy;cam.position.set(me3.x,ey,me3.z);cam.lookAt(me3.x-Math.sin(R3.yaw)*Math.cos(lp),ey+Math.sin(lp),me3.z-Math.cos(R3.yaw)*Math.cos(lp))}else{cam.position.set(me3.x+Math.sin(R3.yaw)*ch,cy+1+vy,me3.z+Math.cos(R3.yaw)*ch);cam.lookAt(me3.x,1.5+vy,me3.z)}}
   R3.sun.position.set(me3.x+12,26,me3.z+10);R3.sun.target.position.set(me3.x,0,me3.z);
   const W=R3.renderer.domElement.clientWidth,H=R3.renderer.domElement.clientHeight,v=new THREE.Vector3();
   const place=(el,x,y,z)=>{v.set(x,y,z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;const d=vis?'':'none';if(el._d!==d){el.style.display=d;el._d=d}if(vis){const L=Math.round((v.x+1)/2*W),T=Math.round((1-v.y)/2*H);if(el._l!==L||el._t!==T){if(el._tf==null)el._tf=el.classList.contains('zl')?' translate(-50%,-50%)':' translate(-50%,-100%)';el.style.transform=`translate(${L}px,${T}px)`+el._tf;el._l=L;el._t=T}}};
