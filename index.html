@@ -1682,7 +1682,7 @@ function roomSvg(eq,items,sel){eq=cleanEq(eq);const w=BG[eq.wall]||BG.w_gray,f=B
   for(const i of list){const p=m[i.k];s+=`<g data-k="${esc(i.k)}"${i.k===sel?' class="sel"':''} transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${(i.f?-1:1)*p.sc.toFixed(3)} ${p.sc.toFixed(3)})">${ART[i.id]()}</g>`}
   return s+'</svg>'}
 const RIDEI={rd_none:'🚶',rd_robovac:'🤖',rd_chair:'🪑',rd_skate:'🛹',rd_scooter:'🛴',rd_turtle:'🐢',rd_cart:'🛒',rd_bike:'🚲',rd_wheelchair:'🦽',rd_human:'🧎',rd_piggy:'🧍‍♂️',rd_duck:'🦆',rd_panda:'🐼',rd_camel:'🐫',rd_horse:'🐎',rd_cat:'🐈',rd_moto:'🏍️',rd_dino:'🦖',rd_hover:'🛸',rd_cloud:'☁️',rd_broom:'🧹',rd_unicorn:'🦄',rd_carpet:'🧞',rd_car:'🏎️',rd_ufo:'🛸'};
-const itemPreview=id=>{const it=IT[id];if(it.c==='ride')return `<div class="ridepv"><span>${RIDEI[id]||'🛞'}</span><b>속도 ×${it.sp}</b></div>`;if(it.slot==='title')return `<div class="ttlpv"><span class="ttl ${(TITLES[id]||[])[1]?'ttl-'+TITLES[id][1]:''}">${esc(id==='tt_none'?'호칭 없음':TITLES[id][0])}</span><span class="nmpv">${esc(S.name)}</span></div>`;if(it.slot==='tagc')return `<div class="ttlpv"><span class="nmpv ${id}">${esc(S.name)}</span></div>`;if(it.c==='bg'){const b=BG[id];return `<svg viewBox="0 0 160 120">${R(0,0,160,120,b.c)}${b.pat?`<g transform="scale(.2 .24)">${b.pat}</g>`:''}</svg>`}if(it.c==='char'){if(NEWID.has(id)||['hair','aura'].includes(it.slot)){const u=thumb3D(id);if(u)return `<img class="th3" alt="" src="${u}">`}return charSvg(DEF_CH,{...DEF_EQ,[it.slot]:id})}
+const itemPreview=id=>{const it=IT[id];if(it.c==='ride'){const u=FREE?thumb3D(id):'';return u?`<div class="ridepv"><img class="th3" alt="" src="${u}" style="width:78%;margin:-6px auto -4px"><b>속도 ×${it.sp}</b></div>`:`<div class="ridepv"><span>${RIDEI[id]||'🛞'}</span><b>속도 ×${it.sp}</b></div>`}if(it.slot==='title')return `<div class="ttlpv"><span class="ttl ${(TITLES[id]||[])[1]?'ttl-'+TITLES[id][1]:''}">${esc(id==='tt_none'?'호칭 없음':TITLES[id][0])}</span><span class="nmpv">${esc(S.name)}</span></div>`;if(it.slot==='tagc')return `<div class="ttlpv"><span class="nmpv ${id}">${esc(S.name)}</span></div>`;if(it.c==='bg'){const b=BG[id];return `<svg viewBox="0 0 160 120">${R(0,0,160,120,b.c)}${b.pat?`<g transform="scale(.2 .24)">${b.pat}</g>`:''}</svg>`}if(it.c==='char'){if(FREE||NEWID.has(id)||['hair','aura'].includes(it.slot)){const u=thumb3D(id);if(u)return `<img class="th3" alt="" src="${u}">`}return charSvg(DEF_CH,{...DEF_EQ,[it.slot]:id})}
   const big=['supercar','jet','painting','desk_ceo'].includes(id)?.45:['desk_basic','desk_wood','desk_stand','desk_rgb','mon_curve','mon_dual','chair_massage','goldbar','shelf','rug_s','aircon','piano','arcade','xmas','sofa2','city_window','tv_wall'].includes(id)?.6:1;
   return `<svg viewBox="-100 -170 200 190"><defs><linearGradient id="rgbg"><stop offset="0" stop-color="#ff3b6b"/><stop offset="1" stop-color="#3b7bff"/></linearGradient></defs><g transform="scale(${big})">${ART[id]()}</g></svg>`};
 function deskForDrop(px,py,items){const m=layout(items);let best=null;for(const d of items.filter(i=>i.on&&DESK_TOP[i.id]&&m[i.k])){const p=m[d.k],hw=DESK_HW[d.id]*p.sc,top=p.y-DESK_TOP[d.id]*p.sc;if(Math.abs(px-p.x)<=hw&&py>=top-60*p.sc&&py<=top+30*p.sc){const dist=Math.abs(py-top);if(!best||dist<best.dist)best={d,dist,p}}}return best}
@@ -1802,7 +1802,7 @@ const fxFlag=u=>u.spin||u.bob||u.flap||u.wag||u.hop||u.orbit!=null||u.flick!=nul
 const THUMB=new Map();let THR=null;
 function thumb3D(id){if(THUMB.has(id))return THUMB.get(id);if(!window.THREE)return'';try{if(!THR){THR={r:new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),sc:new THREE.Scene(),cam:new THREE.PerspectiveCamera(26,1,.05,50)};THR.r.setSize(160,160);THR.sc.add(new THREE.HemisphereLight(0xffffff,0x8a93a6,1.05));const d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(2,4,3);THR.sc.add(d)}
   const it=IT[id];const P=makeAvatar(DEF_CH,{...DEF_EQ,[it.slot]:id});THR.sc.add(P.g);P.g.rotation.y=-.35;const head=['hair','hat','band','glasses','face','eyes','mouth','nose','ears','shape','expr','pierce'].includes(it.slot);
-  const now=performance.now();P.g.traverse(m=>{const u=m.userData;if(u.zap!=null)m.visible=true;if(u.rise||u.fall)fxAnim2(m,u,now+(u.rise||u.fall).ph*900,0)});
+  if(P.ride)try{rideAnim(P,{phase:0},performance.now(),0,true)}catch(e){}const now=performance.now();P.g.traverse(m=>{const u=m.userData;if(u.zap!=null)m.visible=true;if(u.rise||u.fall)fxAnim2(m,u,now+(u.rise||u.fall).ph*900,0)});
   if(head)THR.cam.position.set(.9,2.6,3.7),THR.cam.lookAt(0,2.1,0);else if(it.slot==='aura'||it.slot==='wings'||it.slot==='art')THR.cam.position.set(1.8,2.5,7.4),THR.cam.lookAt(0,1.6,0);else THR.cam.position.set(1.6,2.1,6.2),THR.cam.lookAt(0,1.4,0);THR.r.render(THR.sc,THR.cam);const url=THR.r.domElement.toDataURL('image/png');THR.sc.remove(P.g);THUMB.set(id,url);return url}catch(e){console.warn(e);return''}}
 
 function dressCh(ch,eq){ch={...ch};const o=eq.outfit;if(OUTC[o])ch.shirt=OUTC[o];if(OUTP[o])ch.pants=OUTP[o];if(BOTC[eq.bottom])ch.pants=BOTC[eq.bottom];return ch}
@@ -2227,7 +2227,7 @@ function pagerHTML(cur,pages,id){if(pages<=1)return '';const nums=[];for(let i=0
   return `<button class="s" data-pg="${cur-1}"${cur?'':' disabled'}>◀ 이전</button>${nums.map(i=>i==='…'?'<span class="mute">…</span>':`<button class="s" data-pg="${i}" aria-current="${i===cur}">${i+1}</button>`).join('')}<button class="s" data-pg="${cur+1}"${cur<pages-1?'':' disabled'}>다음 ▶</button><span class="mute" style="font-size:12px">${cur+1} / ${pages}</span>`}
 function shopPerPage(){const el=$('#shopList');const w=el.clientWidth||900;const cols=Math.max(2,Math.floor((w+12)/(177)));const top=el.getBoundingClientRect().top+window.scrollY;const avail=window.innerHeight-Math.max(150,top-window.scrollY)-70;const rows=Math.max(1,Math.floor((avail+12)/300));return cols*rows}
 function renderShop(){
-  $('#shopF').innerHTML=[...Object.entries(CATS)].map(([k,l])=>`<button class="s" aria-pressed="${shopF===k}" data-k="${k}">${l}</button>`).join('');
+  $('#shopF').innerHTML=[...Object.entries(CATS)].filter(([k])=>!FREE||['ride','tag','char'].includes(k)||k==='all').map(([k,l])=>`<button class="s" aria-pressed="${shopF===k}" data-k="${k}">${l}</button>`).join('');
   $$('#shopF [data-k]').forEach(b=>b.onclick=()=>{shopF=b.dataset.k;shopPg=0;renderShop()});
   if(shopF==='char'){$('#shopF').insertAdjacentHTML('beforeend','<div style="flex-basis:100%;height:0"></div>'+Object.entries(SLOTN).map(([k,l])=>`<button class="s" aria-pressed="${shopSlot===k}" data-sl="${k}">${l}</button>`).join(''));$$('#shopF [data-sl]').forEach(b=>b.onclick=()=>{shopSlot=b.dataset.sl;shopPg=0;renderShop()})}
   if(shopF==='all')shopF='char';const list=ITEMS.filter(i=>i.p>0&&(i.c===shopF)&&(shopF!=='char'||i.slot===shopSlot)).sort((a,b)=>a.p-b.p);
@@ -4134,9 +4134,11 @@ const VB=[null,
  {n:'꽃 잔디',t:'#7fbf5a',s:'#8a6a3a',p:500,fl:1},{n:'점토',t:'#c98a6a',s:'#b87a5a',p:400},{n:'흙길',t:'#c2a878',s:'#b0966a',p:300},{n:'다크 판자',t:'#5a4030',s:'#4a3426',p:600},{n:'흰 타일',t:'#eef1f4',s:'#dfe3e8',p:500},
  {n:'빨강',t:'#d84a4a',s:'#c03a3a',p:500},{n:'파랑',t:'#4a78d8',s:'#3a68c0',p:500},{n:'노랑',t:'#f2c43a',s:'#e0b02a',p:500},{n:'검정',t:'#2b2f37',s:'#20242b',p:500},{n:'유리',t:'#cfeaf8',s:'#bfe0f2',p:800,glass:1},
  {n:'분홍',t:'#f2a6c0',s:'#e090ac',p:500},{n:'민트',t:'#8fdcc0',s:'#7accb0',p:500},{n:'보라',t:'#9a7ad8',s:'#8a68c8',p:500},{n:'잔디 (짙은)',t:'#4f9a3a',s:'#7a5a32',p:300},{n:'계단',t:'#b8b0a2',s:'#a8a092',p:800,stair:1},{n:'사다리',t:'#a07048',s:'#a07048',p:1500,ladder:1},
- {n:'🌸 벚꽃 잎',t:'#f7c4d8',s:'#8a6a3a',p:700,fl:1,lv:3},{n:'🍁 단풍',t:'#e8742a',s:'#b8562a',p:700,lv:3},{n:'🧊 얼음',t:'#d6f0ff',s:'#c0e4f8',p:900,glass:1,lv:4},{n:'✨ 금 블럭',t:'#f2c94c',s:'#d9a92a',p:5000,lv:5},{n:'🌾 밀밭',t:'#e6c45a',s:'#8a6a3a',p:600,fl:1,lv:2}];
+ {n:'🌸 벚꽃 잎',t:'#f7c4d8',s:'#8a6a3a',p:700,fl:1,lv:3},{n:'🍁 단풍',t:'#e8742a',s:'#b8562a',p:700,lv:3},{n:'🧊 얼음',t:'#d6f0ff',s:'#c0e4f8',p:900,glass:1,lv:4},{n:'✨ 금 블럭',t:'#f2c94c',s:'#d9a92a',p:5000,lv:5},{n:'🌾 밀',t:'#e8c55a',s:'#7aa040',p:600,plant:1,ph:.9,lv:2}];
 for(const[i,l]of[[10,2],[14,2],[15,2],[20,3],[21,2],[22,2],[23,2]])VB[i].lv=l;
 VB[25].dir=0;VB[26].dir=0;for(let d=1;d<4;d++)VB.push({...VB[25],dir:d,hide:1});for(let d=1;d<4;d++)VB.push({...VB[26],dir:d,hide:1});
+/* 식물은 32~37(계단·사다리 방향) 뒤에 붙여요: 저장된 번호가 안 바뀌게 */
+VB.push({n:'🌿 풀',t:'#7fd05a',s:'#4f9a3a',p:100,plant:1,ph:.6},{n:'🌷 빨간 꽃',t:'#5fb04a',s:'#3f8a3a',p:300,plant:1,flower:1,f:'#ff4d6a',ph:.7},{n:'🌼 노란 꽃',t:'#5fb04a',s:'#3f8a3a',p:300,plant:1,flower:1,f:'#ffd23b',ph:.7},{n:'🌱 묘목',t:'#6fc04a',s:'#5a3a22',p:400,plant:1,ph:.8},{n:'🎋 사탕수수',t:'#9ad06a',s:'#6fa04a',p:500,plant:1,ph:1});
 const STAIR_ID=[25,32,33,34],LAD_ID=[26,35,36,37];const isLad=v=>!!(VB[v]&&VB[v].ladder);
 const VB_ST=25,VB_LAD=26;
 const VX={NB:0,a:null,ch:new Map(),dirty:new Set(),root:null,enc:'',encDirty:false,lad:null};
@@ -4145,7 +4147,7 @@ function vInit(NB,enc){VX.NB=NB;VX.a=new Uint8Array(NB*VNY*NB);for(let y=0;y<VNY
 const vIdx=(x,y,z)=>(y*VX.NB+z)*VX.NB+x;
 function vGet(x,L,z){if(x<0||z<0||x>=VX.NB||z>=VX.NB)return L<0?3:0;const y=L-VY0;if(y<0)return 3;if(y>=VNY)return 0;return VX.a[vIdx(x,y,z)]}
 function vSet(x,L,z,v){if(x<0||z<0||x>=VX.NB||z>=VX.NB)return;const y=L-VY0;if(y<0||y>=VNY)return;VX.a[vIdx(x,y,z)]=v;VX.encDirty=true;const cx=Math.floor(x/CH),cz=Math.floor(z/CH);VX.dirty.add(cx+','+cz);if(x%CH===0&&cx>0)VX.dirty.add((cx-1)+','+cz);if(x%CH===CH-1)VX.dirty.add((cx+1)+','+cz);if(z%CH===0&&cz>0)VX.dirty.add(cx+','+(cz-1));if(z%CH===CH-1)VX.dirty.add(cx+','+(cz+1))}
-const vSolid=v=>v>0&&!(VB[v]&&VB[v].ladder);
+const vSolid=v=>v>0&&!(VB[v]&&(VB[v].ladder||VB[v].plant));
 /* 저장: 기본 땅과 다른 칸만, x 방향으로 묶어서 */
 function vEncode(){const NB=VX.NB,out=[];for(let y=0;y<VNY;y++){const d=vDef(y+VY0);for(let z=0;z<NB;z++){let x=0;const base=(y*NB+z)*NB;while(x<NB){const v=VX.a[base+x];if(v===d){x++;continue}let n=1;while(x+n<NB&&VX.a[base+x+n]===v)n++;out.push(x.toString(36)+'.'+y.toString(36)+'.'+z.toString(36)+'.'+v.toString(36)+(n>1?'.'+n.toString(36):''));x+=n}}}return out.join(',')}
 function vDecode(s){if(!s)return;for(const t of s.split(',')){const p=t.split('.');if(p.length<4)continue;const x=parseInt(p[0],36),y=parseInt(p[1],36),z=parseInt(p[2],36),v=parseInt(p[3],36),n=p[4]?parseInt(p[4],36):1;if(!(y>=0&&y<VNY&&z>=0&&z<VX.NB))continue;for(let k=0;k<n&&x+k<VX.NB;k++)VX.a[vIdx(x+k,y,z)]=v}}
@@ -4162,13 +4164,13 @@ function vSurf(bx,bz){for(let L=VY0+VNY-1;L>=VY0;L--)if(vSolid(vGet(bx,L,bz)))re
 function vHasLad(bx,bz,L){for(let k=-1;k<=2;k++)if(isLad(vGet(bx,L+k,bz)))return true;return false}
 function vLadTop(bx,bz,L){let y=L;while(y<VY0+VNY&&(isLad(vGet(bx,y,bz))||isLad(vGet(bx,y-1,bz))))y++;return y}
 /* 이동 판정 (사다리면 높이 제한 없음) */
-function vStep(fromL,x,z){const p=w2v(x,z);if(p.x<0||p.z<0||p.x>=VX.NB||p.z>=VX.NB)return null;let L=vStand(p.x,p.z,fromL,1);if(L==null&&vHasLad(p.x,p.z,fromL)){L=vStand(p.x,p.z,vLadTop(p.x,p.z,fromL),0)}return L}
-function vStepNear(fromL,x,z){const cur=w2v(me3.x,me3.z);if(vHasLad(cur.x,cur.z,fromL)){const p=w2v(x,z);const L=vStand(p.x,p.z,VY0+VNY,0);if(L!=null&&L<=vLadTop(cur.x,cur.z,fromL)+1)return L}return vStep(fromL,x,z)}
+function vStep(fromL,x,z){const p=w2v(x,z);if(p.x<0||p.z<0||p.x>=VX.NB||p.z>=VX.NB)return null;return vStand(p.x,p.z,fromL,1)}
+function vStepNear(fromL,x,z){return vStep(fromL,x,z)}
 /* 길찾기 (높이 고려) */
 function vPath(sx,sz,sL,tx,tz){const NB=VX.NB;const s=w2v(sx,sz),t=w2v(tx,tz);if(t.x<0||t.z<0||t.x>=NB||t.z>=NB)return null;const tL=vStand(t.x,t.z,VY0+VNY,0);if(tL==null)return null;
   const key=(x,z)=>z*NB+x;const g=new Map(),from=new Map(),lv=new Map();const open=[[0,s.x,s.z]];g.set(key(s.x,s.z),0);lv.set(key(s.x,s.z),sL);let it=0;const H=(x,z)=>Math.hypot(x-t.x,z-t.z);const D=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
   while(open.length&&it++<60000){let bi=0;for(let i=1;i<open.length;i++)if(open[i][0]<open[bi][0])bi=i;const[,x,z]=open.splice(bi,1)[0];const k=key(x,z);if(x===t.x&&z===t.z)break;const L=lv.get(k);
-    for(const[dx,dz,c]of D){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=NB||nz>=NB)continue;let nL=vStand(nx,nz,L,1);if(nL==null&&vHasLad(x,z,L))nL=vStand(nx,nz,vLadTop(x,z,L),0);if(nL==null&&vHasLad(nx,nz,L))nL=vStand(nx,nz,vLadTop(nx,nz,L),0);if(nL==null)continue;if(dx&&dz){const a=vStand(x+dx,z,L,1),b=vStand(x,z+dz,L,1);if(a==null||b==null)continue}if(vObstAt(nx,nz))continue;
+    for(const[dx,dz,c]of D){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=NB||nz>=NB)continue;let nL=vStand(nx,nz,L,1);if(nL==null)continue;if(dx&&dz){const a=vStand(x+dx,z,L,1),b=vStand(x,z+dz,L,1);if(a==null||b==null)continue}if(vObstAt(nx,nz))continue;
       const nk=key(nx,nz),ng=g.get(k)+c+(nL<L?.2:0);if(ng<(g.get(nk)??1e9)){g.set(nk,ng);from.set(nk,k);lv.set(nk,nL);open.push([ng+H(nx,nz),nx,nz])}}}
   const tk=key(t.x,t.z);if(!from.has(tk)&&!(s.x===t.x&&s.z===t.z))return null;const P=[];let c=tk;while(c!==undefined&&c!==key(s.x,s.z)){const x=c%NB,z=Math.floor(c/NB);const w=v2w(x,z);P.push({x:w.x,z:w.z,L:lv.get(c),lad:vHasLad(x,z,lv.get(c))});c=from.get(c)}P.reverse();
   const S=[];for(let i=0;i<P.length;i++){const q=P[i],a=P[i-1]||{L:sL},b=P[i+1]||q;if(i>0&&i<P.length-1&&i%2===1&&q.L===a.L&&q.L===b.L&&!q.lad&&!a.lad&&!b.lad)continue;S.push({x:q.x,z:q.z})}if(S.length){S[S.length-1]={x:tx,z:tz}}return S}
@@ -4183,12 +4185,13 @@ const VMAT=new THREE.MeshLambertMaterial({vertexColors:true}),VMATG=new THREE.Me
 function vMeshChunk(cx,cz){const P=[],C=[],N=[],I=[],P2=[],C2=[],N2=[],I2=[];const col=new THREE.Color();const x0=cx*CH,z0=cz*CH,x1=Math.min(VX.NB,x0+CH),z1=Math.min(VX.NB,z0+CH);const X0=vX0(),Z0=vZ0();
   const F=[[1,0,0,.84],[-1,0,0,.78],[0,1,0,1],[0,-1,0,.55],[0,0,1,.92],[0,0,-1,.72]];
   for(let y=0;y<VNY;y++){const L=y+VY0;for(let z=z0;z<z1;z++)for(let x=x0;x<x1;x++){const v=VX.a[vIdx(x,y,z)];if(!v)continue;const b=VB[v]||VB[3];const tr=b.glass||b.water||b.ladder;const AP=tr?P2:P,AC=tr?C2:C,AN=tr?N2:N,AI=tr?I2:I;
+    if(b.plant){const x0=X0+x*BS,y0=L*BS,z0=Z0+z*BS;vPlantQ(P,C,N,I,x0,y0,z0,b,(x*7+z*13+L*3)&7);continue}
     if(b.ladder||b.stair){const x0=X0+x*BS,y0=L*BS,z0=Z0+z*BS;const bx=(a,b2,c,d,e,f,ct,cs)=>vBoxQ(P,C,N,I,x0+a*BS,y0+b2*BS,z0+c*BS,x0+d*BS,y0+e*BS,z0+f*BS,ct,cs);const d=b.dir||0;
       if(b.stair){bx(0,0,0,1,.5,1,b.t,b.s);const R=[[0,.5,0,1,1,.5],[0,.5,0,.5,1,1],[0,.5,.5,1,1,1],[.5,.5,0,1,1,1]][d];bx(...R,b.t,b.s)}
       else{const rot=(u,w)=>d===0?[u,w]:d===1?[w,u]:d===2?[u,1-w]:[1-w,u];const part=(u0,y0_,w0,u1,y1,w1)=>{const[a1,c1]=rot(u0,w0),[a2,c2]=rot(u1,w1);bx(Math.min(a1,a2),y0_,Math.min(c1,c2),Math.max(a1,a2),y1,Math.max(c1,c2),'#a87a48','#8a6038')};
         part(.12,0,.02,.24,1,.14);part(.76,0,.02,.88,1,.14);for(const yy of[.18,.5,.82])part(.24,yy,.04,.76,yy+.08,.12)}
       continue}
-    for(const[dx,dy,dz,sh]of F){const nv=vGet(x+dx,L+dy,z+dz);if(nv&&!(VB[nv]&&(VB[nv].glass||VB[nv].water||VB[nv].ladder||VB[nv].stair))&&!tr)continue;if(tr&&nv===v)continue;if(b.water&&dy!==1&&nv)continue;
+    for(const[dx,dy,dz,sh]of F){const nv=vGet(x+dx,L+dy,z+dz);if(nv&&!(VB[nv]&&(VB[nv].glass||VB[nv].water||VB[nv].ladder||VB[nv].stair||VB[nv].plant))&&!tr)continue;if(tr&&nv===v)continue;if(b.water&&dy!==1&&nv)continue;
       const wx0=X0+x*BS,wy0=L*BS,wz0=Z0+z*BS,wx1=wx0+BS,wy1=wy0+(b.water&&dy===1?BS*.8:BS),wz1=wz0+BS;let q;
       if(dx===1)q=[[wx1,wy0,wz0],[wx1,wy1,wz0],[wx1,wy1,wz1],[wx1,wy0,wz1]];else if(dx===-1)q=[[wx0,wy0,wz1],[wx0,wy1,wz1],[wx0,wy1,wz0],[wx0,wy0,wz0]];else if(dy===1)q=[[wx0,wy1,wz0],[wx0,wy1,wz1],[wx1,wy1,wz1],[wx1,wy1,wz0]];else if(dy===-1)q=[[wx0,wy0,wz1],[wx0,wy0,wz0],[wx1,wy0,wz0],[wx1,wy0,wz1]];else if(dz===1)q=[[wx1,wy0,wz1],[wx1,wy1,wz1],[wx0,wy1,wz1],[wx0,wy0,wz1]];else q=[[wx0,wy0,wz0],[wx0,wy1,wz0],[wx1,wy1,wz0],[wx1,wy0,wz0]];
       const h=((x*73856093)^(z*19349663)^(L*83492791))>>>0;const vr=1+((h%9)-4)*.012;col.set(dy===1?b.t:b.s).multiplyScalar(sh*vr);if(b.fl&&dy===1&&h%5===0)col.set(['#ff6b8a','#ffd23b','#ffffff','#c86bff'][h%4]);
@@ -4196,6 +4199,8 @@ function vMeshChunk(cx,cz){const P=[],C=[],N=[],I=[],P2=[],C2=[],N2=[],I2=[];con
   const mk=(P,C,N,I,mat)=>{if(!P.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setIndex(I);g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.castShadow=mat===VMAT;m.userData.vchunk=1;return m};
   return[mk(P,C,N,I,VMAT),mk(P2,C2,N2,I2,VMATG)]}
 function vBoxQ(P,C,N,I,x0,y0,z0,x1,y1,z1,ct,cs){const col=new THREE.Color();for(const[dx,dy,dz,sh]of[[1,0,0,.84],[-1,0,0,.78],[0,1,0,1],[0,-1,0,.55],[0,0,1,.92],[0,0,-1,.72]]){let q;if(dx===1)q=[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]];else if(dx===-1)q=[[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[x0,y0,z0]];else if(dy===1)q=[[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0]];else if(dy===-1)q=[[x0,y0,z1],[x0,y0,z0],[x1,y0,z0],[x1,y0,z1]];else if(dz===1)q=[[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[x0,y0,z1]];else q=[[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0]];col.set(dy===1?ct:cs).multiplyScalar(sh);const base=P.length/3;for(const p of q){P.push(p[0],p[1],p[2]);C.push(col.r,col.g,col.b);N.push(dx,dy,dz)}I.push(base,base+1,base+2,base,base+2,base+3)}}
+function vPlantQ(P,C,N,I,x0,y0,z0,b,h){const cb=new THREE.Color(b.s),ct=new THREE.Color(b.t);const H=BS*(b.ph||.85);const q=(ax,az,bx,bz,o)=>{const pts=[[ax,0,az],[ax,H,az],[bx,H,bz],[bx,0,bz]];for(const dir of[1,-1]){const base=P.length/3;const ord=dir>0?pts:[pts[3],pts[2],pts[1],pts[0]];for(const p of ord){P.push(x0+p[0],y0+p[1],z0+p[2]);const c=p[1]>0?ct:cb;C.push(c.r*o,c.g*o,c.b*o);N.push(0,1,0)}I.push(base,base+1,base+2,base,base+2,base+3)}};
+  const a=BS*.12,z=BS*.88;q(a,a,z,z,1);q(a,z,z,a,.9);if(b.flower){const c=new THREE.Color(b.f||'#ff4d6a');const m=BS*.5,r=BS*.13,y=H*.92;for(const[dx,dz]of[[0,0]]){const base=P.length/3;for(const p of[[m-r,y,m-r],[m-r,y,m+r],[m+r,y,m+r],[m+r,y,m-r]]){P.push(x0+p[0]+dx,y0+p[1],z0+p[2]+dz);C.push(c.r,c.g,c.b);N.push(0,1,0)}I.push(base,base+1,base+2,base,base+2,base+3,base,base+2,base+1,base,base+3,base+2)}}}
 function vFlush(group){if(!VX.a||!VX.dirty.size)return;for(const k of VX.dirty){const old=VX.ch.get(k);if(old)for(const m of old)if(m){group.remove(m);m.geometry.dispose()}const[cx,cz]=k.split(',').map(Number);if(cx<0||cz<0||cx*CH>=VX.NB||cz*CH>=VX.NB){VX.ch.delete(k);continue}const ms=vMeshChunk(cx,cz);for(const m of ms)if(m)group.add(m);VX.ch.set(k,ms)}VX.dirty.clear()}
 function vDisposeAll(group){for(const ms of VX.ch.values())for(const m of ms)if(m){group&&group.remove(m);m.geometry.dispose()}VX.ch.clear()}
 
@@ -4439,8 +4444,14 @@ function wScore(b){const w=wData();const I=w.in[b.i];const kinds=new Set(I.o.map
 
 /* ---- 높이 · 이동 · 클릭 ---- */
 function avY(cid,a){if(!VX.a||!inLot(a.cur.x,a.cur.z))return 0;if(cid===CID)return me3.vy||0;const p=w2v(a.cur.x,a.cur.z);const L=vStand(p.x,p.z,a.vL??vSurf(p.x,p.z),1)??vStand(p.x,p.z,VY0+VNY,0)??0;a.vL=L;a.vy=(a.vy??L*BS)+(L*BS-(a.vy??L*BS))*.25;return a.vy}
-function meVTick(dt){if(!VX.a||!R3)return;if(!inLot(me3.x,me3.z)){me3.vy=0;me3.L=0;return}const p=w2v(me3.x,me3.z);if(me3.L==null){me3.L=vStand(p.x,p.z,VY0+VNY,0)??0;me3.vy=me3.L*BS}let L=vStand(p.x,p.z,me3.L,1);if(L==null&&vHasLad(p.x,p.z,me3.L))L=vStand(p.x,p.z,vLadTop(p.x,p.z,me3.L),0);if(L==null)L=vStand(p.x,p.z,VY0+VNY,0)??me3.L;me3.L=L;const ty=L*BS;const dy=ty-(me3.vy||0);me3.vy=(me3.vy||0)+(dy>0?Math.min(dy,dt*6):Math.max(dy,-dt*9));const mine=AV.get(CID);if(mine)mine.vy=me3.vy;if(R3.ring.visible&&R3.ring.userData.vy!=null)R3.ring.position.y=R3.ring.userData.vy+.03}
-{const _b=blockedAt;blockedAt=function(x,z){if(_b(x,z))return true;if(VX.a&&FREE&&inLot(x,z)&&inLot(me3.x,me3.z)){const L0=me3.L??0;for(const[ox,oz]of[[0,0],[.18,.18],[-.18,.18],[.18,-.18],[-.18,-.18]]){const L=vStepNear(L0,x+ox,z+oz);if(L==null)return true;const q=w2v(x+ox,z+oz);if(vObstAt(q.x,q.z))return true}}return false}}
+const LADW=[[0,-1],[-1,0],[0,1],[1,0]];
+function ladAt(x,z,L){for(const k of[0,1,-1]){const v=vGet(x,L+k,z);if(VB[v]&&VB[v].ladder)return{dir:VB[v].dir||0,L:L+k}}return null}
+function meVTick(dt){if(!VX.a||!R3)return;if(!inLot(me3.x,me3.z)){me3.vy=0;me3.L=0;me3.cl=null;return}const p=w2v(me3.x,me3.z);if(me3.L==null){me3.L=vStand(p.x,p.z,VY0+VNY,0)??0;me3.vy=me3.L*BS}
+  const lad=ladAt(p.x,p.z,me3.L);if(lad){if(me3.cl==null)me3.cl=me3.vy/BS;const top=vLadTop(p.x,p.z,lad.L);const floor=vStand(p.x,p.z,Math.ceil(me3.cl+.01),0)??me3.L;const up=me3.climbT&&performance.now()-me3.climbT<160;
+    if(up)me3.cl=Math.min(top,me3.cl+dt*2.6);else me3.cl=Math.max(floor,me3.cl-dt*1.6);me3.L=Math.floor(me3.cl+1e-4);me3.vy=me3.cl*BS;me3.onLad=lad;{const[wx,wz]=LADW[lad.dir];const ct=v2w(p.x,p.z);const k=Math.min(1,dt*8);if(wx)me3.x+=(ct.x-wx*.1-me3.x)*k;if(wz)me3.z+=(ct.z-wz*.1-me3.z)*k}const mine=AV.get(CID);if(mine)mine.vy=me3.vy;return}
+  me3.onLad=null;if(me3.cl!=null){me3.L=Math.max(Math.round(me3.cl),vStand(p.x,p.z,Math.ceil(me3.cl),0)??me3.L);me3.cl=null}
+  let L=vStand(p.x,p.z,me3.L,1);if(L==null)L=vStand(p.x,p.z,me3.L+1,0)??vStand(p.x,p.z,VY0+VNY,0)??me3.L;me3.L=L;const ty=L*BS;const dy=ty-(me3.vy||0);me3.vy=(me3.vy||0)+(dy>0?Math.min(dy,dt*6):Math.max(dy,-dt*9));const mine=AV.get(CID);if(mine)mine.vy=me3.vy;if(R3.ring.visible&&R3.ring.userData.vy!=null)R3.ring.position.y=R3.ring.userData.vy+.03}
+{const _b=blockedAt;blockedAt=function(x,z){if(_b(x,z))return true;if(VX.a&&FREE&&inLot(x,z)&&inLot(me3.x,me3.z)){const L0=me3.L??0;if(me3.onLad){const c=w2v(me3.x,me3.z);const[wx,wz]=LADW[me3.onLad.dir];const top=vLadTop(c.x,c.z,me3.onLad.L);const atTop=(me3.cl??L0)>=top-.15;const mx=x-me3.x,mz=z-me3.z,ml=Math.hypot(mx,mz)||1;const dot=(mx*wx+mz*wz)/ml;for(const[ox,oz]of[[0,0],[.18,.18],[-.18,.18],[.18,-.18],[-.18,-.18]]){const q=w2v(x+ox,z+oz);if(q.x===c.x+wx&&q.z===c.z+wz&&(!atTop||vStand(q.x,q.z,L0,1)==null)){if(dot>.55)me3.climbT=performance.now();return true}}}for(const[ox,oz]of[[0,0],[.18,.18],[-.18,.18],[.18,-.18],[-.18,-.18]]){const L=vStepNear(L0,x+ox,z+oz);if(L==null)return true;const q=w2v(x+ox,z+oz);if(vObstAt(q.x,q.z))return true}}return false}}
 {const _fp=findPath;findPath=function(a,b,x,z){if(VX.a&&FREE&&inLot(x,z)&&inLot(a,b)){const p=vPath(a,b,me3.L??0,x,z);if(p&&R3&&R3.ring){const t=w2v(x,z);const L=vStand(t.x,t.z,VY0+VNY,0);R3.ring.userData.vy=(L??0)*BS}return p}if(R3&&R3.ring)R3.ring.userData.vy=null;return _fp(a,b,x,z)}}
 {const _rf=rayFloor;rayFloor=function(){if(VX.a&&FREE&&R3&&placeKey(me3.x,me3.z)==='out'){const h=vRay(R3.ray.ray);if(h){const p=v2w(h.x,h.z);return{point:new THREE.Vector3(p.x,(h.L+1)*BS,p.z),vhit:h}}return null}return _rf()}}
 {const _tp=teleport;teleport=function(x,z){_tp(x,z);if(VX.a&&inLot(me3.x,me3.z)){const p=w2v(me3.x,me3.z);me3.L=vStand(p.x,p.z,VY0+VNY,0)??0;me3.vy=me3.L*BS}}}
@@ -4559,7 +4570,7 @@ function bmPaintIn(b,spots){const A=tArr(b.i);const k=BM.item;const v=IFLR.index
 /* 끌어서 칠하기 · 쌓기 */
 function bmDragHandlers(cv){if(cv._bmDrag)return;cv._bmDrag=1;
   const pick=e=>{const r=cv.getBoundingClientRect();R3.ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),R3.camera);return rayFloor()};
-  cv.addEventListener('pointerdown',e=>{if(!BM.on||!BM.brush||e.button>0||!e.isPrimary||(BM.idle&&!BM.mini))return;const C=bmCtx();const blk=C.k==='out'&&BM.cat==='blk';const fl=C.k==='in'&&BM.cat==='iflr'&&canEditB(C.b);if(!blk&&!fl)return;if(BM.mode==='sell')return;e.stopImmediatePropagation();e.preventDefault();const h=pick(e);if(!h)return;BM.drag={blk,b:C.b,list:[],seen:new Set()};bmDragAdd(h);try{cv.setPointerCapture(e.pointerId)}catch(_){}},true);
+  cv.addEventListener('pointerdown',e=>{if(!BM.on||!BM.brush||e.button>0||!e.isPrimary||(BM.idle&&!BM.mini))return;const C=bmCtx();const blk=C.k==='out'&&BM.cat==='blk'&&e.pointerType==='touch';const fl=C.k==='in'&&BM.cat==='iflr'&&canEditB(C.b);if(!blk&&!fl)return;if(BM.mode==='sell')return;e.stopImmediatePropagation();e.preventDefault();const h=pick(e);if(!h)return;BM.drag={blk,b:C.b,list:[],seen:new Set()};bmDragAdd(h);try{cv.setPointerCapture(e.pointerId)}catch(_){}},true);
   cv.addEventListener('pointermove',e=>{if(!BM.drag)return;e.stopImmediatePropagation();const h=pick(e);if(h)bmDragAdd(h)},true);
   const up=e=>{if(!BM.drag)return;e.stopImmediatePropagation();const D=BM.drag;BM.drag=null;if(D.prev){for(const m of D.prev)m.parent&&m.parent.remove(m)}if(D.blk)bmBlockAt(D.list);else{const spots=D.list.map(h=>{const c=w2c(D.b,h.point.x,h.point.z);return{i:c.i,j:c.j}}).filter(s=>{const Dm=bDims(D.b);return s.i>=0&&s.j>=0&&s.i<Dm.cw&&s.j<Dm.cd});bmPaintIn(D.b,spots)}};
   cv.addEventListener('pointerup',up,true);cv.addEventListener('pointercancel',up,true)}
@@ -4695,12 +4706,12 @@ function bmStackHTML(){const mob=matchMedia('(pointer:coarse)').matches;const it
    +(it?B('stRot','🔄','회전',false):'')+B('stFP','👁️','1인칭',R3&&R3.fp)+(mob&&BM.pend?B('stOk','✅','여기',true):'')}
 function bmStack(){let el=$('#bmStack');if(!BM.on){if(el)el.classList.add('hide');return}if(!el){el=document.createElement('div');el.id='bmStack';document.body.appendChild(el)}el.classList.remove('hide');el.innerHTML=bmStackHTML();const q=s=>el.querySelector(s);
   const go=f=>()=>{BM.idle=false;BM.pend=null;f();bmGhostOff();bmRender()};
-  q('#stPlace').onclick=go(()=>{BM.mode='place';if(BM.cat==='blk')BM.tool='place';else{BM.cat='blk';BM.tool='place'}});
-  q('#stDig').onclick=go(()=>{BM.mode='place';BM.cat='blk';BM.tool='dig';bmCancelCarry()});
-  q('#stPaint').onclick=go(()=>{BM.mode='place';BM.cat='blk';BM.tool='paint';bmCancelCarry()});
-  q('#stBrush').onclick=()=>{BM.brush=!BM.brush;bmRender()};
-  q('#stSell').onclick=go(()=>{BM.mode=BM.mode==='sell'?'place':'sell';bmCancelCarry()});
-  q('#stUndo').onclick=()=>bmUndo();if(q('#stRot'))q('#stRot').onclick=()=>bmRotate();
+  if(q('#stPlace'))q('#stPlace').onclick=go(()=>{BM.mode='place';if(BM.cat==='blk')BM.tool='place';else{BM.cat='blk';BM.tool='place'}});
+  if(q('#stDig'))q('#stDig').onclick=go(()=>{BM.mode='place';BM.cat='blk';BM.tool='dig';bmCancelCarry()});
+  if(q('#stPaint'))q('#stPaint').onclick=go(()=>{BM.mode='place';BM.cat='blk';BM.tool='paint';bmCancelCarry()});
+  if(q('#stBrush'))q('#stBrush').onclick=()=>{BM.brush=!BM.brush;bmRender()};
+  if(q('#stSell'))q('#stSell').onclick=go(()=>{BM.mode=BM.mode==='sell'?'place':'sell';bmCancelCarry()});
+  if(q('#stUndo'))q('#stUndo').onclick=()=>bmUndo();if(q('#stRot'))q('#stRot').onclick=()=>bmRotate();
   if(q('#stFP'))q('#stFP').onclick=()=>{fpToggle();bmStack()};if(q('#stOk'))q('#stOk').onclick=()=>{const p=BM.pend;BM.pend=null;if(p)bmAct(p);bmRender()};stackPos()}
 function stackPos(){const el=$('#bmStack');if(!el||el.classList.contains('hide'))return;el.style.right='12px';const side=document.querySelector('#officeWrap .side');if(!side||!side.getClientRects().length)return;const a=el.getBoundingClientRect(),b=side.getBoundingClientRect();if(b.height>80&&a.bottom>b.top&&a.top<b.bottom&&b.left<a.right)el.style.right=(innerWidth-b.left+8)+'px'}
 {const _r=bmRender;bmRender=function(){_r();try{bmStack()}catch(e){console.warn(e)}}}
@@ -4712,7 +4723,7 @@ function fpToggle(on){if(!R3)return;R3.fp=on??!R3.fp;if(R3.fp){R3._pp=R3.pitch;R
 {const _b=bmBlockAt;bmBlockAt=function(list,silent){const b=VB[BM.blk]||{};if(BM.tool!=='place'||(!b.ladder&&!b.stair))return _b(list,silent);
   const by=new Map();for(const it of list){const v=it.v;if(!v)continue;let id,vv=v;
     if(b.ladder){const hit=vGet(v.x,v.L,v.z);if(isLad(hit)&&v.n[1]===1){id=hit}else if(v.n[1]===0&&vSolid(hit)){const k=v.n[2]===1?0:v.n[0]===1?1:v.n[2]===-1?2:3;id=LAD_ID[k]}else continue}
-    else{const cx=v.x+v.n[0],cz=v.z+v.n[2];const p=v2w(cx,cz);const dx=p.x-me3.x,dz=p.z-me3.z;const k=Math.abs(dz)>=Math.abs(dx)?(dz<0?0:2):(dx<0?1:3);id=STAIR_ID[k]}
+    else{const cx=v.x+v.n[0],cz=v.z+v.n[2];const p=v2w(cx,cz);const dx=p.x-me3.x,dz=p.z-me3.z;const k0=Math.abs(dz)>=Math.abs(dx)?(dz<0?0:2):(dx<0?1:3);id=STAIR_ID[(k0+(BM.rot||0))%4]}
     if(!by.has(id))by.set(id,[]);by.get(id).push({v:vv})}
   if(!by.size){if(!silent)toast(b.ladder?'🪜 사다리는 블럭 옆면(벽)에만 붙일 수 있어요':'놓을 수 없어요');return}
   const keep=BM.blk;try{for(const[id,L]of by){BM.blk=id;_b(L,silent)}}finally{BM.blk=keep}}}
@@ -4735,10 +4746,10 @@ document.addEventListener('pointerlockchange',()=>{try{fpHint();const b=$('#stLo
 addEventListener('mousemove',e=>{if(!fpLocked())return;R3.yaw-=e.movementX*.0026;R3.fpp=Math.max(-1.5,Math.min(1.5,(R3.fpp||0)-e.movementY*.0026));if(BM.on)fpHover()},true);
 /* 잠금 중 클릭: 가운데 조준점 기준 · 우클릭은 파기 */
 addEventListener('pointerdown',e=>{const cv=fpCv();if(!R3||!R3.fp||e.target!==cv)return;if(!fpLocked()){if(e.pointerType==='mouse'&&!matchMedia('(pointer:coarse)').matches){fpLock();e.stopImmediatePropagation();e.preventDefault()}return}
-  e.stopImmediatePropagation();e.preventDefault();const ev=fpCenterEv(e.button);
+  if(BM.on)return;e.stopImmediatePropagation();e.preventDefault();const ev=fpCenterEv(e.button);
   if(BM.on&&e.button===2){R3.ray.setFromCamera(new THREE.Vector2(0,0),R3.camera);const h=rayFloor();if(h&&typeof bmStoreAt==='function')bmStoreAt(h);bmGhostOff();fpHover();return}
   if(e.button===0){if(BM.on)BM.idle=false;sceneClick(ev);fpHover()}},true);
-for(const t of['pointerup','pointermove','click'])addEventListener(t,e=>{if(fpLocked()&&e.target===fpCv()){e.stopImmediatePropagation()}},true);
+for(const t of['pointerup','pointermove','click'])addEventListener(t,e=>{if(fpLocked()&&e.target===fpCv()&&!BM.on){e.stopImmediatePropagation()}},true);
 addEventListener('contextmenu',e=>{if(R3&&R3.fp&&e.target===fpCv())e.preventDefault()},true);
 function fpHover(){try{if(!BM.on)return;furnHover(fpCenterEv())}catch(e){}}
 setInterval(()=>{if(fpLocked()&&BM.on)fpHover()},250);
@@ -4812,7 +4823,7 @@ function bmStoreAt(h){const w=wData();if(!w||!h)return;const T=bmTarget(h);if(!T
 {const _h=bmStackHTML;bmStackHTML=function(){const B=`<button id="stStore" class="${BM.mode==='store'?'on':''}" title="보관함에 넣기 (우클릭)"><i>📦</i><span>보관</span></button>`;return _h().replace('<button id="stSell"',B+'<button id="stSell"')}}
 {const _s=bmStack;bmStack=function(){_s();const b=$('#stStore');if(b)b.onclick=()=>{BM.idle=false;BM.pend=null;BM.mode=BM.mode==='store'?'place':'store';bmCancelCarry();bmGhostOff();bmRender()}}}
 /* 우클릭 = 보관 (3인칭: 제자리 우클릭 · 1인칭: 조준점) */
-{let rd=null;addEventListener('pointerdown',e=>{if(e.button!==2||!BM.on||!R3||e.target!==R3.renderer.domElement)return;rd={x:e.clientX,y:e.clientY}},true);
+{let rd=null;addEventListener('pointerdown',e=>{if(1)return;if(e.button!==2||!BM.on||!R3||e.target!==R3.renderer.domElement)return;rd={x:e.clientX,y:e.clientY}},true);
   addEventListener('pointerup',e=>{if(e.button!==2||!rd)return;const d=Math.hypot(e.clientX-rd.x,e.clientY-rd.y);rd=null;if(d>6||!BM.on||fpLocked())return;const r=R3.renderer.domElement.getBoundingClientRect();R3.ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),R3.camera);const h=rayFloor();if(h){bmCancelCarry();bmStoreAt(h)}},true)}
 /* 패널에 보관 개수 x0 */
 {const _r=bmRender;bmRender=function(){_r();try{const el=$('#bmPanel');if(!el||BM.mini)return;el.querySelectorAll('[data-blk]').forEach(b=>{const n=invGet('b'+b.dataset.blk);b.insertAdjacentHTML('beforeend',`<span class="invN${n?' has':''}">x${n}</span>`)});el.querySelectorAll('[data-it]').forEach(b=>{const n=invGet(b.dataset.it);b.insertAdjacentHTML('beforeend',`<span class="invN${n?' has':''}">x${n}</span>`)})}catch(e){}}}
@@ -4850,6 +4861,60 @@ setInterval(()=>{try{if(BM.fx&&BM.fx.g.parent){const m=BM.fx.face.material;m.opa
 {const _b=bmBtn;bmBtn=function(){_b();const b=$('#bmBtn');const e=b&&b.querySelector('.ekey');if(e&&e.textContent!=='⇧E')e.textContent='⇧E'}}
 function keyLegend(){let el=$('#keyLegend');const show=BM.on&&viewShown()&&!matchMedia('(pointer:coarse)').matches;if(!show){if(el)el.classList.add('hide');return}if(!el){el=document.createElement('div');el.id='keyLegend';document.body.appendChild(el)}el.classList.remove('hide');const h=`<b>⇧E</b> 건설 끄기 · <b>E</b> 건설창 ${BM.mini?'열기':'닫기'} · <b>R</b> 회전 · <b>우클릭</b> 보관 · <b>⌃Z</b> 되돌리기 · <b>Q</b> 1인칭`;if(el._h!==h){el._h=h;el.innerHTML=h}}
 setInterval(()=>{try{keyLegend()}catch(e){}},400);
+
+/* ==== v71: 마인크래프트식 마우스 ====
+   좌클릭 = 놓기(끌면 범위) · 우클릭 = 들기(블럭은 보관함으로 들고 고른 상태) · 우클릭 누른 채 좌클릭 = 지우기(보관함으로, 끌면 범위)
+   휠 = 붓 크기 1~4 (Shift+휠 = 카메라 줌) · 휠 클릭 = 끌기 축 (가로 x·z ↔ 세로 y) */
+BM.bsz=BM.bsz||1;BM.axis=BM.axis||'xz';
+const MB={r:false,rx:0,ry:0,rMoved:false,rUsed:false,act:null,eat:false,box:null};
+function mCv(){return R3&&R3.renderer&&R3.renderer.domElement}
+function mHit(e){const cv=mCv();if(fpLocked())R3.ray.setFromCamera(new THREE.Vector2(0,0),R3.camera);else{const r=cv.getBoundingClientRect();R3.ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),R3.camera)}return rayFloor()}
+function mOutBlk(){if(!BM.on||!R3)return false;const C=bmCtx();return C.k==='out'&&!BM.carry&&!BM.carryB&&!BM.carryEnt}
+function mCells(A){const N=BM.bsz||1,del=A.del,s=A.s,c=A.c||s;const out=[];const MAX=8;
+  if(!del&&(VB[BM.blk]||{}).ladder||!del&&(VB[BM.blk]||{}).stair)return{list:[{v:s}],box:null,n:1};
+  let bx,bz,bL;if(del){bx=s.x;bz=s.z;bL=s.L}else{bx=s.x+s.n[0];bz=s.z+s.n[2];bL=s.L+s.n[1]}
+  let x0=bx,x1=bx+N-1,z0=bz,z1=bz+N-1,L0=del?bL-N+1:bL,L1=del?bL:bL+N-1;
+  if(BM.axis==='xz'){let ex=del?c.x:c.x+c.n[0],ez=del?c.z:c.z+c.n[2];ex=Math.max(bx-MAX+1,Math.min(bx+MAX-1,ex));ez=Math.max(bz-MAX+1,Math.min(bz+MAX-1,ez));if(ex!==bx||ez!==bz){x0=Math.min(bx,ex);x1=Math.max(bx,ex)+(ex>=bx?N-1:0);z0=Math.min(bz,ez);z1=Math.max(bz,ez)+(ez>=bz?N-1:0)}}
+  else{const k=Math.max(-12,Math.min(12,Math.round(A.dy/22)));if(del){if(k<0){L0=bL-N+1+k;L1=bL}else if(k>0){L0=bL-N+1;L1=bL+k}}else{if(k>0)L1=bL+N-1+k;else if(k<0){L0=bL+k;L1=bL+N-1}}}
+  for(let L=L0;L<=L1;L++)for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){if(out.length>=400)break;out.push({v:del?{x,L,z,n:[0,1,0]}:{x,L:L-1,z,n:[0,1,0]}})}
+  return{list:out,box:{x0,x1,z0,z1,L0,L1},n:out.length}}
+function mPreview(A){const R=mCells(A);if(!R.box){if(MB.box)MB.box.visible=false;return}if(!MB.box){MB.box=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({transparent:true,opacity:.4,depthWrite:false}));MB.box.renderOrder=6;R3.scene.add(MB.box)}
+  const b=R.box,p0=v2w(b.x0,b.z0),p1=v2w(b.x1,b.z1);MB.box.visible=true;MB.box.material.color.set(A.del?'#ff4d4d':(VB[BM.blk]||{}).t||'#fff');MB.box.scale.set((b.x1-b.x0+1)*BS+.03,(b.L1-b.L0+1)*BS+.03,(b.z1-b.z0+1)*BS+.03);MB.box.position.set((p0.x+p1.x)/2,(b.L0+b.L1+1)/2*BS,(p0.z+p1.z)/2);
+  toastQ(`${A.del?'🧹 지우기':'🧱 놓기'} ${b.x1-b.x0+1}×${b.z1-b.z0+1}×${b.L1-b.L0+1} (${R.n}칸)`)}
+function mCommit(A){if(MB.box)MB.box.visible=false;const R=mCells(A);if(!R.list.length)return;const keep=BM.tool;try{if(A.del)BM.tool='dig';else if(BM.tool==='dig')BM.tool='place';BM.idle=false;bmBlockAt(R.list)}finally{BM.tool=keep}bmGhostOff();try{if(fpLocked())fpHover()}catch(e){}}
+function mPick(h){if(!h)return;const C=bmCtx();if(BM.carry||BM.carryB||BM.carryEnt){bmRotate();return}
+  if(C.k==='out'){const pk=h.vhit&&bmPickOut(h.vhit);if(pk){if(bmCanTouch(pk))bmLift(pk);else toast('🔒 여기 건 못 들어요');return}const v=h.vhit;if(!v)return;const cur=vGet(v.x,v.L,v.z);if(!cur)return;const id=baseBlk(cur);if(occDig(v.x,v.L,v.z)){toast('물건·건물 밑 블럭은 못 들어요');return}
+    bmStoreAt(h);BM.cat='blk';BM.blk=id;BM.tool='place';BM.mode='place';BM.idle=false;BM.mini=true;bmRender();toast(`✋ ${VB[id].n} 들었어요 · 좌클릭으로 놓기 (📦x${invGet('b'+id)})`);return}
+  const pk=bmPickIn(C.b,h.point.x,h.point.z);if(pk&&canEditB(C.b)){BM.idle=false;bmLift(pk)}}
+function mBtn(e,btn,down){const cv=mCv();if(!BM.on||!cv)return;const locked=fpLocked();
+  if(down){if(!locked&&e.target!==cv)return;
+    if(btn===1){e.preventDefault();e.stopImmediatePropagation();BM.axis=BM.axis==='y'?'xz':'y';toastQ(BM.axis==='y'?'↕ 세로(높이)로 끌기':'↔ 가로(바닥)로 끌기');bmStack();return}
+    if(btn===2){MB.r=true;MB.rx=e.clientX;MB.ry=e.clientY;MB.rMoved=false;MB.rUsed=false;if(locked){e.stopImmediatePropagation();e.preventDefault()}return}
+    if(btn!==0)return;const h=mHit(e);
+    if(MB.r){MB.rUsed=true;e.stopImmediatePropagation();e.preventDefault();MB.eat=true;if(!h)return;const C=bmCtx();if(C.k==='out'&&h.vhit&&!bmPickOut(h.vhit)){MB.act={del:true,s:h.vhit,c:h.vhit,sy:e.clientY,dy:0};mPreview(MB.act)}else bmStoreAt(h);return}
+    if(!mOutBlk()||BM.cat!=='blk'||BM.mode!=='place'){if(locked){e.stopImmediatePropagation();e.preventDefault();MB.eat=true;if(h){BM.idle=false;sceneClick(fpCenterEv(0))}}return}
+    e.stopImmediatePropagation();e.preventDefault();MB.eat=true;if(!h||!h.vhit)return;MB.act={del:BM.tool==='dig',s:h.vhit,c:h.vhit,sy:e.clientY,dy:0};mPreview(MB.act);return}
+  if(btn===0&&MB.act){const A=MB.act;MB.act=null;e.stopImmediatePropagation();mCommit(A);return}
+  if(btn===2&&MB.r){MB.r=false;if(!MB.rMoved&&!MB.rUsed){if(locked||e.target===cv){e.stopImmediatePropagation();mPick(mHit(e))}}MB.rUsed=false;if(locked)e.stopImmediatePropagation()}}
+const MBIT={0:1,1:4,2:2};
+addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;mBtn(e,e.button,true)},true);
+addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')return;mBtn(e,e.button,false)},true);
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(e.button>=0&&MBIT[e.button]){mBtn(e,e.button,(e.buttons&MBIT[e.button])!==0);return}
+  if(MB.r&&!MB.rMoved&&Math.hypot(e.clientX-MB.rx,e.clientY-MB.ry)>6)MB.rMoved=true;if(!MB.act||!BM.on)return;e.stopImmediatePropagation();if(fpLocked()){MB.act.dy-=e.movementY||0}else{MB.act.dy=MB.act.sy-e.clientY;const h=mHit(e);if(h&&h.vhit)MB.act.c=h.vhit}mPreview(MB.act)},true);
+addEventListener('click',e=>{if(MB.eat){MB.eat=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+addEventListener('auxclick',e=>{if(e.button===1&&BM.on)e.preventDefault()},true);
+{const _sc=sceneClick;sceneClick=function(e){if(BM.on&&e&&e.button>0)return;return _sc(e)}}
+/* 휠 = 붓 크기 · Shift+휠 = 줌 */
+addEventListener('wheel',e=>{const cv=mCv();if(!BM.on||!cv||(e.target!==cv&&!fpLocked()))return;if(BM.cat!=='blk'&&!e.shiftKey)return;e.preventDefault();e.stopImmediatePropagation();const d=e.deltaY||e.deltaX;if(e.shiftKey){if(!R3.fp)R3.dist=Math.max(4,Math.min(34,R3.dist*(d>0?1.1:.9)));return}BM.bsz=Math.max(1,Math.min(4,(BM.bsz||1)+(d<0?1:-1)));toastQ(`붓 크기 ${BM.bsz}×${BM.bsz}×${BM.bsz} (${BM.bsz**3}칸)`);bmStack();try{if(BM.last)bmHover(BM.last)}catch(_){}},{capture:true,passive:false});
+/* 미리보기: 붓 크기만큼 */
+{const _s=bmFxShow;bmFxShow=function(v){_s(v);const F=BM.fx;const N=BM.bsz||1;if(!F)return;if(BM.tool==='place'&&N>1&&!(VB[BM.blk]||{}).ladder&&!(VB[BM.blk]||{}).stair){const x=v.x+v.n[0],L=v.L+v.n[1],z=v.z+v.n[2];const p0=v2w(x,z),p1=v2w(x+N-1,z+N-1);F.cube.scale.setScalar(N);F.edge.scale.setScalar(N);F.cube.position.set((p0.x+p1.x)/2,(L+N/2)*BS,(p0.z+p1.z)/2);F.edge.position.copy(F.cube.position)}else if(BM.tool!=='place'&&N>1){const p0=v2w(v.x,v.z),p1=v2w(v.x+N-1,v.z+N-1);F.edge.scale.setScalar(N);F.edge.position.set((p0.x+p1.x)/2,(v.L-N/2+1)*BS,(p0.z+p1.z)/2)}else{F.cube.scale.setScalar(1);F.edge.scale.setScalar(1)}}}
+/* 식물은 땅 위에만 */
+{const _b=bmBlockAt;bmBlockAt=function(list,silent){const b=VB[BM.blk]||{};if(BM.tool==='place'&&b.plant){const ok=list.filter(it=>{const v=it.v;const x=v.x+v.n[0],L=v.L+v.n[1],z=v.z+v.n[2];return vSolid(vGet(x,L-1,z))});if(!ok.length){if(!silent)toast('🌱 식물은 땅(블럭) 위에만 심을 수 있어요');return}return _b(ok,silent)}return _b(list,silent)}}
+/* 오른쪽 버튼: 붓 크기 · 축 (PC) */
+{const _h=bmStackHTML;bmStackHTML=function(){let s=_h();if(matchMedia('(pointer:coarse)').matches)return s;s=s.replace(/<button id="stBrush"[\s\S]*?<\/button>/,'');const N=BM.bsz||1;const sz=`<button id="stSize" title="붓 크기 (휠)"><i>⬛</i><span>${N}×${N}×${N}</span><b class="kbd">휠</b></button><button id="stAxis" class="on" title="끌기 축 (휠 클릭)"><i>${BM.axis==='y'?'↕️':'↔️'}</i><span>${BM.axis==='y'?'세로 y':'가로 xz'}</span><b class="kbd">휠클릭</b></button>`;return s.replace('<button id="stStore"',sz+'<button id="stStore"').replace('<b class="kbd">우클릭</b>','<b class="kbd">우+좌</b>')}}
+{const _s=bmStack;bmStack=function(){_s();const a=$('#stSize');if(a)a.onclick=()=>{BM.bsz=(BM.bsz||1)%4+1;bmStack()};const b=$('#stAxis');if(b)b.onclick=()=>{BM.axis=BM.axis==='y'?'xz':'y';bmStack()}}}
+/* 키 안내 */
+{const _k=keyLegend;keyLegend=function(){_k();const el=$('#keyLegend');if(!el||el.classList.contains('hide'))return;const h=`<b>좌클릭</b> 놓기 · <b>우클릭</b> 들기 · <b>우+좌클릭</b> 지우기 · <b>휠</b> 크기 · <b>휠클릭</b> 축 · <b>R</b> 회전 · <b>E</b> 창 · <b>⇧E</b> 건설 · <b>Q</b> 1인칭`;if(el._h2!==h){el._h2=h;el._h=h;el.innerHTML=h}}}
 
 function init3D(){
   if(R3)return;if(!window.THREE){$('#hint3').textContent='3D 엔진을 불러오지 못했어요 (인터넷 연결 필요)';return}
@@ -5607,7 +5672,7 @@ function makeAvatar(ch,eq,gold){
   const shadow=new THREE.Mesh(new THREE.CircleGeometry(.5,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.15}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.02;g.add(shadow);
   g.traverse(m=>{if(!m.isMesh)return;m.receiveShadow=false;const gm=m.geometry;if(!gm.boundingSphere)gm.computeBoundingSphere();if(gm.boundingSphere.radius*Math.max(m.scale.x,m.scale.y,m.scale.z)<.13)m.castShadow=false});
   head.scale.setScalar(ch.hs||1);if(ch.ht&&ch.ht!==1){body.scale.setScalar(ch.ht)}
-  try{avVox(g,new Set([cig,tipP,shadow,ride&&ride.g].filter(Boolean)))}catch(e){console.warn('avv',e)}
+  try{avVox(g,new Set([cig,tipP,shadow].filter(Boolean)))}catch(e){console.warn('avv',e)}
   try{avBatch(g,new Set([cig,tipP,shadow,ride&&ride.g].filter(Boolean)))}catch(e){console.warn('avb',e)}avSoft(g);
   return{g,body,chest,legL,legR,armL,armR,foreL,foreR,shinL,shinR,footL,footR,handL,handR,head,cig,tipP,shadow,ride}}
 const avKey=p=>JSON.stringify([p&&p.ch,p&&p.eq]);
@@ -5942,7 +6007,7 @@ function renderFStore(){const el=$('#fstore');if(!el)return;const show=!!(deco&&
   bindStore('#fstore',renderFStore);$('#fsX').onclick=()=>$('#decoBtn').click()}
 
 /* ===== 첫 화면 (로그인 후 로비) ===== */
-const PATCH=[['v70','땅 테두리 지하 벽 · 물건 위·아래에도 블럭 · 격자 대신 가리키는 면만 빛남 · 키 표시(R·⌃Z·우클릭·Q·⇧E) · Shift+E 건설 켜기/끄기 · E 건설창'],['v69','📦 보관함: 우클릭으로 블럭·물건을 보관함에 넣고, 보관한 개수만큼은 놓을 때 무료 · 목록에 x개수 표시'],['v68','1인칭 = 자동 시야잠금(Q/Esc로 나가기) · E = 건설창 열기/닫기 · 📐 범위 버튼으로 드래그해서 최대 4×4칸 한 번에'],['v67','Q키 = 1인칭 전환 · 우클릭 메뉴 안 뜸'],['v66','시야잠금 E키 · 1인칭/시야잠금 버튼이 건설 안 해도 항상 보임'],['v65','1인칭: 마우스 움직이면 시야가 따라감(시야 잠금 · Esc로 풀기) · 좌클릭 놓기 · 우클릭 파기 · 1인칭에서 내 머리가 안 보이게'],['v64','오른쪽 동그란 도구 버튼(쌓기·파기·바꾸기·끌기·되팔기·되돌리기·1인칭) · 1인칭 시점 · 건설창 얇게/접기 · 계단·사다리 모양 · 사다리는 벽 옆면에만 · 건물 안에서 맵 밖으로 나가던 버그 · 직급/담당은 사장실 관리로'],['v63','새 회사에 꽃밭·흙길·연못 · 조경 세트 · 계절 블럭(벚꽃·단풍·얼음·금) 회사 레벨 해금 · 집 좋아요 ⭐ · 땅 밖 블럭 산 · 건설할 때 미션 띠 숨김 · 이름표 작게 · 재밌는 회사 이름 추천'],['v62','건설창: 고르면 작은 막대로 접히고 완료 누르면 다시 펼쳐짐 · PC에선 왼쪽에 세로로'],['v61','블럭 캐릭터 · 건물 레벨마다 외관이 달라짐 · 판 땅이 보이게 · 회사 만들 때 채팅창 튀어나오던 문제'],['v60','블럭 월드: 마인크래프트 + 동물의 숲 · 50cm 블럭 땅 파기/쌓기 · 계단·사다리 · 나노블럭 건물·가구 · 건물 외관 꾸미기 · 개인 집 · 시설 건물 · 되돌리기 · 전체 초기화'],['v57','2단계: 물건·건물을 클릭해서 들고 옮기기(반투명 미리보기) · 직원이 빈 책상을 내 자리로 등록 · 등록된 자리는 못 팖 · 복권방 건물 · 입구 위치 · 건물 디자인 · 기능 가구 24종 추가'],['v56','자유 건설 모드: 빈 땅에서 건물 · 바닥 · 벽 · 가구 · 조경을 직접 사서 회사를 키워요 · 직급 이름 직접 정하기 · 회사 컨셉 삭제 · 전체 초기화'],['v55','컨셉마다 본관 · 복지동 · 은행 · 증권사 · 카지노 · 복권방을 새로 지음 · 건물 모양과 지붕 이름표 · 입구/출구 빛 표시 · 맵 버그 수정'],['v54','건물마다 안으로 들어가는 연출 · 장소 채팅 / 전체 채팅 · 회사 캠퍼스 · 은행 · 카지노 건물 · 터치 이동 수정'],['v53','컨셉마다 전용 야외 맵 9종 (부대 · 학교 · 연구소 · 병원 · 시청 · 카페 · 방송국 · 길드 · 스타트업) · 미니게임 · 컨셉 의상 26종'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
+const PATCH=[['v71','마인크래프트식 마우스: 좌클릭 놓기 · 우클릭 들기 · 우클릭+좌클릭 지우기(보관함) · 휠 붓 크기 · 휠클릭 끌기 축(가로/세로) · 계단 R 회전 · 사다리는 벽 쪽으로 밀 때만 오르기 · 풀·꽃·밀 식물 · 상점 블럭 미리보기 · 안 쓰는 상점 칸 정리'],['v70','땅 테두리 지하 벽 · 물건 위·아래에도 블럭 · 격자 대신 가리키는 면만 빛남 · 키 표시(R·⌃Z·우클릭·Q·⇧E) · Shift+E 건설 켜기/끄기 · E 건설창'],['v69','📦 보관함: 우클릭으로 블럭·물건을 보관함에 넣고, 보관한 개수만큼은 놓을 때 무료 · 목록에 x개수 표시'],['v68','1인칭 = 자동 시야잠금(Q/Esc로 나가기) · E = 건설창 열기/닫기 · 📐 범위 버튼으로 드래그해서 최대 4×4칸 한 번에'],['v67','Q키 = 1인칭 전환 · 우클릭 메뉴 안 뜸'],['v66','시야잠금 E키 · 1인칭/시야잠금 버튼이 건설 안 해도 항상 보임'],['v65','1인칭: 마우스 움직이면 시야가 따라감(시야 잠금 · Esc로 풀기) · 좌클릭 놓기 · 우클릭 파기 · 1인칭에서 내 머리가 안 보이게'],['v64','오른쪽 동그란 도구 버튼(쌓기·파기·바꾸기·끌기·되팔기·되돌리기·1인칭) · 1인칭 시점 · 건설창 얇게/접기 · 계단·사다리 모양 · 사다리는 벽 옆면에만 · 건물 안에서 맵 밖으로 나가던 버그 · 직급/담당은 사장실 관리로'],['v63','새 회사에 꽃밭·흙길·연못 · 조경 세트 · 계절 블럭(벚꽃·단풍·얼음·금) 회사 레벨 해금 · 집 좋아요 ⭐ · 땅 밖 블럭 산 · 건설할 때 미션 띠 숨김 · 이름표 작게 · 재밌는 회사 이름 추천'],['v62','건설창: 고르면 작은 막대로 접히고 완료 누르면 다시 펼쳐짐 · PC에선 왼쪽에 세로로'],['v61','블럭 캐릭터 · 건물 레벨마다 외관이 달라짐 · 판 땅이 보이게 · 회사 만들 때 채팅창 튀어나오던 문제'],['v60','블럭 월드: 마인크래프트 + 동물의 숲 · 50cm 블럭 땅 파기/쌓기 · 계단·사다리 · 나노블럭 건물·가구 · 건물 외관 꾸미기 · 개인 집 · 시설 건물 · 되돌리기 · 전체 초기화'],['v57','2단계: 물건·건물을 클릭해서 들고 옮기기(반투명 미리보기) · 직원이 빈 책상을 내 자리로 등록 · 등록된 자리는 못 팖 · 복권방 건물 · 입구 위치 · 건물 디자인 · 기능 가구 24종 추가'],['v56','자유 건설 모드: 빈 땅에서 건물 · 바닥 · 벽 · 가구 · 조경을 직접 사서 회사를 키워요 · 직급 이름 직접 정하기 · 회사 컨셉 삭제 · 전체 초기화'],['v55','컨셉마다 본관 · 복지동 · 은행 · 증권사 · 카지노 · 복권방을 새로 지음 · 건물 모양과 지붕 이름표 · 입구/출구 빛 표시 · 맵 버그 수정'],['v54','건물마다 안으로 들어가는 연출 · 장소 채팅 / 전체 채팅 · 회사 캠퍼스 · 은행 · 카지노 건물 · 터치 이동 수정'],['v53','컨셉마다 전용 야외 맵 9종 (부대 · 학교 · 연구소 · 병원 · 시청 · 카페 · 방송국 · 길드 · 스타트업) · 미니게임 · 컨셉 의상 26종'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
 function showLanding(){const el=$('#landing');if(!el||KICK||!SESSION)return;if(!el.classList.contains('hide')){renderLanding();return}LBY.step='ch';LBY.busy=null;LBY.ch=chanPref();el.classList.remove('hide');document.body.classList.add('landing-on');bgStart();renderLanding();(async()=>{try{if(!ONLINE_ACCT)return;if(!Net.c&&!await ensureConn())return;lobbySub();Net.c.publish(LOBBY+'who','{}');lpSend();lbRefresh()}catch(e){}})()}
 setInterval(()=>{if(landingOn())lbRefresh()},3000);
 function hideLanding(){const el=$('#landing');if(el)el.classList.add('hide');document.body.classList.remove('landing-on')}
