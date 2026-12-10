@@ -1251,6 +1251,7 @@ body.bmOn #evBar{display:none!important}
 #gwin.wfold{height:auto!important}#gwin.wfold .gwb,#gwin.wfold .wgrip{display:none}#gwFold{background:none;border:0;color:#fff;font-size:15px;min-width:32px}
 .wgrip{position:absolute;right:2px;bottom:2px;width:18px;height:18px;cursor:nwse-resize;z-index:5;background:linear-gradient(135deg,transparent 0 50%,rgba(150,160,190,.75) 50% 58%,transparent 58% 66%,rgba(150,160,190,.75) 66% 74%,transparent 74%);border-radius:0 0 8px 0;touch-action:none}
 #bmPanel .bmTop{cursor:grab}#bmPanel .bmTop:active{cursor:grabbing}
+#climbHint{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);background:rgba(20,26,40,.82);color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;z-index:30;pointer-events:none;display:none;white-space:nowrap}#climbHint.on{display:block}#camHint{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:rgba(20,26,40,.78);color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;z-index:30;pointer-events:none;display:none;white-space:nowrap}#camHint.on{display:block}
 #fpCross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;color:#fff;font-size:30px;font-weight:300;text-shadow:0 0 4px #000;pointer-events:none}#fpCross.hide{display:none}
 #likeBtn{position:fixed;left:12px;top:168px;z-index:44;background:#ffd23b;color:#2b2200;border:0;border-radius:999px;padding:10px 16px;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.3)}#likeBtn.hide{display:none}
 #bmPanel.mini{width:auto;max-width:calc(100% - 20px);padding:6px 8px;border-radius:999px;max-height:none}
@@ -4449,13 +4450,11 @@ function wScore(b){const w=wData();const I=w.in[b.i];const kinds=new Set(I.o.map
 /* ---- 높이 · 이동 · 클릭 ---- */
 function avY(cid,a){if(!VX.a||!inLot(a.cur.x,a.cur.z))return 0;if(cid===CID)return me3.vy||0;const p=w2v(a.cur.x,a.cur.z);const L=vStand(p.x,p.z,a.vL??vSurf(p.x,p.z),1)??vStand(p.x,p.z,VY0+VNY,0)??0;a.vL=L;a.vy=(a.vy??L*BS)+(L*BS-(a.vy??L*BS))*.25;return a.vy}
 const LADW=[[0,-1],[-1,0],[0,1],[1,0]];
-function ladAt(x,z,L){for(const k of[0,1,-1]){const v=vGet(x,L+k,z);if(VB[v]&&VB[v].ladder)return{dir:VB[v].dir||0,L:L+k}}return null}
-function meVTick(dt){if(!VX.a||!R3)return;if(!inLot(me3.x,me3.z)){me3.vy=0;me3.L=0;me3.cl=null;return}const p=w2v(me3.x,me3.z);if(me3.L==null){me3.L=vStand(p.x,p.z,VY0+VNY,0)??0;me3.vy=me3.L*BS}
-  const lad=ladAt(p.x,p.z,me3.L);if(lad){if(me3.cl==null)me3.cl=me3.vy/BS;const top=vLadTop(p.x,p.z,lad.L);const floor=vStand(p.x,p.z,Math.ceil(me3.cl+.01),0)??me3.L;const up=me3.climbT&&performance.now()-me3.climbT<160;
-    if(up)me3.cl=Math.min(top,me3.cl+dt*2.6);else me3.cl=Math.max(floor,me3.cl-dt*1.6);me3.L=Math.floor(me3.cl+1e-4);me3.vy=me3.cl*BS;me3.onLad=lad;{const[wx,wz]=LADW[lad.dir];const ct=v2w(p.x,p.z);const k=Math.min(1,dt*8);if(wx)me3.x+=(ct.x-wx*.1-me3.x)*k;if(wz)me3.z+=(ct.z-wz*.1-me3.z)*k}const mine=AV.get(CID);if(mine)mine.vy=me3.vy;return}
-  me3.onLad=null;if(me3.cl!=null){me3.L=Math.max(Math.round(me3.cl),vStand(p.x,p.z,Math.ceil(me3.cl),0)??me3.L);me3.cl=null}
+function meVTick(dt){if(!VX.a||!R3)return;if(!inLot(me3.x,me3.z)){me3.vy=0;me3.L=0;if(me3.climb)climbEnd();return}const p=w2v(me3.x,me3.z);if(me3.L==null){me3.L=vStand(p.x,p.z,VY0+VNY,0)??0;me3.vy=me3.L*BS}
+  if(me3.climb){me3.vy=me3.climb.cl*BS;me3.L=Math.floor(me3.climb.cl+1e-4);const mine=AV.get(CID);if(mine)mine.vy=me3.vy;return}
+  if(climbFromTop(p))return;
   let L=vStand(p.x,p.z,me3.L,1);if(L==null)L=vStand(p.x,p.z,me3.L+1,0)??vStand(p.x,p.z,VY0+VNY,0)??me3.L;me3.L=L;const ty=L*BS;const dy=ty-(me3.vy||0);me3.vy=(me3.vy||0)+(dy>0?Math.min(dy,dt*6):Math.max(dy,-dt*9));const mine=AV.get(CID);if(mine)mine.vy=me3.vy;if(R3.ring.visible&&R3.ring.userData.vy!=null)R3.ring.position.y=R3.ring.userData.vy+.03}
-{const _b=blockedAt;blockedAt=function(x,z){if(_b(x,z))return true;if(VX.a&&FREE&&inLot(x,z)&&inLot(me3.x,me3.z)){const L0=me3.L??0;if(me3.onLad){const c=w2v(me3.x,me3.z);const[wx,wz]=LADW[me3.onLad.dir];const top=vLadTop(c.x,c.z,me3.onLad.L);const atTop=(me3.cl??L0)>=top-.15;const mx=x-me3.x,mz=z-me3.z,ml=Math.hypot(mx,mz)||1;const dot=(mx*wx+mz*wz)/ml;for(const[ox,oz]of[[0,0],[.18,.18],[-.18,.18],[.18,-.18],[-.18,-.18]]){const q=w2v(x+ox,z+oz);if(q.x===c.x+wx&&q.z===c.z+wz&&(!atTop||vStand(q.x,q.z,L0,1)==null)){if(dot>.55)me3.climbT=performance.now();return true}}}for(const[ox,oz]of[[0,0],[.18,.18],[-.18,.18],[.18,-.18],[-.18,-.18]]){const L=vStepNear(L0,x+ox,z+oz);if(L==null)return true;const q=w2v(x+ox,z+oz);if(vObstAt(q.x,q.z))return true}}return false}}
+{const _b=blockedAt;blockedAt=function(x,z){if(_b(x,z))return true;if(VX.a&&FREE&&inLot(x,z)&&inLot(me3.x,me3.z)){const L0=me3.L??0;for(const[ox,oz]of[[0,0],[.18,.18],[-.18,.18],[.18,-.18],[-.18,-.18]]){const L=vStepNear(L0,x+ox,z+oz);if(L==null)return true;const q=w2v(x+ox,z+oz);if(vObstAt(q.x,q.z))return true}}return false}}
 {const _fp=findPath;findPath=function(a,b,x,z){if(VX.a&&FREE&&inLot(x,z)&&inLot(a,b)){const p=vPath(a,b,me3.L??0,x,z);if(p&&R3&&R3.ring){const t=w2v(x,z);const L=vStand(t.x,t.z,VY0+VNY,0);R3.ring.userData.vy=(L??0)*BS}return p}if(R3&&R3.ring)R3.ring.userData.vy=null;return _fp(a,b,x,z)}}
 {const _rf=rayFloor;rayFloor=function(){if(VX.a&&FREE&&R3&&placeKey(me3.x,me3.z)==='out'){const h=vRay(R3.ray.ray);if(h){const p=v2w(h.x,h.z);return{point:new THREE.Vector3(p.x,(h.L+1)*BS,p.z),vhit:h}}return null}return _rf()}}
 {const _tp=teleport;teleport=function(x,z){_tp(x,z);if(VX.a&&inLot(me3.x,me3.z)){const p=w2v(me3.x,me3.z);me3.L=vStand(p.x,p.z,VY0+VNY,0)??0;me3.vy=me3.L*BS}}}
@@ -4964,8 +4963,22 @@ function poseLerp(A,B,u){return lp(A,B,Math.max(0,Math.min(1,u)))}
 const FALLP={lie:{b:[-1.5,0,0],y:.24,ns:1,aL:[0,-1.25],aR:[0,1.25],eL:[0,-.2],eR:[0,.2],lL:[.12,.1],lR:[-.08,-.1],kL:.25,kR:.1,h:[.25,0,0]},kneel:{y:-.24,ns:1,kL:1.57,kR:1.57,b:[.45,0,0],aL:[-.3,.1],aR:[-.3,-.1],eL:[-.6,0],eR:[-.6,0],h:[.2,0,0]},stand:{}};
 function fallPose(t){if(t<.55){const k=t*26;return{aL:[-1.2+Math.sin(k)*1.3,-.8+Math.cos(k)*.7],aR:[-1.2+Math.sin(k+1.7)*1.3,.8-Math.cos(k+1.7)*.7],eL:[-.5,0],eR:[-.5,0],lL:[Math.sin(k*.8)*.7,0],lR:[-Math.sin(k*.8)*.7,0],kL:.6,kR:.6,b:[-.25,0,Math.sin(k*.5)*.15],h:[-.3,0,0]}}
   if(t<.8)return poseLerp({aL:[-1.2,-.8],aR:[-1.2,.8],b:[-.3,0,0]},FALLP.lie,(t-.55)/.25);if(t<1.85){const p={...FALLP.lie};if(t>1.3&&t<1.45)p.h=[.25,Math.sin(t*40)*.3,0];return p}if(t<2.4)return poseLerp(FALLP.lie,FALLP.kneel,(t-1.85)/.55);return poseLerp(FALLP.kneel,FALLP.stand,(t-2.4)/.45)}
-function addEmotes(){if(typeof EMOS==='undefined'||EMOS.fall)return;
-  EMOS.fall=['꽈당','💫',2.85,GP(fallPose),1];
+Object.assign(FALLP,{face:{b:[1.45,0,0],y:.22,ns:1,aL:[-2.9,-.35],aR:[-2.9,.35],eL:[0,0],eR:[0,0],lL:[-.15,.1],lR:[.1,-.1],kL:.6,kR:.2,h:[-.35,0,0]},
+  side:{b:[0,0,1.5],y:.28,ns:1,aL:[0,-.25],aR:[-.6,1.6],eL:[0,0],eR:[0,.6],lL:[.4,0],lR:[-.3,0],kL:.9,kR:.3,h:[0,0,-.2]},
+  star:{b:[-1.5,0,0],y:.24,ns:1,aL:[0,-2.2],aR:[0,2.2],eL:[0,0],eR:[0,0],lL:[0,.45],lR:[0,-.45],kL:0,kR:0,h:[0,0,0]}});
+const FALLS=['fall','fall_face','fall_side','fall_butt','fall_star'];
+function fallMk(t,lie,kind){if(t<.55)return fallPose(t);if(t<.8)return poseLerp({aL:[-1.2,-.8],aR:[-1.2,.8],b:[-.3,0,0]},lie,(t-.55)/.25);
+  if(t<1.9){const p={...lie};const w=t-.8;if(kind==='face'&&w>.5&&w<.9)p.lL=[-.15-Math.abs(Math.sin(w*30))*.5,.1];if(kind==='star'&&w>.3&&w<.7)p.aR=[0,2.2+Math.sin(w*40)*.3];if(kind==='side'&&w<.35)p.b=[0,0,1.5+Math.sin(w*25)*.12];return p}
+  const kn=kind==='face'?{...FALLP.kneel,b:[.7,0,0],aL:[-1.2,.1],aR:[-1.2,-.1]}:FALLP.kneel;if(t<2.45)return poseLerp(lie,kn,(t-1.9)/.55);return poseLerp(kn,FALLP.stand,(t-2.45)/.5)}
+function fallButt(t){const sit={y:-.5,ns:1,lL:[-1.45,.3],lR:[-1.45,-.3],kL:.15,kR:.15,b:[-.2,0,0],aL:[.5,-.4],aR:[.5,.4],eL:[0,0],eR:[0,0],h:[-.2,0,0]};
+  if(t<.45)return fallPose(t);if(t<.65)return poseLerp({aL:[-1.2,-.8],aR:[-1.2,.8]},sit,(t-.45)/.2);if(t<1.6){const p={...sit};if(t>.9){p.aR=[.9,.2];p.eR=[-1.2+Math.sin(t*22)*.3,0];p.y=-.5+Math.abs(Math.sin(t*9))*.02}return p}
+  if(t<2.1)return poseLerp(sit,FALLP.kneel,(t-1.6)/.5);return poseLerp(FALLP.kneel,FALLP.stand,(t-2.1)/.5)}
+function addEmotes(){if(typeof EMOS==='undefined'||EMOS.fall_star)return;
+  EMOS.fall=['꽈당 (뒤로)','💫',2.85,GP(fallPose),1];
+  EMOS.fall_face=['철퍼덕 (앞으로)','💥',3.0,GP(t=>fallMk(t,FALLP.face,'face')),1];
+  EMOS.fall_side=['옆으로 데굴','🌀',3.1,GP(t=>fallMk(t,FALLP.side,'side')),1];
+  EMOS.fall_butt=['엉덩방아','🍑',2.6,GP(t=>fallButt(t)),1];
+  EMOS.fall_star=['대자로 뻗기','⭐',3.3,GP(t=>fallMk(t,FALLP.star,'star')),1];
   EMOS.nap=['바닥에 드러눕기','💤',6,GP(t=>{const k=Math.sin(t*2.2)*.04;return{...FALLP.lie,b:[-1.5,0,0],aL:[-.3,-2.6],aR:[-.3,2.6],eL:[0,-1.2],eR:[0,1.2],y:.24+k}})];
   EMOS.dig=['삽질','⛏️',2.4,GP(t=>{const k=Math.sin(t*9);return{aR:[-1.6-k*.9,.15],eR:[-.3,0],aL:[-1.3-k*.7,-.15],eL:[-.4,0],b:[.25+k*.12,0,0],h:[.2,0,0],y:-.04}})];
   EMOS.swing=['휘두르기','',.42,GP(t=>{const k=Math.sin(Math.min(1,t/.42)*Math.PI);return{aR:[-2.1*k+.2,.1],eR:[-.4*k,0],b:[.12*k,-.15*k,0]}})];
@@ -4980,9 +4993,7 @@ function myEmote(e,net){try{playEmote(CID,e);if(net&&joined)Net.pub('emote',{e})
 const DUST=[];function dustAt(x,y,z,n,col){if(!R3)return;for(let i=0;i<(n||8);i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.09,.09,.09),new THREE.MeshBasicMaterial({color:col||'#cbb48a',transparent:true,opacity:.85}));const a=Math.random()*6.283,s=.6+Math.random()*1.2;m.position.set(x,y+.05,z);m.userData.v=[Math.cos(a)*s,.8+Math.random()*1.2,Math.sin(a)*s];m.userData.t=0;R3.scene.add(m);DUST.push(m)}}
 {let last=performance.now();const tick=()=>{const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;for(let i=DUST.length-1;i>=0;i--){const m=DUST[i];const u=m.userData;u.t+=dt;m.position.x+=u.v[0]*dt;m.position.y+=u.v[1]*dt;m.position.z+=u.v[2]*dt;u.v[1]-=4*dt;m.material.opacity=Math.max(0,.85-u.t*1.6);m.rotation.y+=dt*4;if(u.t>.55){m.parent&&m.parent.remove(m);m.geometry.dispose();m.material.dispose();DUST.splice(i,1)}}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 /* 떨어짐 감지 · 넘어진 동안은 못 움직여요 */
-{const _t=meVTick;meVTick=function(dt){const L0=me3.L;_t(dt);try{if(!FREE||!joined)return;const L=me3.L;if(me3._gL==null)me3._gL=L;if(me3.onLad){me3._gL=L;return}if(L<me3._gL){const d=me3._gL-L;if(d>=4&&!me3.stun){me3.stun=performance.now()+2900;me3.path=null;for(const k in keys)keys[k]=false;myEmote('fall',true);setTimeout(()=>{try{dustAt(me3.x,(me3.vy||0),me3.z,12)}catch(e){}},260);toastQ('💫 꽈당!')}else if(d>=2)setTimeout(()=>{try{dustAt(me3.x,(me3.vy||0),me3.z,5)}catch(e){}},150)}me3._gL=L}catch(e){}}}
-{const _b=blockedAt;blockedAt=function(x,z){if(me3.stun&&performance.now()<me3.stun)return true;if(me3.stun)me3.stun=0;return _b(x,z)}}
-setInterval(()=>{if(me3.stun&&performance.now()<me3.stun){me3.path=null;for(const k in keys)keys[k]=false}},100);
+{const _t=meVTick;meVTick=function(dt){const L0=me3.L;_t(dt);try{if(!FREE||!joined)return;const L=me3.L;if(me3._gL==null)me3._gL=L;if(me3.climb){me3._gL=L;return}if(L<me3._gL){const d=me3._gL-L;if(d>=4&&!me3.stun){const fe=FALLS[Math.floor(Math.random()*FALLS.length)];me3.stun=performance.now()+EMOS[fe][2]*1000+120;me3.path=null;me3.onArrive=null;myEmote(fe,true);setTimeout(()=>{try{dustAt(me3.x,(me3.vy||0),me3.z,12)}catch(e){}},260);toastQ('💫 꽈당!')}else if(d>=2)setTimeout(()=>{try{dustAt(me3.x,(me3.vy||0),me3.z,5)}catch(e){}},150)}me3._gL=L}catch(e){}}}
 /* 블럭 놓고 파면 팔 휘두르기 */
 {const _b=bmBlockAt;bmBlockAt=function(list,silent){const r=_b(list,silent);try{const n=performance.now();if(!bmBlockAt._t||n-bmBlockAt._t>380){bmBlockAt._t=n;myEmote('swing',false)}}catch(e){}return r}}
 /* 가만히 있으면 가끔 하품 · 기지개 */
@@ -4991,6 +5002,101 @@ setInterval(()=>{if(me3.stun&&performance.now()<me3.stun){me3.path=null;for(cons
 const SEATK=/bench|swing|chair|sofa|seat|stool|log/;
 addEventListener('click',e=>{try{if(!FREE||!joined||BM.on||!R3||R3.fp)return;const cv=mCv();if(e.target!==cv)return;if(bmCtx().k!=='out')return;const h=mHit(e);if(!h||!h.vhit)return;const pk=bmPickOut(h.vhit);if(!pk||pk.kind!=='o')return;const it=pk.it;if(!SEATK.test(it[0]))return;e.stopImmediatePropagation();e.preventDefault();
   const[fw,fd]=oDims(it[0],it[4]);const c=v2w(it[1]+(fw-1)/2,it[2]+(fd-1)/2);const fr=[[0,1],[1,0],[0,-1],[-1,0]][it[4]&3];walkTo(c.x+fr[0]*.9,c.z+fr[1]*.9);me3.onArrive=()=>{sitAt(c.x,c.z,Math.atan2(fr[0],fr[1]),'sit:0','');toastQ(`🪑 ${(BI[it[0]]||{}).n||'자리'}에 앉았어요`)}}catch(err){}},true);
+
+/* ==== v74 사다리 등반 상태 ====
+   타는 순간부터 '등반 상태'로 고정. W 위 · S 아래 · A/D 옆(옆에도 사다리가 있을 때만).
+   시점과 상관없이 W는 무조건 위. 맨 위(벽 위로 올라섬)나 맨 아래(바닥에 발 닿음)에서만 풀려요.
+   등반 중에는 점프·걷기·클릭 이동·상호작용·건설·이모트 전부 막혀요. */
+function isLadV(v){return!!(VB[v]&&VB[v].ladder)}
+function ladDirAt(x,L,z){const v=vGet(x,L,z);return isLadV(v)?(VB[v].dir||0):-1}
+/* 지금 칸의 사다리 맨 아래 · 맨 위 블럭 (같은 방향끼리 이어진 것만) */
+function ladSpan(x,z,L,dir){if(ladDirAt(x,L,z)!==dir)return null;let b=L,t=L;while(b-1>=VY0&&ladDirAt(x,b-1,z)===dir)b--;while(t+1<VY0+VNY&&ladDirAt(x,t+1,z)===dir)t++;return{b,t}}
+const CLIMB={up:2.4,down:2.6,side:1.5};
+function climbStart(x,z,dir,cl,from){const sp=ladSpan(x,z,Math.floor(cl+1e-4),dir)||ladSpan(x,z,Math.floor(cl+1e-4)-1,dir);if(!sp)return false;
+  me3.climb={x,z,dir,cl:Math.max(sp.b,Math.min(sp.t+1,cl)),o:0,latch:from==='top',from,ls:0};me3.path=null;me3.onArrive=null;if(R3&&R3.ring)R3.ring.visible=false;
+  const ct=v2w(x,z),[wx,wz]=LADW[dir];me3.climb.o=(me3.x-ct.x)*(-wz)+(me3.z-ct.z)*wx;me3.climb.o=Math.max(-.15,Math.min(.15,me3.climb.o));
+  try{const a=AV.get(CID);if(a)a.emote=null}catch(e){}climbHint();return true}
+function climbEnd(how){const C=me3.climb;me3.climb=null;me3.pose='';me3._gL=me3.L;try{sendPos(true)}catch(e){}climbHint();return C}
+function climbLockMsg(){const n=performance.now();if(n-(climbLockMsg.t||0)>1500){climbLockMsg.t=n;toastQ('🪜 사다리를 끝까지 오르거나 내려온 뒤에 할 수 있어요')}}
+/* 벽 위에서 사다리 칸으로 걸어 들어오면 위에서부터 타기 */
+function climbFromTop(p){if(!FREE||me3.stun)return false;const d=ladDirAt(p.x,me3.L-1,p.z);if(d<0)return false;if(vSolid(vGet(p.x,me3.L-1,p.z)))return false;return climbStart(p.x,p.z,d,me3.L-.35,'top')}
+/* 메인 루프에서 매 프레임: true면 일반 이동을 막아요 */
+function climbFrame(dt,ix,iz,lk){
+  if(!me3.climb){if(lk||!FREE||!VX.a||!R3||!(ix||iz)||me3.stun||!inLot(me3.x,me3.z))return false;
+    const p=w2v(me3.x,me3.z),L=me3.L??0;let d=ladDirAt(p.x,L,p.z),Ls=L;if(d<0){d=ladDirAt(p.x,L+1,p.z);Ls=L+1}if(d<0)return false;
+    const s=Math.sin(R3.yaw),c=Math.cos(R3.yaw);let vx=ix*c+iz*s,vz=-ix*s+iz*c;const l=Math.hypot(vx,vz)||1;const[wx,wz]=LADW[d];
+    if((vx*wx+vz*wz)/l<.55)return false;return climbStart(p.x,p.z,d,L,'bottom')}
+  const C=me3.climb;if(!FREE||!VX.a||!inLot(me3.x,me3.z)){climbEnd();return false}
+  const[wx,wz]=LADW[C.dir],rx=-wz,rz=wx;
+  /* 붙잡은 사다리가 사라졌으면 놓쳐요 */
+  const Lc=Math.floor(C.cl+1e-4);let sp=ladSpan(C.x,C.z,Lc,C.dir)||ladSpan(C.x,C.z,Lc-1,C.dir);if(!sp){me3.L=Lc;climbEnd('lost');return false}
+  if(C.latch){if(ix||iz)return keepPose(C,dt);C.latch=false}
+  if(lk)return keepPose(C,dt);
+  const up=iz<-.3,dn=iz>.3,side=Math.abs(ix)>.3?Math.sign(ix):0;
+  if(up&&!dn){if(C.cl>=sp.t+1-1e-3){/* 맨 위: 벽 위로 올라서기 */const qx=C.x+wx,qz=C.z+wz,top=sp.t+1;if(qx>=0&&qz>=0&&qx<VX.NB&&qz<VX.NB&&vStand(qx,qz,top,0)===top&&!occBlk(qx,top,qz)){const q=v2w(qx,qz);me3.x=q.x-wx*.05;me3.z=q.z-wz*.05;me3.L=top;me3.vy=top*BS;me3.r=Math.atan2(wx,wz);climbEnd('top');try{const a=AV.get(CID);if(a)a.vy=me3.vy}catch(e){}return true}
+      const n=performance.now();if(n-(C.bt||0)>2500){C.bt=n;toastQ('🪜 위가 막혀 있어요 · S로 내려가요')}}
+    else C.cl=Math.min(sp.t+1,C.cl+dt*CLIMB.up)}
+  else if(dn&&!up){if(C.cl<=sp.b+1e-3){/* 맨 아래: 땅에 발 닿으면 끝 */me3.L=sp.b;climbEnd('bottom');return true}C.cl=Math.max(sp.b,C.cl-dt*CLIMB.down)}
+  if(side){let o=C.o+side*dt*CLIMB.side;const nx=C.x+rx*side,nz=C.z+rz*side,Ln=Math.floor(C.cl+1e-4);
+    const okN=nx>=0&&nz>=0&&nx<VX.NB&&nz<VX.NB&&(ladDirAt(nx,Ln,nz)===C.dir||(Ln>0&&ladDirAt(nx,Ln-1,nz)===C.dir))&&!vSolid(vGet(nx,Ln,nz))&&!vSolid(vGet(nx,Ln+1,nz));
+    if(Math.abs(o)>BS*.5&&okN){C.x=nx;C.z=nz;o-=side*BS;sp=ladSpan(C.x,C.z,Ln,C.dir)||ladSpan(C.x,C.z,Ln-1,C.dir)||sp;C.cl=Math.max(sp.b,Math.min(sp.t+1,C.cl))}
+    else if(!okN)o=Math.max(-.12,Math.min(.12,o));C.o=o}
+  return keepPose(C,dt)}
+function keepPose(C,dt){const[wx,wz]=LADW[C.dir],ct=v2w(C.x,C.z);const tx=ct.x-wx*.1+(-wz)*C.o,tz=ct.z-wz*.1+wx*C.o;const k=Math.min(1,dt*12);me3.x+=(tx-me3.x)*k;me3.z+=(tz-me3.z)*k;
+  me3.r=Math.atan2(wx,wz);me3.L=Math.floor(C.cl+1e-4);me3.vy=C.cl*BS;const ps='climb:'+C.cl.toFixed(2);if(me3.pose!==ps){me3.pose=ps;const n=performance.now();if(n-C.ls>110){C.ls=n;try{sendPos(true)}catch(e){}}}
+  me3.path=null;me3.onArrive=null;return true}
+/* 사다리 타는 자세 (팔다리가 올라간 높이에 맞춰 번갈아 움직여요) */
+{const _ap=applyPose;applyPose=function(a,mv,pose,now,dt){_ap(a,mv,pose,now,dt);if(mv||typeof pose!=='string'||!pose.startsWith('climb:'))return;const P=a.parts,cl=+pose.slice(6)||0,ph=cl*Math.PI*1.6,s=Math.sin(ph);
+  P.armL.rotation.set(-2.5+s*.45,0,-.12);P.armR.rotation.set(-2.5-s*.45,0,.12);if(P.foreL){P.foreL.rotation.set(-.35-Math.max(0,-s)*.5,0,0);P.foreR.rotation.set(-.35-Math.max(0,s)*.5,0,0)}
+  P.legL.rotation.set(-.35-Math.max(0,s)*.7,0,-.03);P.legR.rotation.set(-.35-Math.max(0,-s)*.7,0,.03);if(P.shinL){P.shinL.rotation.x=.3+Math.max(0,s)*.9;P.shinR.rotation.x=.3+Math.max(0,-s)*.9}
+  if(P.head)P.head.rotation.x=-.25;P.shadow.visible=false}}
+/* 다른 사람한테도 사다리 위 높이로 보이게 */
+{const _ay=avY;avY=function(cid,a){if(cid!==CID&&a&&a.tgt&&typeof a.tgt.ps==='string'&&a.tgt.ps.startsWith('climb:')){const y=(+a.tgt.ps.slice(6)||0)*BS;a.vy=(a.vy??y)+(y-(a.vy??y))*.3;return a.vy}return _ay(cid,a)}}
+/* 등반 중 잠금: 클릭 이동 · 앉기 · 이모트 · 상호작용 · 건설 */
+{const _w=walkTo;walkTo=function(...a){if(me3.climb){climbLockMsg();return}return _w(...a)}}
+{const _g=goPath;goPath=function(...a){if(me3.climb){climbLockMsg();return false}return _g(...a)}}
+{const _s=sitAt;sitAt=function(...a){if(me3.climb){climbLockMsg();return}return _s(...a)}}
+{const _d=doEmote;doEmote=function(...a){if(me3.climb){climbLockMsg();return}return _d(...a)}}
+{const _p=playEmote;playEmote=function(cid,e){if(cid===CID&&me3.climb)return;return _p(cid,e)}}
+{const _c=sceneClick;sceneClick=function(...a){if(me3.climb){climbLockMsg();return}return _c(...a)}}
+{const _m=mCommit;mCommit=function(...a){if(me3.climb){climbLockMsg();return}return _m(...a)}}
+{const _m=mPick;mPick=function(...a){if(me3.climb){climbLockMsg();return}return _m(...a)}}
+{const _b=bmToggle;bmToggle=function(on,...a){if(me3.climb&&on!==false&&!BM.on){climbLockMsg();return}return _b(on,...a)}}
+{const _t=teleport;teleport=function(...a){if(me3.climb)climbEnd('tp');return _t(...a)}}
+addEventListener('click',e=>{if(!me3.climb)return;if(e.target.closest&&e.target.closest('#zActs button,#emo button,#emoPanel button,.seatTag,.zl')){e.stopImmediatePropagation();e.preventDefault();climbLockMsg()}},true);
+addEventListener('keydown',e=>{if(!me3.climb||e.repeat)return;if(e.code==='Space'){e.preventDefault();e.stopImmediatePropagation();climbLockMsg()}},true);
+/* 화면 안내 */
+function climbHint(){let el=$('#climbHint');if(!el){el=document.createElement('div');el.id='climbHint';const v=$('#view');if(!v)return;v.appendChild(el)}
+  const mob=matchMedia('(pointer:coarse)').matches;el.innerHTML=me3.climb?(mob?'🪜 사다리 타는 중 · 조이스틱 ↑ 위 · ↓ 아래 · ←→ 옆':'🪜 사다리 타는 중 · <span class="kbd">W</span> 위 · <span class="kbd">S</span> 아래 · <span class="kbd">A</span><span class="kbd">D</span> 옆'):'';el.classList.toggle('on',!!me3.climb)}
+/* ==== v74 카메라 · 이동 잠금 ==== */
+/* 매 프레임 이동 전에: 넘어진 동안 · 사다리 · 건설 카메라 · 3인칭 자동 시점 */
+const CAMB={on:false,x:0,z:0,y:0,save:null};
+function moveLock(dt,ix,iz,lk){
+  const now=performance.now();buildCamTick(dt,me3.stun&&now<me3.stun?0:ix,me3.stun&&now<me3.stun?0:iz);
+  if(me3.stun){if(now<me3.stun){me3.path=null;me3.onArrive=null;if(R3&&R3.ring)R3.ring.visible=false;return true}me3.stun=0}
+  if(climbFrame(dt,ix,iz,lk))return true;
+  if(CAMB.on&&!lk)return true;
+  autoCamTick(dt,ix,iz);return false}
+/* 3인칭: 앞으로 걸으면 카메라가 천천히 등 뒤로 따라와요 (마우스로 돌리면 잠깐 멈춤) */
+function autoCamTick(dt,ix,iz){if(!R3||R3.fp||CAMB.on)return;if(R3._ay!=null&&Math.abs(R3.yaw-R3._ay)>1e-6)R3._man=performance.now();
+  const fwd=iz<-.3||(me3.path&&me3.path.length&&!(ix||iz));if(fwd&&(performance.now()-(R3._man||0))>1400){let d=(me3.r+Math.PI)-R3.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<2.9)R3.yaw+=d*Math.min(1,dt*(me3.path?1.0:1.3))}R3._ay=R3.yaw}
+/* 건설 모드: 캐릭터는 그대로 두고, 위에서 내려다보는 건설 게임 카메라 */
+function buildCamTick(dt,ix,iz){const want=!!(BM.on&&FREE&&R3&&!R3.fp&&VX.a&&inLot(me3.x,me3.z));
+  if(want&&!CAMB.on){CAMB.on=true;CAMB.save={pitch:R3.pitch,dist:R3.dist};CAMB.x=me3.x;CAMB.z=me3.z;CAMB.y=me3.vy||0;CAMB.tp=Math.max(R3.pitch,.95);CAMB.td=Math.max(R3.dist,17);R3.yaw=Math.round(R3.yaw/(Math.PI/4))*(Math.PI/4);me3.path=null;camHint()}
+  else if(!want&&CAMB.on){CAMB.on=false;if(CAMB.save){R3.pitch=CAMB.save.pitch;R3.dist=CAMB.save.dist}CAMB.save=null;R3._ay=R3.yaw;camHint()}
+  if(!CAMB.on)return;
+  if(CAMB.tp!=null){R3.pitch+=(CAMB.tp-R3.pitch)*Math.min(1,dt*6);R3.dist+=(CAMB.td-R3.dist)*Math.min(1,dt*6);if(Math.abs(CAMB.tp-R3.pitch)<.01&&Math.abs(CAMB.td-R3.dist)<.05)CAMB.tp=CAMB.td=null}
+  if(ix||iz){const s=Math.sin(R3.yaw),c=Math.cos(R3.yaw);let vx=ix*c+iz*s,vz=-ix*s+iz*c;const l=Math.hypot(vx,vz)||1;const sp=dt*(5+R3.dist*.55)*(keys.shift?2:1);CAMB.x+=vx/l*sp;CAMB.z+=vz/l*sp;
+    const a=v2w(0,0),b=v2w(VX.NB-1,VX.NB-1);CAMB.x=Math.max(Math.min(a.x,b.x)-4,Math.min(Math.max(a.x,b.x)+4,CAMB.x));CAMB.z=Math.max(Math.min(a.z,b.z)-4,Math.min(Math.max(a.z,b.z)+4,CAMB.z))}
+  try{const p=w2v(CAMB.x,CAMB.z);const L=vSurf(Math.max(0,Math.min(VX.NB-1,p.x)),Math.max(0,Math.min(VX.NB-1,p.z)));CAMB.y+=(Math.max(0,L*BS)-CAMB.y)*Math.min(1,dt*3)}catch(e){}
+  if(R3.yawT!=null){let d=R3.yawT-R3.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));R3.yaw+=d*Math.min(1,dt*10);if(Math.abs(d)<.002){R3.yaw=R3.yawT;R3.yawT=null}}}
+function camTarget(){return CAMB.on?{x:CAMB.x,y:CAMB.y,z:CAMB.z}:null}
+addEventListener('keydown',e=>{if(!CAMB.on||/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
+  if(k==='z'||k==='c'){e.preventDefault();R3.yawT=(R3.yawT??R3.yaw)+(k==='z'?1:-1)*Math.PI/4}
+  if(k==='f'){e.preventDefault();CAMB.x=me3.x;CAMB.z=me3.z}
+  if(k==='pageup'||k==='pagedown'){e.preventDefault();R3.pitch=Math.max(.45,Math.min(1.4,R3.pitch+(k==='pageup'?.12:-.12)))}},true);
+function camHint(){let el=$('#camHint');if(!el){el=document.createElement('div');el.id='camHint';const v=$('#view');if(!v)return;v.appendChild(el)}
+  el.innerHTML=CAMB.on?'🏗️ 건설 시점 · <span class="kbd">WASD</span> 화면 이동 · <span class="kbd">Shift</span> 빠르게 · <span class="kbd">Z</span><span class="kbd">C</span> 회전 · <span class="kbd">Shift</span>+휠 확대 · <span class="kbd">F</span> 내 위치':'';el.classList.toggle('on',CAMB.on&&!matchMedia('(pointer:coarse)').matches)}
 
 function init3D(){
   if(R3)return;if(!window.THREE){$('#hint3').textContent='3D 엔진을 불러오지 못했어요 (인터넷 연결 필요)';return}
@@ -6083,7 +6189,7 @@ function renderFStore(){const el=$('#fstore');if(!el)return;const show=!!(deco&&
   bindStore('#fstore',renderFStore);$('#fsX').onclick=()=>$('#decoBtn').click()}
 
 /* ===== 첫 화면 (로그인 후 로비) ===== */
-const PATCH=[['v73','1인칭 시야 마우스 따라가기 보강 · 건물 이름표 높이 · 배경 빌딩 깜빡임 · 창 옮기기/접기/크기 · 상호작용 버튼 안 가리게 · 떨어지면 꽈당 모션 · 새 이모트(드러눕기·삽질·어질어질·털썩 앉기·낚시·손 크게 흔들기) · 블럭 놓을 때 팔 휘두르기 · 벤치 앉기 · 가만히 있으면 하품'],['v72','오른쪽 도구 버튼 접기/펴기(모바일은 건설창 펼치면 자동 접힘) · 쌓은 블럭 위·옆에도 나무 같은 물건 놓기'],['v71','마인크래프트식 마우스: 좌클릭 놓기 · 우클릭 들기 · 우클릭+좌클릭 지우기(보관함) · 휠 붓 크기 · 휠클릭 끌기 축(가로/세로) · 계단 R 회전 · 사다리는 벽 쪽으로 밀 때만 오르기 · 풀·꽃·밀 식물 · 상점 블럭 미리보기 · 안 쓰는 상점 칸 정리'],['v70','땅 테두리 지하 벽 · 물건 위·아래에도 블럭 · 격자 대신 가리키는 면만 빛남 · 키 표시(R·⌃Z·우클릭·Q·⇧E) · Shift+E 건설 켜기/끄기 · E 건설창'],['v69','📦 보관함: 우클릭으로 블럭·물건을 보관함에 넣고, 보관한 개수만큼은 놓을 때 무료 · 목록에 x개수 표시'],['v68','1인칭 = 자동 시야잠금(Q/Esc로 나가기) · E = 건설창 열기/닫기 · 📐 범위 버튼으로 드래그해서 최대 4×4칸 한 번에'],['v67','Q키 = 1인칭 전환 · 우클릭 메뉴 안 뜸'],['v66','시야잠금 E키 · 1인칭/시야잠금 버튼이 건설 안 해도 항상 보임'],['v65','1인칭: 마우스 움직이면 시야가 따라감(시야 잠금 · Esc로 풀기) · 좌클릭 놓기 · 우클릭 파기 · 1인칭에서 내 머리가 안 보이게'],['v64','오른쪽 동그란 도구 버튼(쌓기·파기·바꾸기·끌기·되팔기·되돌리기·1인칭) · 1인칭 시점 · 건설창 얇게/접기 · 계단·사다리 모양 · 사다리는 벽 옆면에만 · 건물 안에서 맵 밖으로 나가던 버그 · 직급/담당은 사장실 관리로'],['v63','새 회사에 꽃밭·흙길·연못 · 조경 세트 · 계절 블럭(벚꽃·단풍·얼음·금) 회사 레벨 해금 · 집 좋아요 ⭐ · 땅 밖 블럭 산 · 건설할 때 미션 띠 숨김 · 이름표 작게 · 재밌는 회사 이름 추천'],['v62','건설창: 고르면 작은 막대로 접히고 완료 누르면 다시 펼쳐짐 · PC에선 왼쪽에 세로로'],['v61','블럭 캐릭터 · 건물 레벨마다 외관이 달라짐 · 판 땅이 보이게 · 회사 만들 때 채팅창 튀어나오던 문제'],['v60','블럭 월드: 마인크래프트 + 동물의 숲 · 50cm 블럭 땅 파기/쌓기 · 계단·사다리 · 나노블럭 건물·가구 · 건물 외관 꾸미기 · 개인 집 · 시설 건물 · 되돌리기 · 전체 초기화'],['v57','2단계: 물건·건물을 클릭해서 들고 옮기기(반투명 미리보기) · 직원이 빈 책상을 내 자리로 등록 · 등록된 자리는 못 팖 · 복권방 건물 · 입구 위치 · 건물 디자인 · 기능 가구 24종 추가'],['v56','자유 건설 모드: 빈 땅에서 건물 · 바닥 · 벽 · 가구 · 조경을 직접 사서 회사를 키워요 · 직급 이름 직접 정하기 · 회사 컨셉 삭제 · 전체 초기화'],['v55','컨셉마다 본관 · 복지동 · 은행 · 증권사 · 카지노 · 복권방을 새로 지음 · 건물 모양과 지붕 이름표 · 입구/출구 빛 표시 · 맵 버그 수정'],['v54','건물마다 안으로 들어가는 연출 · 장소 채팅 / 전체 채팅 · 회사 캠퍼스 · 은행 · 카지노 건물 · 터치 이동 수정'],['v53','컨셉마다 전용 야외 맵 9종 (부대 · 학교 · 연구소 · 병원 · 시청 · 카페 · 방송국 · 길드 · 스타트업) · 미니게임 · 컨셉 의상 26종'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
+const PATCH=[['v74','사다리 등반 상태: W 위 · S 아래 · A/D 옆, 시점과 상관없이 위로, 맨 위·맨 아래에서만 풀림 · 등반 중 점프·이동·상호작용 잠금 · 예전 사다리 코드 정리'],['v73','1인칭 시야 마우스 따라가기 보강 · 건물 이름표 높이 · 배경 빌딩 깜빡임 · 창 옮기기/접기/크기 · 상호작용 버튼 안 가리게 · 떨어지면 꽈당 모션 · 새 이모트(드러눕기·삽질·어질어질·털썩 앉기·낚시·손 크게 흔들기) · 블럭 놓을 때 팔 휘두르기 · 벤치 앉기 · 가만히 있으면 하품'],['v72','오른쪽 도구 버튼 접기/펴기(모바일은 건설창 펼치면 자동 접힘) · 쌓은 블럭 위·옆에도 나무 같은 물건 놓기'],['v71','마인크래프트식 마우스: 좌클릭 놓기 · 우클릭 들기 · 우클릭+좌클릭 지우기(보관함) · 휠 붓 크기 · 휠클릭 끌기 축(가로/세로) · 계단 R 회전 · 사다리는 벽 쪽으로 밀 때만 오르기 · 풀·꽃·밀 식물 · 상점 블럭 미리보기 · 안 쓰는 상점 칸 정리'],['v70','땅 테두리 지하 벽 · 물건 위·아래에도 블럭 · 격자 대신 가리키는 면만 빛남 · 키 표시(R·⌃Z·우클릭·Q·⇧E) · Shift+E 건설 켜기/끄기 · E 건설창'],['v69','📦 보관함: 우클릭으로 블럭·물건을 보관함에 넣고, 보관한 개수만큼은 놓을 때 무료 · 목록에 x개수 표시'],['v68','1인칭 = 자동 시야잠금(Q/Esc로 나가기) · E = 건설창 열기/닫기 · 📐 범위 버튼으로 드래그해서 최대 4×4칸 한 번에'],['v67','Q키 = 1인칭 전환 · 우클릭 메뉴 안 뜸'],['v66','시야잠금 E키 · 1인칭/시야잠금 버튼이 건설 안 해도 항상 보임'],['v65','1인칭: 마우스 움직이면 시야가 따라감(시야 잠금 · Esc로 풀기) · 좌클릭 놓기 · 우클릭 파기 · 1인칭에서 내 머리가 안 보이게'],['v64','오른쪽 동그란 도구 버튼(쌓기·파기·바꾸기·끌기·되팔기·되돌리기·1인칭) · 1인칭 시점 · 건설창 얇게/접기 · 계단·사다리 모양 · 사다리는 벽 옆면에만 · 건물 안에서 맵 밖으로 나가던 버그 · 직급/담당은 사장실 관리로'],['v63','새 회사에 꽃밭·흙길·연못 · 조경 세트 · 계절 블럭(벚꽃·단풍·얼음·금) 회사 레벨 해금 · 집 좋아요 ⭐ · 땅 밖 블럭 산 · 건설할 때 미션 띠 숨김 · 이름표 작게 · 재밌는 회사 이름 추천'],['v62','건설창: 고르면 작은 막대로 접히고 완료 누르면 다시 펼쳐짐 · PC에선 왼쪽에 세로로'],['v61','블럭 캐릭터 · 건물 레벨마다 외관이 달라짐 · 판 땅이 보이게 · 회사 만들 때 채팅창 튀어나오던 문제'],['v60','블럭 월드: 마인크래프트 + 동물의 숲 · 50cm 블럭 땅 파기/쌓기 · 계단·사다리 · 나노블럭 건물·가구 · 건물 외관 꾸미기 · 개인 집 · 시설 건물 · 되돌리기 · 전체 초기화'],['v57','2단계: 물건·건물을 클릭해서 들고 옮기기(반투명 미리보기) · 직원이 빈 책상을 내 자리로 등록 · 등록된 자리는 못 팖 · 복권방 건물 · 입구 위치 · 건물 디자인 · 기능 가구 24종 추가'],['v56','자유 건설 모드: 빈 땅에서 건물 · 바닥 · 벽 · 가구 · 조경을 직접 사서 회사를 키워요 · 직급 이름 직접 정하기 · 회사 컨셉 삭제 · 전체 초기화'],['v55','컨셉마다 본관 · 복지동 · 은행 · 증권사 · 카지노 · 복권방을 새로 지음 · 건물 모양과 지붕 이름표 · 입구/출구 빛 표시 · 맵 버그 수정'],['v54','건물마다 안으로 들어가는 연출 · 장소 채팅 / 전체 채팅 · 회사 캠퍼스 · 은행 · 카지노 건물 · 터치 이동 수정'],['v53','컨셉마다 전용 야외 맵 9종 (부대 · 학교 · 연구소 · 병원 · 시청 · 카페 · 방송국 · 길드 · 스타트업) · 미니게임 · 컨셉 의상 26종'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
 function showLanding(){const el=$('#landing');if(!el||KICK||!SESSION)return;if(!el.classList.contains('hide')){renderLanding();return}LBY.step='ch';LBY.busy=null;LBY.ch=chanPref();el.classList.remove('hide');document.body.classList.add('landing-on');bgStart();renderLanding();(async()=>{try{if(!ONLINE_ACCT)return;if(!Net.c&&!await ensureConn())return;lobbySub();Net.c.publish(LOBBY+'who','{}');lpSend();lbRefresh()}catch(e){}})()}
 setInterval(()=>{if(landingOn())lbRefresh()},3000);
 function hideLanding(){const el=$('#landing');if(el)el.classList.add('hide');document.body.classList.remove('landing-on')}
@@ -6458,6 +6564,7 @@ function loop(now){requestAnimationFrame(loop);if(!R3)return;const dt=Math.min(.
   if(cur!=='office'||hidden||!joined)return;perfTick(dt);setAreaVis();
   const lk=meetLocked();
   let ix=0,iz=0;if(!lk&&JOY.on&&Math.hypot(JOY.x,JOY.y)>.22){ix=JOY.x;iz=JOY.y}if(!lk){if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1}
+  if(typeof moveLock==='function'&&moveLock(dt,ix,iz,lk)){ix=0;iz=0}
   let vx=0,vz=0;
   if(ix||iz){me3.path=null;me3.onArrive=null;R3.ring.visible=false;const s=Math.sin(R3.yaw),c=Math.cos(R3.yaw);vx=ix*c+iz*s;vz=-ix*s+iz*c;const l=Math.hypot(vx,vz);vx/=l;vz/=l}
   else if(me3.path&&me3.path.length&&!lk){const w=me3.path[0],dx=w.x-me3.x,dz=w.z-me3.z,l=Math.hypot(dx,dz);if(l<Math.max(.12,4.8*dt*mySpeed()*1.02)){me3.x=w.x;me3.z=w.z;me3.path.shift();if(!me3.path.length){me3.path=null;R3.ring.visible=false;if(me3.onArrive){const f=me3.onArrive;me3.onArrive=null;f()}}}else{vx=dx/l;vz=dz/l}}
@@ -6470,8 +6577,8 @@ function loop(now){requestAnimationFrame(loop);if(!R3)return;const dt=Math.min(.
   sendPos(false);npcUpdate(dt,now);try{cmTick(dt,now)}catch(e){}smokeUpdate(dt);
   const mine=AV.get(CID);if(mine){mine.cur={x:me3.x,z:me3.z,r:me3.r};mine.tgt={...mine.cur,m:me3.moving,ps:me3.pose}}
   const cam=R3.camera,cy=Math.sin(R3.pitch)*R3.dist,ch=Math.cos(R3.pitch)*R3.dist;
-  {const vy=me3.vy||0;if(R3.fp){const lp=R3.fpp??(.62-R3.pitch),ey=2.0+vy;cam.position.set(me3.x,ey,me3.z);cam.lookAt(me3.x-Math.sin(R3.yaw)*Math.cos(lp),ey+Math.sin(lp),me3.z-Math.cos(R3.yaw)*Math.cos(lp))}else{cam.position.set(me3.x+Math.sin(R3.yaw)*ch,cy+1+vy,me3.z+Math.cos(R3.yaw)*ch);cam.lookAt(me3.x,1.5+vy,me3.z)}}
-  R3.sun.position.set(me3.x+12,26,me3.z+10);R3.sun.target.position.set(me3.x,0,me3.z);
+  {const vy=me3.vy||0;if(R3.fp){const lp=R3.fpp??(.62-R3.pitch),ey=2.0+vy;cam.position.set(me3.x,ey,me3.z);cam.lookAt(me3.x-Math.sin(R3.yaw)*Math.cos(lp),ey+Math.sin(lp),me3.z-Math.cos(R3.yaw)*Math.cos(lp))}else{{const T=(typeof camTarget==='function'&&camTarget())||{x:me3.x,y:vy,z:me3.z};cam.position.set(T.x+Math.sin(R3.yaw)*ch,cy+1+T.y,T.z+Math.cos(R3.yaw)*ch);cam.lookAt(T.x,1.5+T.y,T.z)}}}
+  {const T=(typeof camTarget==='function'&&camTarget())||me3;R3.sun.position.set(T.x+12,26,T.z+10);R3.sun.target.position.set(T.x,0,T.z)}
   const W=R3.renderer.domElement.clientWidth,H=R3.renderer.domElement.clientHeight,v=new THREE.Vector3();
   const place=(el,x,y,z)=>{v.set(x,y,z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;const d=vis?'':'none';if(el._d!==d){el.style.display=d;el._d=d}if(vis){const L=Math.round((v.x+1)/2*W),T=Math.round((1-v.y)/2*H);if(el._l!==L||el._t!==T){if(el._tf==null)el._tf=el.classList.contains('zl')?' translate(-50%,-50%)':' translate(-50%,-100%)';el.style.transform=`translate(${L}px,${T}px)`+el._tf;el._l=L;el._t=T}}};
   if(!loop.zl||loop.zlN!==$('#tags').childElementCount){loop.zl=$$('#tags .zl');loop.zlN=$('#tags').childElementCount}for(const el of loop.zl){const q=ZB[el.dataset.z];place(el,(q.x0+q.x1)/2,q.id==='roof'?.1:2.9,(q.z0+q.z1)/2);if(Math.hypot((q.x0+q.x1)/2-me3.x,(q.z0+q.z1)/2-me3.z)>26||placeKey((q.x0+q.x1)/2,(q.z0+q.z1)/2)!==R3.curPlace)(el.style.display='none',el._d='none')}
