@@ -1201,6 +1201,17 @@ body.fpOn #fpCross{display:block}
 #fpHint.hide{display:none}
 .rcG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;grid-column:1/-1}.rcG input{min-width:0;padding:5px 6px;font-size:12.5px}
 #expandBox,h3:has(+#expandBox){display:none!important}
+[data-t="solo"]{display:none!important}
+.tag .wl{display:block;margin:0 auto 2px;width:max-content;max-width:180px;background:rgba(255,255,255,.95);color:#1d2433;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;box-shadow:0 1px 4px rgba(0,0,0,.2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag .wl.hide{display:none}
+.wlG{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.wlG button{text-align:left}
+#tbChip{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);z-index:30;border:0;border-radius:999px;padding:8px 16px;background:rgba(18,22,32,.85);color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#tbChip.on{background:#8a5a2b}#tbChip small{opacity:.8;font-weight:500;margin-left:6px}#tbChip.hide{display:none}
+.lbbest{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:0 0 12px;padding:10px;border-radius:14px;background:linear-gradient(90deg,#fff6dc,#ffeef3)}
+.lbbest>b{width:100%;font-size:13px}.lbbest button{flex:1;min-width:140px;display:flex;gap:8px;align-items:center;text-align:left;border:0;background:#fff;border-radius:10px;padding:8px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lbbest button small{display:block;opacity:.65;font-size:11.5px}.lbbest .g{font-weight:900;font-size:15px;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#eef1f6;color:#556}
+.lbbest .gSS{background:#ffd23b;color:#5a3a00}.lbbest .gS{background:#ffe788;color:#6a4a00}.lbbest .gA{background:#d6e4ff;color:#2347b0}
+
 .lbcnt{white-space:nowrap}
 #evBar.evbar{top:94px!important}
 .lbsub{margin:6px 0 0;opacity:.75;font-size:13.5px;line-height:1.5}
@@ -2064,7 +2075,7 @@ $('#cpnF').onsubmit=async e=>{e.preventDefault();const code=$('#cpnIn').value.to
   S.cpn.push(h);addWon(c[0],'쿠폰 · '+c[1]);touch();$('#cpnIn').value='';
   openModal(`<h2>🎁 쿠폰 사용 완료!</h2><p style="font-size:18px">${esc(c[1])}<br><b class="won">${fmtW(c[0])}</b> 받았어요</p><div class="row"><button class="p" id="cpX">좋아요</button></div>`);$('#cpX').onclick=()=>closeModal()};
 /* ---------- 오늘의 미션 ---------- */
-const MISP={emote:['모션 5번 하기',5],solo:['혼자 놀기 3판',3],multi:['같이 놀기 1판 참가',1],work:['업무 10건 처리',10],chat:['채팅 5번 하기',5],zone:['장소 6곳 돌아다니기',6],buy:['상점에서 1개 사기',1],donate:['회사에 투자하기',1],info:['주식 정보 2개 모으기',2]};
+const MISP={emote:['모션 5번 하기',5],solo:['수다 테이블에서 한마디',1],multi:['같이 놀기 1판 참가',1],work:['업무 10건 처리',10],chat:['채팅 5번 하기',5],zone:['장소 6곳 돌아다니기',6],buy:['상점에서 1개 사기',1],donate:['회사에 투자하기',1],info:['주식 정보 2개 모으기',2]};
 const MIS_REW=30000;
 function misToday(){const d=today();if(!S.mis||S.mis.d!==d){const keys=Object.keys(MISP);let h=hash32('mis'+d+uid);const pickK=[];while(pickK.length<3){const k=keys[h%keys.length];if(!pickK.includes(k))pickK.push(k);h=Math.imul(h^(h>>>13),1597334677)>>>0;h=(h+2654435761)>>>0}S.mis={d,k:pickK,p:{},c:[],all:0}}return S.mis}
 function missionHit(k,n=1){if(!S)return;evHit(k,n);const m=misToday();if(!m.k.includes(k)||m.c.includes(k))return;m.p[k]=Math.min(MISP[k][1],(m.p[k]||0)+n);if(m.p[k]>=MISP[k][1]){m.c.push(k);toast(`📋 미션 완료: ${MISP[k][0]} · 보상 받기를 눌러요`);$('#misBtn')&&$('#misBtn').classList.add('dotb')}touch()}
@@ -2856,7 +2867,7 @@ function lobbyMsg(path,txt){let d=null;if(txt){try{d=JSON.parse(txt)}catch(e){re
 function lobbyLog(n,c,t){const l=$('#lobLog');const d=document.createElement('div');d.className='msg';d.innerHTML='<b></b><span class="mute"></span> <span></span>';d.children[0].textContent=n;d.children[1].textContent=`(${c}) `;d.children[2].textContent=t;l.appendChild(d);while(l.children.length>120)l.firstChild.remove();l.scrollTop=l.scrollHeight}
 function publishListing(){if(!joined||Net.gate||!G||!Net.c)return;const top=LOBBY+'c/'+encodeURIComponent(Net.code);
   if(!G.listed){try{Net.c.publish(top,'',{retain:true})}catch(e){}return}
-  const l={code:Net.code,name:G.name,rs:G.rset||'corp',score:compScore(G),lv:scoreLv(compScore(G)),mem:Object.values(G.members).filter(m=>m.rank>=0).length,online:onlineMembers(),lock:!!G.pw,hire:G.hire||'',mult:companyMult(),items:G.items.length,hc:G.hc||1,ts:Date.now()};
+  const l={code:Net.code,name:G.name,rs:G.rset||'corp',score:compScore(G),lv:scoreLv(compScore(G)),mem:Object.values(G.members).filter(m=>m.rank>=0).length,online:onlineMembers(),lock:!!G.pw,hire:G.hire||'',mult:companyMult(),items:G.items.length,best:(()=>{try{const b=bestSeats()[0];return b&&(b.pts>0||b.w>0)?{n:String(b.name).slice(0,12),g:b.g,w:+b.w||0}:null}catch(e){return null}})(),hc:G.hc||1,ts:Date.now()};
   try{Net.c.publish(top,JSON.stringify({l}),{retain:true})}catch(e){}}
 async function openLobby(){if(!ONLINE_ACCT){$('#corpList').innerHTML='<div class="need">구인구직과 회사는 <b>로그인</b>해야 쓸 수 있어요.<br><button class="p" style="margin-top:10px" onclick="document.getElementById(\'logoutBtn\').click()">로그인하러 가기</button></div>';return}if(!window.mqtt){$('#corpList').innerHTML='<div class="need">실시간 연결 기능을 불러오지 못했어요.<br>파일 미리보기 화면에서는 멀티가 안 될 수 있어요. <b>크롬·사파리 같은 브라우저</b>로 열어 주세요.</div>';return}
   if(!Net.c){$('#corpList').innerHTML='<p class="mute">구인구직 서버에 연결하는 중…</p>';if(!await ensureConn()){$('#corpList').innerHTML='<p class="mute">연결 실패 — 인터넷 연결이나 회사 방화벽을 확인하세요.</p>';return}}
@@ -3043,7 +3054,7 @@ const REGEN={sleep:1,capsule:1,sauna:1,clinic:1};
 function zoneCrowd(q){const mine=me3.useZ===q.id;let before=0,total=mine?1:0;for(const[c,p]of Peers){if(!p.pos||!p.pos.u)continue;const z=zoneAt(p.pos.x,p.pos.z);if(!z||z.id!==q.id)continue;total++;const ut=+p.pos.ut||0;if(!mine||ut<me3.ut||(ut===me3.ut&&c<CID))before++}return{before,total,mine}}
 /* ---------- 🎉 회사 랜덤 이벤트 (회사 코드 + 20분 단위로 모두에게 같은 이벤트) ---------- */
 const EV_SLOT=40*60e3;
-const EVQ=[['emote','모션 3번 하기',3],['work','업무 5건 처리',5],['chat','채팅으로 한마디 하기',1],['solo','혼자 놀기 1판',1],['multi','같이 놀기 1판',1],['info','주식 정보 1개 모으기',1]];
+const EVQ=[['emote','모션 3번 하기',3],['work','업무 5건 처리',5],['chat','채팅으로 한마디 하기',1],['solo','수다 테이블에서 한마디',1],['multi','같이 놀기 1판',1],['info','주식 정보 1개 모으기',1]];
 const EVZ=['pantry','lounge','roof','smoke','sleep','toilet','game','library','cafe','garden','massage','zen','karaoke','sauna','petcafe','golf','server','bank'];
 function curEvent(){if(!joined||!G||Net.gate)return null;const slot=Math.floor(Date.now()/EV_SLOT);const h=hash32('ev|'+Net.code+'|'+slot);if(h%100>=40)return null;const end=(slot+1)*EV_SLOT,key=Net.code+':'+slot;const kind=h%3;
   if(kind===0){const zs=EVZ.filter(z=>ZB[z]&&!lockedZone(z));if(!zs.length)return null;const z=zs[(h>>>4)%zs.length];return{key,end,type:'zone',z,bonus:.3+((h>>>8)%3)*.1,title:`🎉 ${ZB[z].n} 해피아워!`,desc:`${ZB[z].n}에서 행동하면 시급 +${30+((h>>>8)%3)*10}% (정원 안에서)`}}
@@ -4359,7 +4370,7 @@ function renderFStore(){const el=$('#fstore');if(!el)return;const show=!!(deco&&
   bindStore('#fstore',renderFStore);$('#fsX').onclick=()=>$('#decoBtn').click()}
 
 /* ===== 첫 화면 (로그인 후 로비) ===== */
-const PATCH=[['v106','🏢 채널 없앰 → 첫 화면이 바로 구인구직 게시판(모든 회사가 한눈에) · 💬 로비 수다방 · 시설 구매 없앰(모두 열려 있어요)'],['v105','🔓 잠긴 구역 모두 열림 · 🏢 회사 여러 개 만들기 · ✏️ 직급 이름 직접 입력 · 🐢 렉 줄이기(NPC 없앰 · 그림자는 높음에서만) · 💬 장소 채팅도 다른 장소에 흐리게 보이게 · 📶 빠른 서버 먼저 + 내 지연 시간 표시'],['v104','👁️ Q키 1인칭 다시 추가 · ⚡ 같은 회사 사람끼리 직접 연결(P2P)로 위치·채팅 지연 줄임 · 위치를 더 자주 보냄 · 다른 사람 채팅 글씨가 안 보이던 문제 · Esc로 마우스 꺼낼 때 화면이 마우스를 따라 돌던 문제 고침'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
+const PATCH=[['v107','🫥 월루 상태(머리 위에 지금 뭐 하는 척) · ☕ 수다 테이블(탕비실·라운지·카페 등에 앉으면 같이 앉은 사람끼리만 대화) · 🏆 게시판에 오늘의 꾸미기 자랑 · 혼자 놀기 탭 정리, 업무·재테크는 메뉴 뒤로'],['v106','🏢 채널 없앰 → 첫 화면이 바로 구인구직 게시판(모든 회사가 한눈에) · 💬 로비 수다방 · 시설 구매 없앰(모두 열려 있어요)'],['v105','🔓 잠긴 구역 모두 열림 · 🏢 회사 여러 개 만들기 · ✏️ 직급 이름 직접 입력 · 🐢 렉 줄이기(NPC 없앰 · 그림자는 높음에서만) · 💬 장소 채팅도 다른 장소에 흐리게 보이게 · 📶 빠른 서버 먼저 + 내 지연 시간 표시'],['v104','👁️ Q키 1인칭 다시 추가 · ⚡ 같은 회사 사람끼리 직접 연결(P2P)로 위치·채팅 지연 줄임 · 위치를 더 자주 보냄 · 다른 사람 채팅 글씨가 안 보이던 문제 · Esc로 마우스 꺼낼 때 화면이 마우스를 따라 돌던 문제 고침'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
 function showLanding(){const el=$('#landing');if(!el||KICK||!SESSION)return;if(!el.classList.contains('hide')){renderLanding();return}LBY.step='board';LBY.busy=null;LBY.ch=chanPref();el.classList.remove('hide');document.body.classList.add('landing-on');bgStart();renderLanding();(async()=>{try{if(!ONLINE_ACCT)return;if(!Net.c&&!await ensureConn())return;lobbySub();Net.c.publish(LOBBY+'who','{}');lpSend();lbRefresh()}catch(e){}})()}
 setInterval(()=>{if(landingOn())lbRefresh()},3000);
 function hideLanding(){const el=$('#landing');if(el)el.classList.add('hide');document.body.classList.remove('landing-on')}
@@ -5447,7 +5458,7 @@ function lobbyPres(path,d){if(path==='p'&&d&&d.u){const u=String(d.u);if(d.bye){
 let lbT=0;function lbSoon(){if(!landingOn())return;clearTimeout(lbT);lbT=setTimeout(lbRefresh,300)}
 function corpLive(l,now){return now-l.ts<75000}
 function chState(k){return k>=CHCAP?['full','🔴 혼잡']:k>=CHCAP/2?['mid','🟡 보통']:['ok','🟢 원활']}
-const LBNAV=[['home','🏠','내 홈피'],['work','💼','업무'],['solo','🎮','혼자 놀기'],['shop','🛍️','상점'],['money','📈','재테크'],['@mail','📮','쪽지'],['@mis','📋','미션'],['@gear','⚙️','설정']];
+const LBNAV=[['home','🏠','내 홈피 꾸미기'],['shop','🛍️','상점'],['@mail','📮','쪽지'],['@mis','📋','미션'],['work','💼','업무'],['money','📈','재테크'],['@gear','⚙️','설정']];
 function renderLanding(){const el=$('#landing');if(!el||el.classList.contains('hide'))return;const L=S.corps||[];
   const me=`<div class="lbme"><span class="lbav">${charSvg(S.ch,S.eq)}</span><span><b>${esc(S.name)}</b><small>💰 ${fmtW(S.won)} · ${esc(lupaRank())}</small></span></div>`;
   const head=`<header class="lbh"><div class="logo"><i></i>월루 컴퍼니</div><span class="lbon" id="lbOn"></span><span class="lbsp"></span>${me}<button class="lbghost" id="lnOut">${ONLINE_ACCT?'로그아웃':'로그인'}</button></header>
@@ -5464,7 +5475,7 @@ function renderLanding(){const el=$('#landing');if(!el||el.classList.contains('h
       <aside class="lbside"><div class="lbbox"><h3>🏆 회사 랭킹</h3><div id="lbRank"></div></div><div class="lbbox"><h3>💡 오늘의 팁</h3><p>${esc(['내 홈피에서 꾸민 자리가 출근하면 그대로 보여요. 세트를 맞추면 시급 버프!','동료 자리에 가면 좋아요 · 쪽지 · 선물을 남길 수 있어요','회사 컨셉을 바꾸면 사옥 분위기와 구역 이름이 통째로 바뀌어요','렉이 있으면 📍 장소 메뉴에서 그래픽을 낮춰 보세요','게임 중에 Enter를 누르면 바로 채팅을 칠 수 있어요'][new Date().getDate()%5])}</p></div></aside></main>`}
   else{const n=LBY.ch;body=`<main class="lbm"><section class="lbcard lbboard"><div class="lbbh"><div><small>오늘은 어디서 월루할까요?</small><h1>🏢 월루 구인구직</h1><p class="lbsub">같이 떠들고 · 꾸미고 · 몰래 쉬는 회사들이에요. 마음에 드는 곳에 놀러 가거나 직접 차려 보세요.</p></div><span class="lbcnt" id="lbCnt"></span></div>
       <div class="lbtools"><input id="lbQ" placeholder="🔎 회사 이름 검색" value="${esc(LBY.q)}"><input id="lbCode" placeholder="코드로 방문" maxlength="16"><button id="lbGo">방문</button><button class="p" id="lbNew">＋ 회사 차리기</button></div>
-      <div id="lbMine"></div><div class="lblist" id="lbList"></div></section>
+      <div id="lbBest"></div><div id="lbMine"></div><div class="lblist" id="lbList"></div></section>
       <aside class="lbside lbchat"><div class="lbbox"><h3>💬 로비 수다방</h3><div class="lbl" id="lbLog"></div><form id="lbF"><input id="lbIn" maxlength="150" placeholder="회사 홍보 · 같이 놀 사람 구해요 · 아무 말 대잔치" autocomplete="off"><button class="p">전송</button></form></div></aside></main>`}
   el.innerHTML=`<div class="lb">${head}${body}${tick}</div>`;
   $('#lnOut').onclick=()=>{if(!ONLINE_ACCT){LS.del('lupa.session');location.reload();return}hideLanding();$('#logoutBtn').click()};
@@ -5641,6 +5652,31 @@ const PING={t:0,ms:null,k:''};
 setInterval(()=>{try{if(!joined||!Net.c||!Net.base||Net.gate)return;if(!Net.c.__png){Net.c.__png=1;Net.c.on('message',t=>{if(t===PING.k&&PING.t){PING.ms=Math.round(performance.now()-PING.t);PING.t=0;const e=$('#pingSt');if(e){e.textContent='📶 '+PING.ms+'ms';e.className=PING.ms<200?'ok':PING.ms<500?'mid':'bad'}}})}
   PING.k=Net.base+'png/'+CID;PING.t=performance.now();Net.c.publish(PING.k,JSON.stringify({cid:CID,t:Date.now()}),{qos:0})}catch(e){}},5000);
 setInterval(()=>{try{const r=$('#ewOnl')||$('#roomSt');for(const id of['pingSt','rtcSt']){let e=$('#'+id);if(!e){e=document.createElement('span');e.id=id;if(id==='rtcSt')e.className='hide'}if(r&&e.previousElementSibling!==r&&e.parentElement!==r.parentElement||r&&!e.parentElement)r.after(e)}}catch(e){}},2000);
+/* ==== v107: 🫥 월루 상태 · ☕ 수다 테이블 · 🏆 꾸미기 자랑 ==== */
+/* ---- 🫥 월루 상태: 머리 위에 '지금 뭐 하는 척'을 띄워요 ---- */
+const WLS=['','☕ 커피 타는 척','📊 엑셀 보는 척','😴 눈 뜨고 자는 중','📱 몰래 폰 보는 중','🚽 화캉스 중','🍱 점심 메뉴 고민 중','💬 수다 떠는 중','🎧 집중하는 척','🏃 칼퇴 준비 중','🤫 팀장님 몰래','🧘 멍 때리는 중','🛒 쇼핑몰 구경 중'];
+{const _p=myPres;myPres=function(){const o=_p();o.wl=WLS.includes(S.wl)?S.wl:'';return o}}
+function wlSet(v){S.wl=WLS.includes(v)?v:'';touch();try{if(joined&&!Net.gate)Net.pub('pres',{p:myPres()})}catch(e){}wlTick();toast(S.wl?`🫥 ${S.wl}`:'🫥 월루 상태를 지웠어요')}
+function openWl(){openModal(`<h2>🫥 지금 뭐 하는 척?</h2><p class="mute" style="margin-top:-6px">머리 위에 떠서 다른 사람에게 보여요</p><div class="wlG">${WLS.map(w=>`<button class="${(S.wl||'')===w?'p':''}" data-wl="${esc(w)}">${w?esc(w):'❌ 표시 안 함'}</button>`).join('')}</div>`);$$('#modal [data-wl]').forEach(b=>b.onclick=()=>{wlSet(b.dataset.wl);closeModal()})}
+function wlTick(){try{for(const[cid,a]of AV){if(a.npc||!a.tag)continue;let w=cid===CID?(S.wl||''):((Peers.get(cid)||{}).p||{}).wl||'';if(!WLS.includes(w))w='';let el=a.tag.querySelector('.wl');if(!el){el=document.createElement('span');el.className='wl hide';const nm=a.tag.querySelector('.nm');a.tag.insertBefore(el,nm)}if(el._w!==w){el._w=w;el.textContent=w;el.classList.toggle('hide',!w)}}}catch(e){}}
+setInterval(wlTick,800);
+setInterval(()=>{try{const e=$('#emo');if(e&&!$('#wlBtn')){const b=document.createElement('button');b.id='wlBtn';b.innerHTML='<i>🫥</i><span>월루 상태</span>';b.onclick=openWl;const more=$('#emoMore');e.insertBefore(b,more||null)}}catch(e){}},1500);
+/* ---- ☕ 수다 테이블: 탕비실 · 라운지 · 카페 같은 곳에 앉으면 같은 곳에 앉은 사람끼리만 보이는 대화 ---- */
+const TBZ={pantry:'탕비실',lounge:'라운지',cafeteria:'구내식당',cafe:'사내 카페',boardgame:'보드게임 카페',smoke:'흡연실',garden:'실내 정원',petcafe:'펫 카페',roof:'옥상'};
+const TB={off:false};
+function tableNow(){if(!joined||Net.gate||!me3.pose||!/^sit/.test(me3.pose))return '';const z=curZone();return TBZ[z]?z:''}
+function tbUI(){const t=tableNow();let c=$('#tbChip');const v=$('#view');if(!v)return;if(!c){c=document.createElement('button');c.id='tbChip';c.onclick=()=>{TB.off=!TB.off;tbUI()};v.appendChild(c)}
+  c.classList.toggle('hide',!t);const on=t&&!TB.off;c.classList.toggle('on',!!on);if(t)c.innerHTML=on?`☕ ${TBZ[t]} 수다 테이블 <small>같이 앉은 사람만 봐요 · 눌러서 끄기</small>`:`☕ ${TBZ[t]} 수다 테이블 꺼짐 <small>눌러서 켜기</small>`;
+  const ci=$('#chatIn');if(ci){if(on){if(ci._ph==null)ci._ph=ci.placeholder;ci.placeholder=`☕ ${TBZ[t]}에 같이 앉은 사람에게만 말하기`}else if(ci._ph!=null){ci.placeholder=ci._ph;ci._ph=null}}if(!t)TB.off=false}
+setInterval(tbUI,500);
+$('#chatF').addEventListener('submit',e=>{const t=tableNow();if(!t||TB.off)return;const v=$('#chatIn').value.trim().slice(0,200);if(!v)return;e.preventDefault();e.stopImmediatePropagation();
+  Net.pub('tchat',{tb:t,name:S.name,text:v});addChat(CID,S.name+' ☕',v,'',true);bubble(CID,v);$('#chatIn').value='';try{missionHit('chat');missionHit('solo')}catch(e){}},true);
+Net.on('tchat',d=>{if(!d||!d.text||!d.tb)return;if(tableNow()!==d.tb||TB.off)return;const nm=String(d.name||'?').slice(0,12);const t=String(d.text).slice(0,200);addChat(d.cid,nm+' ☕',t,'',false,false);bubble(d.cid,t)});
+/* ---- 🏆 꾸미기 자랑: 게시판에 회사별 베스트 자리 ---- */
+{const _r=lbRefresh;lbRefresh=function(){_r();try{const box=$('#lbBest');if(!box)return;const GO={SS:5,S:4,A:3,B:2,C:1};const now=Date.now();
+  const L=[...Listings.values()].filter(l=>l&&l.best&&now-l.ts<7*864e5).sort((a,b)=>(+b.best.w||0)-(+a.best.w||0)||(GO[b.best.g]||0)-(GO[a.best.g]||0)).slice(0,3);
+  if(setH(box,L.length?`<div class="lbbest"><b>🏆 오늘의 꾸미기 자랑</b>${L.map(l=>`<button data-code="${esc(l.code)}" data-nm="${esc(l.name)}"><span class="g g${esc(l.best.g)}">${esc(l.best.g)}</span><span><b>${esc(l.best.n)}</b>님의 자리<small>${esc(l.name)} · ❤️ ${+l.best.w||0}</small></span></button>`).join('')}</div>`:''))
+    $$('#lbBest [data-code]').forEach(b=>b.onclick=()=>lbEnter(b.dataset.code,1,b.dataset.nm))}catch(e){}}}
 
 }
 })();
