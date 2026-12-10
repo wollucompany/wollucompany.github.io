@@ -1157,6 +1157,16 @@ body.fs .fsr .stat #hideBtn .k{display:none}
 #fadeOv .fdbar i{display:block;height:100%;width:40%;border-radius:2px;background:#5b7cff;animation:fdb .9s ease-in-out infinite}
 @keyframes fdb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @media(max-width:600px){body.fs .fsl{flex-wrap:nowrap}body.fs .fsl .fsb{padding:0 9px;gap:4px;white-space:nowrap}body.fs .fsb #fsZoneN,body.fs .fsb #fsRoomN{max-width:4.3em;white-space:nowrap;display:inline-block}}
+
+#champBadge{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:6;background:linear-gradient(90deg,#ffd76a,#ffb340);color:#4a2c00;border:0;border-radius:999px;padding:4px 12px;font-weight:800;font-size:12px;box-shadow:0 2px 8px #0003;cursor:pointer}
+body.photoMode #champBadge,body.dlgOn #champBadge{display:none}
+.chBox{background:#fff7dc;border-radius:12px;padding:8px 10px;margin:0 0 10px}.chBox h3{margin:0 0 4px;font-size:14px}
+#homeHint{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);z-index:6;background:#fffdf5;color:#3a2a10;border:2px solid #e0b060;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 2px 8px #0003}
+#homeHint.hide{display:none}body.photoMode #homeHint,body.dlgOn #homeHint{display:none}
+.hmRoom{position:relative;background:linear-gradient(var(--wall) 0 42%,var(--floor) 42%);border-radius:14px;padding:14px 12px 12px;border:3px solid #0001;overflow:hidden}
+.hmWin{position:absolute;right:16px;top:8px;font-size:26px}
+.hmG{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:34px}.hmG span{height:46px;display:flex;align-items:center;justify-content:center;font-size:32px;filter:drop-shadow(0 3px 0 #0002)}
+.hmWho{position:absolute;left:18px;bottom:18px;font-size:30px}.hmWho i{font-size:16px;font-style:normal;position:relative;top:-18px}
 #bmBtn{position:fixed;left:84px;bottom:18px;z-index:40;padding:10px 16px;border-radius:999px;border:0;background:#2f55e4;color:#fff;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer}
 #bmPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:45;width:min(960px,calc(100% - 20px));background:rgba(18,22,32,.92);backdrop-filter:blur(8px);color:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:grid;gap:8px;max-height:46vh}
 body.bmOn .chatbar,body.bmOn #chatBar,body.bmOn #fsChat{display:none!important}
@@ -1227,6 +1237,12 @@ body.bmOn #evBar{display:none!important}
 #vDlg .vdCh{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#vDlg .vdCh button{border:0;border-radius:10px;padding:9px 16px;font-weight:800;font-size:14px;background:#3a6df0;color:#fff;cursor:pointer}#vDlg .vdCh button+button{background:#e6e9f0;color:#1d2433}
 #vDlg .vdNext{position:absolute;right:14px;bottom:8px;font-size:11px;opacity:.55;animation:vdB 1s infinite alternate}@keyframes vdB{to{opacity:.95}}
 #talkHint{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);z-index:30;background:rgba(255,255,255,.95);color:#1d2433;border:0;border-radius:999px;padding:8px 16px;font-weight:800;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}#talkHint .kbd{background:#1d2433;color:#fff;border-radius:5px;padding:1px 6px;font-size:11px}
+.vlist{display:grid;gap:6px;margin:8px 0}.vrow{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.1)}.vrow.off{opacity:.5}.vrow .vic{font-size:26px}.vrow>div{flex:1}.vbar{height:6px;border-radius:3px;background:rgba(127,127,127,.25);margin-top:4px;overflow:hidden}.vbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb3c7,#ff4d6a)}
+#snapFlash{position:fixed;inset:0;background:#fff;z-index:99998;pointer-events:none;animation:snapF .35s forwards}@keyframes snapF{to{opacity:0}}body.photoMode *{visibility:hidden!important}body.photoMode canvas,body.photoMode #photoBar,body.photoMode #photoBar *,body.photoMode #snapFlash{visibility:visible!important}
+#photoBar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;background:rgba(18,22,32,.85);color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:94vw}#photoBar button{border:0;border-radius:999px;padding:4px 10px;font-weight:800;cursor:pointer;background:#fff;color:#1d2433}#photoBar #phShot{background:#3a6df0;color:#fff}
+.ybG{display:grid;gap:6px;margin-top:8px}.ybR{display:grid;grid-template-columns:28px 120px 1fr;align-items:center;gap:6px;padding:7px 10px;border-radius:10px;background:rgba(127,127,127,.1);font-size:13px}.ybR span:first-child{font-size:18px}
+.stG{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}.stC{display:grid;justify-items:center;gap:2px;padding:10px 6px;border-radius:12px;background:rgba(127,127,127,.1);border:2px dashed rgba(233,79,100,.5);font-size:12px;text-align:center}.stC span{font-size:26px}.stC em{font-style:normal;opacity:.6;font-size:11px}.stC.off{opacity:.45;border-color:rgba(127,127,127,.4)}
+.rkG{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.rkC{background:rgba(127,127,127,.08);border-radius:12px;padding:8px 10px}.rkC h3{margin:2px 0 6px;font-size:14px}.rkR{display:grid;grid-template-columns:26px 1fr auto;gap:2px 6px;align-items:center;font-size:12.5px;padding:3px 0}.rkR em{grid-column:2;font-style:normal;opacity:.6;font-size:11px}.rkR i{grid-row:1;grid-column:3;font-style:normal;font-weight:800}.rkR.me b{color:#3a6df0}@media(max-width:640px){.rkG{grid-template-columns:1fr}}
 #fpCross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;color:#fff;font-size:30px;font-weight:300;text-shadow:0 0 4px #000;pointer-events:none}#fpCross.hide{display:none}
 #likeBtn{position:fixed;left:12px;top:168px;z-index:44;background:#ffd23b;color:#2b2200;border:0;border-radius:999px;padding:10px 16px;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.3)}#likeBtn.hide{display:none}
 #bmPanel.mini{width:auto;max-width:calc(100% - 20px);padding:6px 8px;border-radius:999px;max-height:none}
@@ -5144,7 +5160,7 @@ setInterval(()=>{try{laneBuild()}catch(e){}},1200);
 /* ==== v81: 편의 — F1 단축키 창 · 📐 설계도(복사·붙여넣기) · 큰 작업 자동으로 나눠 보내기 ==== */
 /* ---- F1 / ? : 단축키 한눈에 ---- */
 function openKeys(){const R=(k,d)=>`<div class="kRow"><span>${k.split(' ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</span><span>${d}</span></div>`;
-  openModal(`<h2>⌨️ 단축키</h2><div class="kGrid"><div><h3>움직이기</h3>${R('W A S D','걷기 (화면 기준)')}${R('Shift','누른 채 걸으면 달리기')}${R('Q','1인칭 ↔ 3인칭')}${R('마우스','화면 클릭 후 움직이면 둘러보기')}${R('Esc','마우스 커서 보이기 · 창 닫기')}${R('좌클릭','가운데 조준점으로 가기 · 상호작용')}
+  openModal(`<h2>⌨️ 단축키</h2><div class="kGrid"><div><h3>움직이기</h3>${R('W A S D','걷기 (화면 기준)')}${R('Shift','누른 채 걸으면 달리기')}${R('Q','1인칭 ↔ 3인칭')}${R('마우스','화면 클릭 후 움직이면 둘러보기')}${R('Esc','마우스 커서 보이기 · 창 닫기')}${R('Space','주민과 대화 · 대화 넘기기')}${R('G','물가에서 낚시')}${R('P','사진 모드 (클릭/Enter 찍기)')}${R('좌클릭','가운데 조준점으로 가기 · 상호작용')}
     <h3>사다리</h3>${R('W S','위 · 아래 (시점과 상관없이)')}${R('A D','옆 사다리로')}</div>
     <div><h3>건설</h3>${R('Shift E','건설 켜기 · 끄기')}${R('E','건설창 접기 · 펴기')}${R('좌클릭','놓기 (끌면 범위)')}${R('우클릭','들기')}${R('우클릭 좌클릭','누른 채 좌클릭 = 보관함으로')}${R('휠','붓 크기 1~4')}${R('휠클릭','끌기 방향 가로 ↔ 세로')}${R('R','돌리기')}${R('Ctrl Z','되돌리기')}
     <h3>건설 시점 (3인칭)</h3>${R('W A S D','화면 옮기기')}${R('Z C','45도 돌리기')}${R('Shift 휠','확대 · 축소')}${R('F','내 위치로')}</div></div>
@@ -5319,8 +5335,8 @@ function lifeMenu(){const v=$('#view');if(!v)return;let M=$('#lifeMenu');if(!M){
   const dn=$('#dnChip');if(dn&&dn.parentElement!==M){M.prepend(dn);dn.onclick=()=>{S.set.lifeOpen=!S.set.lifeOpen;touch();lifeMenu()}}if(dn)dn.setAttribute('aria-expanded',String(!!S.set.lifeOpen));
   const list=$('#lifeList');if(!$('#dnTog')){const b=document.createElement('button');b.id='dnTog';b.onclick=()=>{S.set.dayNight=S.set.dayNight===false;touch();toast(S.set.dayNight===false?'☀️ 항상 낮으로 볼게요':'🌙 실시간 낮과 밤을 켰어요');dnTick();lifeMenu()};list.appendChild(b)}
   $('#dnTog').textContent=S.set.dayNight===false?'🌗 낮밤 켜기':'🌗 낮밤 끄기';
-  for(const id of['keyChip','gbChip','dexChip','sfxChip','snowChip','xmasChip']){const e=$('#'+id);if(e&&e.parentElement!==list)list.appendChild(e)}
-  const lot=inMyLot();for(const id of['gbChip','dexChip','snowChip','xmasChip']){const e=$('#'+id);if(e)e.classList.toggle('hide',!lot)}
+  for(const id of['keyChip','gbChip','dexChip','villChip','snapChip','sfxChip','gfxChip','snowChip','xmasChip']){const e=$('#'+id);if(e&&e.parentElement!==list)list.appendChild(e)}
+  const lot=inMyLot();for(const id of['gbChip','dexChip','villChip','snowChip','xmasChip']){const e=$('#'+id);if(e)e.classList.toggle('hide',!lot)}
   list.classList.toggle('hide',!S.set.lifeOpen);const sc=$('#socChips');if(sc)sc.classList.add('hide')}
 setInterval(()=>{try{lifeMenu()}catch(e){}},700);
 /* ---- 🎄 크리스마스 시즌 (12월 1일~31일) ---- */
@@ -5417,9 +5433,311 @@ addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test((e.target||{}).tagName||
 /* 가까운 주민: [Space] 대화하기 표시 */
 function talkNear(){if(!SOC.npcs||!inMyLot()||DLG.open)return null;let best=null,bd=2.6;for(const a of SOC.npcs){if(!a.P.g.parent||a.x==null)continue;const d=Math.hypot(me3.x-a.x,me3.z-a.z);if(d<bd){bd=d;best=a}}return best}
 setInterval(()=>{try{const a=BM.on||me3.climb?null:talkNear();let h=$('#talkHint');if(!a){if(h)h.classList.add('hide');return}if(!h){h=document.createElement('button');h.id='talkHint';$('#view').appendChild(h);h.onclick=()=>{const b=talkNear();if(b)villagerTalk(b)}}
-  const mob=matchMedia('(pointer:coarse)').matches;h.innerHTML=`💬 ${mob?'':'<span class="kbd">Space</span> '}${a.V.ic} ${a.V.n}와(과) 대화하기`;h.classList.remove('hide')}catch(e){}},150);
+  const mob=matchMedia('(pointer:coarse)').matches;h.innerHTML=`💬 ${mob?'':'<span class="kbd">Space</span> '}${a.V.ic} ${a.V.n}${(c=>c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와')(a.V.n.charCodeAt(a.V.n.length-1))} 대화하기`;h.classList.remove('hide')}catch(e){}},150);
 /* 가까이 오면 주민이 멈춰서 나를 봐요 */
 {const _n=npcTick;npcTick=function(dt){_n(dt);try{const a=talkNear();if(a&&!a.talk){a.r=Math.atan2(me3.x-a.x,me3.z-a.z);a.P.g.rotation.y=a.r;a.tx=a.x;a.tz=a.z}}catch(e){}}}
+
+/* ==== v89: 주민 친밀도 — 말 걸고 부탁을 들어줄수록 친해져요 · 친구가 되면 하루 한 번 선물 ==== */
+const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?b:a};
+function vfr(){if(!S.vfr||typeof S.vfr!=='object')S.vfr={};return S.vfr}
+function frOf(id){const f=vfr()[id];return f&&typeof f==='object'?f:{p:0,day:'',gift:''}}
+function frLv(p){return p>=50?3:p>=25?2:p>=10?1:0}
+const FRN=['낯선 사이','아는 사이','친구','절친'],FRH=['🤍','💛','🧡','❤️'];
+function frAdd(id,n){const f=frOf(id);const before=frLv(f.p);f.p=Math.min(99,f.p+n);vfr()[id]=f;touch();const after=frLv(f.p);if(after>before){const V=VILL.find(v=>v.id===id);toastQ(`${FRH[after]} ${V?V.n:''}${V?jo(V.n,'와','과'):''} ${FRN[after]}가 됐어요!`);try{sfx('up')}catch(e){}}}
+/* 말 걸기 (하루 첫 대화 +1) · 부탁 완료 (+5) · 친구 이상이면 하루 한 번 선물 */
+{const _v=villagerTalk;villagerTalk=function(a){if(!a)return _v(a);const V=a.V,f=frOf(V.id),d=today();const lv=frLv(f.p);
+  if(f.day!==d){f.day=d;vfr()[V.id]=f;frAdd(V.id,1)}
+  if(lv>=2&&f.gift!==d&&!DLG.open){f.gift=d;vfr()[V.id]=f;touch();const amt=lv>=3?8000:3000;addWon(amt,`${V.ic} ${V.n}의 선물`);
+    dlgOpen({who:`${V.ic} ${V.n} ${FRH[lv]}`,col:V.col,pages:[lv>=3?'우리 절친! 이거 받아요, 특별히 준비했어요 🎁':'친구니까 주는 거예요~ 🎁',`(${fmtW(amt)}을 받았어요)`],onClose:()=>{a.talk=false}});return}
+  _v(a);try{const w=$('#vDlg .vdWho');if(w&&DLG.open)w.textContent=`${V.ic} ${V.n} ${FRH[frLv(frOf(V.id).p)]}`}catch(e){}}}
+{const _a=addWon;addWon=function(n,why){_a(n,why);try{if(typeof why==='string'&&why.endsWith(' 부탁 완료')){const V=VILL.find(v=>why.includes(v.n));if(V)frAdd(V.id,5)}}catch(e){}}}
+/* 친한 정도에 따라 첫 인사가 달라져요 */
+const GREET=[[],['또 왔네요!','안녕하세요~ 반가워요'],['헤헤, 기다리고 있었어요!','오늘도 왔구나! 😊'],['내 절친 왔다!! 🥳','보고 싶었어요!']];
+{const _o=dlgOpen;dlgOpen=function(o){try{const n=(o.who||'').split(' ').slice(1).join(' ').replace(/[🤍💛🧡❤️]/g,'').trim();const V=VILL.find(v=>v.n===n);if(V&&o.pages&&o.pages.length>1&&!o.noGreet){const lv=frLv(frOf(V.id).p);if(lv>0){const g=GREET[lv][Math.floor(Math.random()*GREET[lv].length)];o={...o,pages:[g,...o.pages]}}o={...o,who:`${V.ic} ${V.n} ${FRH[lv]}`}}}catch(e){}return _o(o)}}
+/* 👥 주민 목록 (메뉴) */
+function openVill(){const n=SOC.npcs?SOC.npcs.length:0;openModal(`<h2>👥 우리 마을 주민 <span class="mute">${n}/${VILL.length}명</span></h2><div class="vlist">${VILL.map((V,i)=>{const f=frOf(V.id),lv=frLv(f.p),here=i<n;const nx=[10,25,50,99][lv];return`<div class="vrow${here?'':' off'}"><span class="vic">${here?V.ic:'❔'}</span><div><b>${here?V.n:'아직 안 온 주민'}</b> <span class="mute">${here?FRH[lv]+' '+FRN[lv]:'회사가 커지면 이사 와요'}</span>${here?`<div class="vbar"><i style="width:${Math.min(100,f.p/nx*100)}%"></i></div>`:''}</div></div>`}).join('')}</div>
+  <p class="mute">하루 첫 대화 +1 · 부탁 완료 +5 · 친구(25)부터 하루 한 번 선물</p><div class="row"><button class="p" id="vlOk">닫기</button></div>`);$('#vlOk').onclick=()=>closeModal()}
+setInterval(()=>{try{if($('#villChip')||!$('#lifeList'))return;const b=document.createElement('button');b.id='villChip';b.textContent='👥 주민';b.onclick=openVill;$('#lifeList').appendChild(b)}catch(e){}},1500);
+
+/* ==== v90: 🎚️ 화질 직접 고르기 · 창이 안 보일 때 쉬기 · 📸 사진 찍기(P) ==== */
+const QL={cur:null,names:{auto:'🎚️ 화질: 자동',high:'🎚️ 화질: 높음',mid:'🎚️ 화질: 보통',low:'🎚️ 화질: 낮음'}};
+function qApply(){if(!R3||!R3.renderer)return;const q=S.set.gfx||'auto';if(q===QL.cur)return;QL.cur=q;const r=R3.renderer,dpr=devicePixelRatio||1;
+  if(q==='auto'){PERF.lv=0;PERF.ema=16;r.setPixelRatio(Math.min(dpr,LOWQ?1.5:2));R3.sun.castShadow=true}
+  else{PERF.lv=9;if(q==='high'){r.setPixelRatio(Math.min(dpr,2));R3.sun.castShadow=true}if(q==='mid'){r.setPixelRatio(Math.min(dpr,1.25));R3.sun.castShadow=true}if(q==='low'){r.setPixelRatio(1);R3.sun.castShadow=false}}
+  try{if(R3.scene.fog)R3.scene.fog.far=q==='low'?140:300}catch(e){}try{resize3D()}catch(e){}}
+/* 직접 고르면 자동 조절은 꺼져요 */
+{const _p=perfTick;perfTick=function(dt){if((S.set.gfx||'auto')!=='auto')return;_p(dt)}}
+setInterval(()=>{try{qApply()}catch(e){}},1000);
+/* 낮은 화질에선 눈·불빛 같은 꾸밈을 줄여요 */
+{const _s=snowTick;snowTick=function(dt){if(S.set.gfx==='low'){if(SNOW.p)SNOW.p.visible=false;return}_s(dt)}}
+setInterval(()=>{try{if($('#gfxChip')||!$('#lifeList'))return;const b=document.createElement('button');b.id='gfxChip';const upd=()=>{b.textContent=QL.names[S.set.gfx||'auto']};upd();
+  b.onclick=()=>{const L=['auto','high','mid','low'];S.set.gfx=L[(L.indexOf(S.set.gfx||'auto')+1)%4];touch();upd();QL.cur=null;qApply();toast(QL.names[S.set.gfx]+(S.set.gfx==='auto'?' (렉이 있으면 알아서 낮춰요)':''))};$('#lifeList').appendChild(b)}catch(e){}},1500);
+/* 다른 탭을 보고 있으면 주민·낚시·동전 계산을 쉬어요 */
+{const _n=npcTick;npcTick=function(dt){if(document.hidden)return;_n(dt)}}
+/* 📸 사진 찍기: P 키 (화면 글자·버튼 없이 3D 장면만 저장) */
+function snapPhoto(){if(!R3||!R3.renderer)return;try{const r=R3.renderer;r.render(R3.scene,R3.camera);const url=r.domElement.toDataURL('image/png');const a=document.createElement('a');const d=new Date();a.download=`월루컴퍼니_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}${String(d.getSeconds()).padStart(2,'0')}.png`;a.href=url;a.click();
+  const f=document.createElement('div');f.id='snapFlash';document.body.appendChild(f);setTimeout(()=>f.remove(),350);try{sfx('ok')}catch(e){}toastQ('📸 사진을 저장했어요')}catch(e){toast('사진을 저장하지 못했어요')}}
+setInterval(()=>{try{if($('#snapChip')||!$('#lifeList'))return;const b=document.createElement('button');b.id='snapChip';b.textContent='📸 사진 (P)';b.onclick=snapPhoto;$('#lifeList').appendChild(b)}catch(e){}},1500);
+
+/* ==== v91: 📸 사진 모드 · 🌧️ 비 오는 날 · 🌙 밤엔 주민들이 자러 가요 ==== */
+/* ---- 사진 모드: P = 화면 글자 숨기고 구도 잡기 → 클릭/Enter 찍기 · Esc/P 나가기 ---- */
+const PH={on:false};
+function photoMode(on){PH.on=on;document.body.classList.toggle('photoMode',on);let b=$('#photoBar');if(on){if(!b){b=document.createElement('div');b.id='photoBar';document.body.appendChild(b)}b.innerHTML='📸 사진 모드 · <b>클릭/Enter</b> 찍기 · <b>H</b> 이름표 · <b>Esc</b> 나가기 <button id="phShot">찍기</button><button id="phTag">이름표</button><button id="phX">✕</button>';$('#phShot').onclick=photoShot;$('#phTag').textContent=PH.tags?'이름표 보이기':'이름표 숨기기';$('#phTag').onclick=()=>{photoTags(!!PH.tags);photoMode(true)};$('#phX').onclick=()=>photoMode(false);toastQ('📸 구도를 잡고 클릭하세요')}else{if(b)b.remove();photoTags(true)}}
+function photoTags(show){PH.tags=!show;try{R3.scene.traverse(o=>{if(o.isSprite&&o.material&&o.material.map&&o.material.map.image&&o.material.map.image.tagName==='CANVAS'&&o.material.blending!==THREE.AdditiveBlending){if(show){if(o.userData.phHid){o.visible=true;delete o.userData.phHid}}else if(o.visible){o.visible=false;o.userData.phHid=1}}})}catch(e){}}
+function photoShot(){const b=$('#photoBar');if(b)b.style.visibility='hidden';snapPhoto();setTimeout(()=>{if(b)b.style.visibility=''},200)}
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')||DLG.open)return;
+  if(PH.on){if(e.key==='Enter'){e.preventDefault();photoShot()}else if(e.key==='Escape'||e.key==='p'||e.key==='P'){e.preventDefault();e.stopImmediatePropagation();photoMode(false)}else if(e.key==='h'||e.key==='H'){photoTags(!!PH.tags);photoMode(true)}return}
+  if((e.key==='p'||e.key==='P')&&joined&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();photoMode(true)}},true);
+addEventListener('click',e=>{if(!PH.on)return;if(e.target.closest&&e.target.closest('#photoBar'))return;e.preventDefault();e.stopImmediatePropagation();photoShot()},true);
+addEventListener('pointerdown',e=>{if(PH.on&&e.button===0&&!document.pointerLockElement){e.stopImmediatePropagation()}},true);
+setInterval(()=>{try{const b=$('#snapChip');if(b&&!b._ph){b._ph=1;b.textContent='📸 사진 모드 (P)';b.onclick=()=>photoMode(true)}}catch(e){}},1000);
+/* ---- 🌧️ 비 오는 날 (겨울엔 눈): 날마다 정해져서 모두에게 같아요 ---- */
+function rainToday(){const d=new Date(Date.now()+9*3600e3),m=d.getUTCMonth()+1;if(m===12||m<=2)return false;return hash32('rain'+today())%100<22}
+const RAIN={m:null};
+function rainTick(dt){if(!R3)return;const on=rainToday()&&inMyLot()&&S.set.snow!==false&&S.set.gfx!=='low'&&!R3.fp&&!PH.tags;if(!on){if(RAIN.m)RAIN.m.visible=false;return}
+  if(!RAIN.m){const N=900,P=new Float32Array(N*6);for(let i=0;i<N;i++){const x=(Math.random()-.5)*60,y=Math.random()*30,z=(Math.random()-.5)*60;P.set([x,y,z,x+.05,y-.7,z],i*6)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));RAIN.m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#a8c4e8',transparent:true,opacity:.55}));RAIN.m.frustumCulled=false;R3.scene.add(RAIN.m)}
+  RAIN.m.visible=true;const T=(typeof camTarget==='function'&&camTarget())||me3;RAIN.m.position.set(T.x,T.y||0,T.z);const a=RAIN.m.geometry.attributes.position,P=a.array;for(let i=0;i<P.length;i+=6){const dy=dt*22;P[i+1]-=dy;P[i+4]-=dy;if(P[i+4]<0){const x=(Math.random()-.5)*60,z=(Math.random()-.5)*60,y=26+Math.random()*4;P[i]=x;P[i+1]=y;P[i+2]=z;P[i+3]=x+.05;P[i+4]=y-.7;P[i+5]=z}}a.needsUpdate=true}
+{let last=performance.now();const loop=()=>{const n=performance.now(),dt=Math.min(.1,(n-last)/1000);last=n;try{if(!document.hidden)rainTick(dt)}catch(e){}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+/* 비 오는 날은 하늘이 조금 어둡고, 물고기가 잘 잡혀요 */
+{const _d=dnTick;dnTick=function(){_d();try{if(rainToday()&&inMyLot()&&R3.scene.background){const c=R3.scene.background.clone().lerp(new THREE.Color('#6f7f92'),.45);R3.scene.background=c;if(R3.scene.fog)R3.scene.fog.color.copy(c);if(R3.sun)R3.sun.intensity*=.6}}catch(e){}}}
+{const _s=fishStart;fishStart=function(){_s();try{if(SOC.fish&&rainToday()){SOC.fish.bite=performance.now()+1500+Math.random()*2500;toastQ('🌧️ 비 오는 날엔 입질이 빨라요')}}catch(e){}}}
+setInterval(()=>{try{const c=$('#dnChip');if(c&&rainToday()&&!c.textContent.includes('🌧️'))c.textContent=c.textContent.replace(/^(☀️|🌇|🌙)/,'🌧️')}catch(e){}},1500);
+/* ---- 🌙 밤(9시~6시)엔 강경비만 순찰하고 다른 주민은 자러 가요 ---- */
+function nightNow(){const h=kstHour();return h>=21||h<6}
+{const _n=npcTick;npcTick=function(dt){_n(dt);try{if(!SOC.npcs)return;const nt=nightNow()&&S.set.dayNight!==false;for(const a of SOC.npcs){if(G&&G.vh&&G.vh[a.V.id])continue;const sleep=nt&&a.V.id!=='kang';if(sleep&&a.P.g.parent){R3.scene.remove(a.P.g);a.slept=1}else if(!sleep&&a.slept&&inMyLot()){a.slept=0}}}catch(e){}}}
+{const _t=talkNear;talkNear=function(){const a=_t();if(a&&!a.P.g.parent)return null;return a}}
+
+/* ==== v92: ☂️ 비 오면 우산 · ☀️ 맑은 낮엔 주민이 쉬어요 · 메뉴 순서 정리 ==== */
+/* ---- 우산: 비 오는 날 밖에 있으면 모두(나·다른 사람·주민) 우산을 써요 ---- */
+const UMB={geo:null,cols:['#e94f64','#3a7bd5','#f2c94c','#5ad17a','#9b59b6','#ff8c42']};
+function umbMake(seed){if(!UMB.geo){UMB.geo={top:new THREE.ConeGeometry(.62,.32,8,1,true),stick:new THREE.CylinderGeometry(.025,.025,.95,6)}}const g=new THREE.Group();g.name='umb';
+  const c=UMB.cols[Math.abs(hash32(String(seed)))%UMB.cols.length];const top=new THREE.Mesh(UMB.geo.top,new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide}));top.position.y=.42;const st=new THREE.Mesh(UMB.geo.stick,new THREE.MeshLambertMaterial({color:'#333'}));g.add(top,st);g.position.set(.22,2.35,.05);g.rotation.z=-.12;return g}
+function umbSet(g,on,seed){if(!g)return;let u=g.getObjectByName('umb');if(on&&!u){u=umbMake(seed);g.add(u)}if(u)u.visible=on}
+setInterval(()=>{try{if(!R3)return;const on=rainToday()&&inMyLot()&&S.set.gfx!=='low';for(const[cid,a]of AV)umbSet(a.parts&&a.parts.g,on&&!(cid===CID&&R3.fp),cid);for(const a of SOC.npcs||[])umbSet(a.P.g,on,a.V.id)}catch(e){}},700);
+/* ---- 맑은 낮(1~4시)엔 주민이 가끔 멈춰서 낮잠·기지개·털썩 앉기 ---- */
+const VACT=['nap','sitfloor','stretch','yawn'];
+{const _n=npcTick;npcTick=function(dt){_n(dt);try{if(!SOC.npcs||document.hidden)return;const h=kstHour(),sunny=!rainToday()&&h>=13&&h<16;const now=performance.now();
+  for(const a of SOC.npcs){if(!a.P.g.parent||a.talk)continue;if(a.act){const E=EMOS[a.act.e];const t=(now-a.act.t0)/1000;if(!E||t>E[2]){a.act=null;continue}a.tx=a.x;a.tz=a.z;try{E[3](a.parts,t)}catch(e){}continue}
+    const idle=a.tx!=null&&Math.hypot(a.tx-a.x,a.tz-a.z)<.2;if(idle&&Math.random()<(sunny?.004:.0008)){const e=sunny?VACT[Math.floor(Math.random()*VACT.length)]:'stretch';if(EMOS[e])a.act={e,t0:now}}}}catch(e){}}}
+/* ---- 시계 메뉴 순서 고정 ---- */
+const MENU_ORDER=['dnTog','keyChip','villChip','gbChip','dexChip','snapChip','gfxChip','sfxChip','snowChip','xmasChip'];
+setInterval(()=>{try{const L=$('#lifeList');if(!L)return;const want=MENU_ORDER.map(id=>$('#'+id)).filter(Boolean);const cur=[...L.children];if(want.some((e,i)=>cur[i]!==e))for(const e of want)L.appendChild(e)}catch(e){}},1000);
+
+/* ==== v93: 🌈 비 온 다음 날 아침 무지개 · ☂️ 내 우산 색 고르기 ==== */
+/* ---- 무지개: 어제 비가 왔으면 오늘 아침 7~11시에 하늘에 떠요 ---- */
+function dayStr(off){const d=new Date(Date.now()+9*3600e3+off*864e5);return d.toISOString().slice(0,10)}
+function rainOn(ds){const m=+ds.slice(5,7);if(m===12||m<=2)return false;return hash32('rain'+ds)%100<22}
+function rainbowNow(){const h=kstHour();return h>=7&&h<11&&rainOn(dayStr(-1))&&!rainToday()}
+const RB={g:null};
+function rbTick(){if(!R3)return;const on=(DN.forceRB||rainbowNow())&&inMyLot()&&S.set.gfx!=='low'&&!R3.fp;if(!on){if(RB.g)RB.g.visible=false;return}
+  if(!RB.g){const g=new THREE.Group();const C=['#ff3b30','#ff9500','#ffcc00','#34c759','#30b0ff','#3a5bd9','#8e5bd9'];C.forEach((c,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(36-i*.9,.45,6,64,Math.PI),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.32,depthWrite:false,fog:false}));g.add(m)});g.renderOrder=-1;R3.scene.add(g);RB.g=g;
+    if(S.rbDay!==today()){S.rbDay=today();touch();setTimeout(()=>{addWon(3000,'🌈 무지개를 봤어요');try{sfx('up')}catch(e){}},400)}}
+  RB.g.visible=true;const T=(typeof camTarget==='function'&&camTarget())||me3;const fx=-Math.sin(R3.yaw),fz=-Math.cos(R3.yaw);RB.g.position.set(T.x+fx*120,-6,T.z+fz*120);RB.g.rotation.y=R3.yaw}
+setInterval(()=>{try{rbTick()}catch(e){}},500);
+setInterval(()=>{try{const c=$('#dnChip');if(c&&rainbowNow()&&!c.textContent.includes('🌈'))c.textContent=c.textContent.replace(/^(☀️|🌇|🌙|🌧️)/,'🌈')}catch(e){}},1500);
+/* ---- ☂️ 내 우산 색 (모두에게 보여요) ---- */
+const UMBC=new Map();
+Net.on('umb',d=>{if(d&&d.cid&&typeof d.c==='string'&&/^#[0-9a-f]{6}$/i.test(d.c)){UMBC.set(d.cid,d.c);umbRecolor(d.cid)}});
+function umbRecolor(cid){const a=AV.get(cid);if(!a||!a.parts)return;const u=a.parts.g.getObjectByName('umb');if(u)u.children[0].material.color.set(UMBC.get(cid))}
+function myUmb(){return S.umb&&/^#[0-9a-f]{6}$/i.test(S.umb)?S.umb:null}
+setInterval(()=>{try{if(!joined)return;const c=myUmb();if(c){UMBC.set(CID,c);umbRecolor(CID);Net.pub('umb',{c})}}catch(e){}},20000);
+{const _m=umbMake;umbMake=function(seed){const g=_m(seed);const c=UMBC.get(seed);if(c)g.children[0].material.color.set(c);return g}}
+setInterval(()=>{try{if($('#umbChip')||!$('#lifeList'))return;const b=document.createElement('button');b.id='umbChip';const upd=()=>{b.innerHTML=`☂️ 우산 <i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${myUmb()||'#999'};vertical-align:middle"></i>`};upd();
+  b.onclick=()=>{const L=['#e94f64','#3a7bd5','#f2c94c','#5ad17a','#9b59b6','#ff8c42','#222222','#ffffff'];const i=L.indexOf(myUmb());S.umb=L[(i+1)%L.length];touch();upd();UMBC.set(CID,S.umb);umbRecolor(CID);if(joined)Net.pub('umb',{c:S.umb});toastQ('☂️ 우산 색을 바꿨어요 (비 오는 날 보여요)')};$('#lifeList').appendChild(b)}catch(e){}},1500);
+MENU_ORDER.splice(MENU_ORDER.indexOf('gfxChip'),0,'umbChip');
+
+/* ==== v94: 🎂 창립 기념일(매달) · 💧 비 오는 날 길 위 물웅덩이 ==== */
+/* 창립일 기록: 사장이 접속하면 없을 때 한 번 남겨요 */
+setInterval(()=>{try{if(joined&&G&&G.owner===uid&&!G.born&&!Net.gate){G.born=Date.now();gPublish()}}catch(e){}},5000);
+function kstDate(t){const d=new Date(t+9*3600e3);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate()}}
+function annivNow(){if(!G||!G.born)return 0;const b=kstDate(G.born),n=kstDate(Date.now());const months=(n.y-b.y)*12+(n.m-b.m);if(months<1)return 0;const last=new Date(Date.UTC(n.y,n.m,0)).getUTCDate();return n.d===Math.min(b.d,last)?months:0}
+const ANV={conf:null,shown:''};
+function annivTick(dt){if(!R3)return;const m=inMyLot()?annivNow():0;if(!m){if(ANV.conf)ANV.conf.visible=false;return}
+  const key=Net.code+':'+today();if(ANV.shown!==key){ANV.shown=key;toast(`🎂 오늘은 ${G.name} 창립 ${m}개월 기념일이에요!`);const k='anv:'+key;if(!S.anv||S.anv!==k){S.anv=k;touch();setTimeout(()=>{addWon(Math.min(50000,5000*m),`🎂 창립 ${m}개월 기념 선물`);try{sfx('up')}catch(e){}},600)}}
+  if(S.set.gfx==='low')return;if(!ANV.conf){const N=260,P=new Float32Array(N*3),C=new Float32Array(N*3),c=new THREE.Color();for(let i=0;i<N;i++){P.set([(Math.random()-.5)*40,Math.random()*18,(Math.random()-.5)*40],i*3);c.setHSL(Math.random(),.85,.6);C.set([c.r,c.g,c.b],i*3)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));ANV.conf=new THREE.Points(g,new THREE.PointsMaterial({size:.2,vertexColors:true,transparent:true,opacity:.95,depthWrite:false}));ANV.conf.frustumCulled=false;R3.scene.add(ANV.conf)}
+  ANV.conf.visible=true;const T=(typeof camTarget==='function'&&camTarget())||me3;ANV.conf.position.set(T.x,T.y||0,T.z);const a=ANV.conf.geometry.attributes.position,P=a.array,t=performance.now()/1000;for(let i=0;i<P.length;i+=3){P[i+1]-=dt*(1.4+(i%5)*.15);P[i]+=Math.sin(t*2+i)*dt*.6;if(P[i+1]<0){P[i+1]=16+Math.random()*3;P[i]=(Math.random()-.5)*40;P[i+2]=(Math.random()-.5)*40}}a.needsUpdate=true}
+{let last=performance.now();const loop=()=>{const n=performance.now(),dt=Math.min(.1,(n-last)/1000);last=n;try{if(!document.hidden)annivTick(dt)}catch(e){}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+/* 기념일엔 주민들도 축하해 줘요 */
+{const _o=dlgOpen;dlgOpen=function(o){try{const m=annivNow();if(m&&o&&o.pages&&o.pages.length>1&&VILL.some(v=>(o.who||'').includes(v.n)))o={...o,pages:[`창립 ${m}개월 축하해요! 🎉`,...o.pages]}}catch(e){}return _o(o)}}
+/* 기념일 날짜는 시계 메뉴의 회사 정보에서도: 시계 옆 🎂 */
+setInterval(()=>{try{const c=$('#dnChip');if(c&&annivNow()&&!c.textContent.includes('🎂'))c.textContent='🎂 '+c.textContent}catch(e){}},1500);
+/* ---- 💧 물웅덩이: 비 오는 날 길(흙길·조약돌·아스팔트·보도블럭) 위에 반짝 ---- */
+const PUD={g:null,key:''};
+function pudBuild(){if(!R3)return;const on=rainToday()&&inMyLot()&&S.set.gfx!=='low';const key=(Net.code||'')+':'+CITY.zv+':'+on;if(key===PUD.key){if(PUD.g&&on){const t=performance.now()/600;PUD.g.children.forEach((m,i)=>{m.material.opacity=.35+Math.sin(t+i)*.12})}return}PUD.key=key;
+  if(PUD.g){R3.scene.remove(PUD.g);PUD.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});PUD.g=null}if(!on)return;
+  const NB=VX.NB,grp=new THREE.Group();let n=0;for(let z=1;z<NB-1&&n<120;z++)for(let x=1;x<NB-1&&n<120;x++){if((hash32(x+','+z+today())%9)!==0)continue;const L=vSurf(x,z);const v=vGet(x,L-1,z);if(!isRoadV(v))continue;
+    const p=v2w(x,z),r=.18+((hash32('r'+x+z)%10)/40);const m=new THREE.Mesh(new THREE.CircleGeometry(r,14),new THREE.MeshBasicMaterial({color:'#9cc3ea',transparent:true,opacity:.4,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(p.x+((hash32('a'+x+z)%10)-5)/30,L*BS+.025,p.z+((hash32('b'+x+z)%10)-5)/30);grp.add(m);n++}
+  R3.scene.add(grp);PUD.g=grp}
+setInterval(()=>{try{pudBuild()}catch(e){}},400);
+
+/* ==== v95: 🏡 주민 집 · 📚 회사 연감 · ⛄ 눈사람 만들기 ==== */
+/* ---- 🏡 주민 집: 주민이 이사 오면 대표 컴퓨터가 빈 땅에 작은 집을 지어 줘요 · 밤엔 집으로 들어가요 ---- */
+const HOME_ROOF={kim:16,park:17,lee:21,choi:19,yoon:18,kang:14};
+function homeCells(x,z,L,roof){const c=[];for(let dz=0;dz<5;dz++)for(let dx=0;dx<5;dx++){const edge=dx===0||dx===4||dz===0||dz===4;for(let y=0;y<3;y++){if(!edge)continue;if(dz===4&&dx===2&&y<2)continue;const win=y===1&&dz===2&&(dx===0||dx===4);c.push([x+dx,L+y,z+dz,win?20:7])}c.push([x+dx,L+3,z+dz,roof])}
+  for(let dz=1;dz<4;dz++)for(let dx=1;dx<4;dx++)c.push([x+dx,L+4,z+dz,roof]);c.push([x+2,L+5,z+2,roof]);return c}
+function homeSpotOK(x,z){const NB=VX.NB;if(x<2||z<2||x+6>=NB||z+6>=NB)return null;const L=vSurf(x,z);const Z=zMap();const occ=W.occ||new Set(),ob=W.occB||new Set(),ap=W.apr||new Map();
+  for(let j=z-1;j<=z+5;j++)for(let i=x-1;i<=x+5;i++){const k=i+','+j;if(vSurf(i,j)!==L||occ.has(k)||ob.has(k)||(ap.has&&ap.has(k))||Z[k])return null;const v=vGet(i,L-1,j);if(isRoadV(v)||(VB[v]&&VB[v].water))return null;for(let y=L;y<L+6;y++)if(vGet(i,y,j))return null}return L}
+function homeFind(seed){const NB=VX.NB;const r=npcRnd('home'+seed);for(let t=0;t<160;t++){const side=Math.floor(r()*4),a=4+Math.floor(r()*(NB-14)),b=4+Math.floor(r()*14);const x=side===0?a:side===1?a:side===2?b:NB-10-b,z=side===0?b:side===1?NB-10-b:a;const L=homeSpotOK(x,z);if(L!=null)return[x,z,L]}return null}
+function homeTick(){if(!lifeLeader()||!SOC.npcs)return;G.vh=G.vh||{};for(const a of SOC.npcs){const id=a.V.id;if(G.vh[id])continue;const s=homeFind(id);if(!s)continue;const[x,z,L]=s;const c=homeCells(x,z,L,HOME_ROOF[id]||16).filter(q=>!vGet(q[0],q[1],q[2]));sysDo({t:'vx',c});G.vh[id]=[x,z,L];gPublish();toastQ(`🏡 ${a.V.ic} ${a.V.n}의 집이 생겼어요`);return}}
+setInterval(()=>{try{homeTick()}catch(e){}},45000);
+function homeDoor(id){const h=G&&G.vh&&G.vh[id];if(!h)return null;const p=v2w(h[0]+2,h[1]+5);return{x:p.x,z:p.z,in:v2w(h[0]+2,h[1]+3)}}
+/* 밤엔 집 문 앞까지 걸어가서 들어가요 (집이 없으면 그냥 사라져요) · 아침엔 문에서 나와요 */
+{const _n=npcTick;npcTick=function(dt){_n(dt);try{if(!SOC.npcs||!inMyLot())return;const nt=nightNow()&&S.set.dayNight!==false;for(const a of SOC.npcs){const d=homeDoor(a.V.id);if(!d)continue;
+  if(nt&&a.V.id!=='kang'){if(!a.slept){if(!a.P.g.parent)R3.scene.add(a.P.g);a.tx=d.x;a.tz=d.z;if(Math.hypot(a.x-d.x,a.z-d.z)<.4){a.slept=1;R3.scene.remove(a.P.g)}}}
+  else if(a.wasNight&&!nt){a.x=d.x;a.z=d.z;a.tx=d.x;a.tz=d.z+1}a.wasNight=nt}}catch(e){}}}
+/* ---- 📚 회사 연감 ---- */
+function openYearbook(){if(!G)return;const st=(()=>{try{return cityStats()}catch(e){return null}})();const mem=Object.entries(G.members||{}).filter(([,m])=>m.rank>=0);const top=Object.entries(G.bcont||{}).sort((a,b)=>b[1]-a[1])[0];
+  const fish=Object.values(S.fishDex||{}).reduce((a,b)=>a+b,0),dex=Object.keys(S.fishDex||{}).length;const fr=Object.entries(S.vfr||{}).sort((a,b)=>(b[1].p||0)-(a[1].p||0))[0];const frV=fr&&VILL.find(v=>v.id===fr[0]);
+  const born=G.born?new Date(G.born).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'}):'기록 없음';const days=G.born?Math.max(1,Math.ceil((Date.now()-G.born)/864e5)):0;let blocks=0;try{const A=VX.a;for(let i=0;i<A.length;i++)if(A[i]&&A[i]!==vDef(Math.floor(i/(VX.NB*VX.NB))+VY0))blocks++}catch(e){}
+  const R=(ic,k,v)=>`<div class="ybR"><span>${ic}</span><span class="mute">${k}</span><b>${v}</b></div>`;
+  openModal(`<h2>📚 ${esc(G.name)} 연감</h2><div class="ybG">
+   ${R('🎂','창립일',born+(days?` (${days}일째)`:''))}${R('👥','직원',mem.length+'명')}${R('🏦','회사 금고',fmtW(G.treasury||0))}${R('⭐','회사 레벨','Lv '+(corpLvNow?corpLvNow():1))}
+   ${R('🏗️','건설왕',top?`${esc(nameOf(top[0]))} (블럭 ${top[1].toLocaleString()}개)`:'아직 없음')}${R('🧱','부지 블럭 변화',blocks.toLocaleString()+'칸')}
+   ${st?R('🏙️','도시',`구역 ${st.n.r+st.n.c+st.n.o+st.n.p}칸 · 발전 ${st.g.r+st.g.c+st.g.o+st.g.p}곳 · 분당 ${fmtW(st.inc)}`):''}${st?R('😊','도시 만족도',st.sat):''}
+   ${R('🧑‍🌾','주민',`${SOC.npcs?SOC.npcs.length:0}명 · 집 ${Object.keys(G.vh||{}).length}채`)}${R('💗','제일 친한 주민',frV?`${frV.ic} ${frV.n} (${FRN[frLv(fr[1].p||0)]})`:'아직 없음')}
+   ${R('🎣','내가 낚은 물고기',`${fish}마리 · 도감 ${dex}/${FISH.length}`)}${R('📖','방명록',SOC.gb.length+'개')}</div>
+   <div class="row" style="margin-top:10px"><button id="ybShot">📸 연감 사진처럼 저장</button><button class="p" id="ybOk">닫기</button></div>`);
+  $('#ybOk').onclick=()=>closeModal();$('#ybShot').onclick=()=>{closeModal();setTimeout(()=>photoMode(true),200)}}
+setInterval(()=>{try{if($('#ybChip')||!$('#lifeList'))return;const b=document.createElement('button');b.id='ybChip';b.textContent='📚 연감';b.onclick=openYearbook;$('#lifeList').appendChild(b)}catch(e){}},1500);
+MENU_ORDER.splice(MENU_ORDER.indexOf('villChip')+1,0,'ybChip');
+/* ---- ⛄ 눈사람: 겨울에 눈 블럭 2개를 쌓으면 모자·눈·코가 저절로 붙어요 ---- */
+function winterNow(){const m=new Date(Date.now()+9*3600e3).getUTCMonth()+1;return m===12||m<=2}
+{const _d=bmDo;bmDo=function(op,inv,pm,msg){const r=_d(op,inv,pm,msg);try{if(!LIFE.sys&&winterNow()&&op&&op.t==='vx'&&op.by===uid){for(const q of op.c||[]){if(q[3]!==9)continue;const[x,L,z]=q;let base=null;
+      if(vGet(x,L-1,z)===9&&vGet(x,L-2,z)!==9)base=L-1;else if(vGet(x,L+1,z)===9&&vGet(x,L-1,z)!==9)base=L;if(base==null)continue;const top=base+1;if(vGet(x,top+1,z))continue;
+      const fr=[[0,1],[1,0],[0,-1],[-1,0]][((Math.round(-(me3.r||0)/(Math.PI/2))%4)+4)%4];const nx=x+fr[0],nz=z+fr[1];const c=[[x,top+1,z,19]];if(!vGet(nx,top,nz))c.push([nx,top,nz,18]);
+      sysDo({t:'vx',c});toastQ('⛄ 눈사람 완성!');try{sfx('up');const p=v2w(x,z);dustAt(p.x,(top+1)*BS,p.z,10,'#ffffff')}catch(e){}missionHit('snowman');break}}}catch(e){}return r}}
+setInterval(()=>{try{if(winterNow()&&!MISP.snowman)MISP.snowman=['눈사람 만들기',1]}catch(e){}},5000);
+
+/* ==== v96: 🎉 새 주민 이사 축하 파티 · 📚 연감 이미지 카드 저장 ==== */
+/* ---- 새 주민이 오면 다른 주민들이 모여서 8초 동안 춤춰요 · 근처에 있으면 축하금 ---- */
+const PARTY={t:0,x:0,z:0,who:null};
+{const _n=npcTick;npcTick=function(dt){const before=SOC.npcs?SOC.npcs.length:0;_n(dt);try{if(!SOC.npcs)return;const now=performance.now();
+  if(SOC.npcs.length>before&&before>=2&&inMyLot()){const nw=SOC.npcs[SOC.npcs.length-1];PARTY.t=now+9000;PARTY.who=nw;PARTY.x=nw.x??me3.x;PARTY.z=nw.z??me3.z;PARTY.paid=false;toast(`🎉 ${nw.V.ic} ${nw.V.n} 이사 축하 파티! 근처로 가 보세요`)}
+  if(PARTY.t>now){let i=0;for(const a of SOC.npcs){if(a.slept)continue;const ang=i++/SOC.npcs.length*Math.PI*2;const tx=PARTY.x+Math.cos(ang)*1.6,tz=PARTY.z+Math.sin(ang)*1.6;if(Math.hypot(a.x-tx,a.z-tz)>.3){a.tx=tx;a.tz=tz;a.act=null}else{a.tx=a.x;a.tz=a.z;if(!a.act||a.act.e!=='dance')a.act={e:'dance',t0:now};a.r=Math.atan2(PARTY.x-a.x,PARTY.z-a.z)}}
+    if(Math.random()<.15)try{dustAt(PARTY.x+(Math.random()-.5)*3,1.5+Math.random(),PARTY.z+(Math.random()-.5)*3,3,['#ff4d6a','#f2c94c','#4c8dff','#5ad17a'][Math.floor(Math.random()*4)])}catch(e){}
+    if(!PARTY.paid&&Math.hypot(me3.x-PARTY.x,me3.z-PARTY.z)<6){PARTY.paid=true;addWon(2000,'🎉 이사 축하 파티 참석');try{playEmote(CID,'dance');Net.pub('emote',{e:'dance'})}catch(e){}}}}catch(e){}}}
+/* ---- 📚 연감을 이미지 카드로 저장 ---- */
+function ybCard(){if(!G)return;const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#3a6df0');gr.addColorStop(1,'#8e5bd9');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.roundRect(60,190,W-120,H-280,40);g.fill();g.fillStyle='#fff';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText('📚 '+G.name,W/2,120);g.font='32px sans-serif';g.globalAlpha=.85;g.fillText('월루 컴퍼니 연감 · '+new Date().toLocaleDateString('ko-KR'),W/2,168);g.globalAlpha=1;
+  const st=(()=>{try{return cityStats()}catch(e){return null}})();const top=Object.entries(G.bcont||{}).sort((a,b)=>b[1]-a[1])[0];const fish=Object.values(S.fishDex||{}).reduce((a,b)=>a+b,0);const days=G.born?Math.max(1,Math.ceil((Date.now()-G.born)/864e5)):0;
+  const rows=[['🎂','창립',G.born?new Date(G.born).toLocaleDateString('ko-KR')+` (${days}일째)`:'-'],['👥','직원',Object.values(G.members||{}).filter(m=>m.rank>=0).length+'명'],['🏦','금고',fmtW(G.treasury||0)],['⭐','레벨','Lv '+(corpLvNow?corpLvNow():1)],['🏗️','건설왕',top?`${nameOf(top[0])} · ${top[1].toLocaleString()}개`:'-'],
+    ['🏙️','도시',st?`발전 ${st.g.r+st.g.c+st.g.o+st.g.p}곳 · 분당 ${fmtW(st.inc)}`:'-'],['😊','만족도',st?String(st.sat):'-'],['🧑‍🌾','주민',`${SOC.npcs?SOC.npcs.length:0}명 · 집 ${Object.keys(G.vh||{}).length}채`],['🎣','내 물고기',fish+'마리'],['📖','방명록',SOC.gb.length+'개']];
+  rows.forEach(([ic,k,v],i)=>{const y=290+i*98;g.textAlign='left';g.fillStyle='#1d2433';g.font='54px sans-serif';g.fillText(ic,110,y);g.font='34px sans-serif';g.fillStyle='#6b7280';g.fillText(k,200,y-4);g.font='bold 40px sans-serif';g.fillStyle='#1d2433';g.textAlign='right';g.fillText(String(v).slice(0,26),W-110,y-2);if(i<rows.length-1){g.fillStyle='rgba(0,0,0,.06)';g.fillRect(110,y+34,W-220,2)}});
+  g.textAlign='center';g.fillStyle='rgba(255,255,255,.9)';g.font='28px sans-serif';g.fillText('wollucompany.github.io',W/2,H-40);
+  const a=document.createElement('a');a.download=`${G.name}_연감.png`.replace(/[^\p{L}\p{N} ._-]/gu,'');a.href=c.toDataURL('image/png');a.click();toastQ('📚 연감 카드를 저장했어요')}
+{const _o=openYearbook;openYearbook=function(){_o();try{const b=$('#ybShot');if(b){b.textContent='🖼️ 연감 카드 저장';b.onclick=()=>ybCard()}}catch(e){}}}
+
+/* ==== v97: 💬 주민끼리 수다 · 🎫 다른 회사 방문 도장 ==== */
+/* ---- 주민 둘이 가까워지면 말풍선으로 수다 (20초에 한 번쯤) ---- */
+const CHAT2=[['오늘 날씨 좋네요~','그러게요, 산책하기 딱이에요'],['밥 먹었어요?','아직요… 뭐 먹지?'],['사장님 봤어요?','방금 건설하던데요!'],['새로 생긴 길 봤어요?','넓어서 좋더라고요'],['어제 물고기 잡았어요','오 뭐 잡았어요?'],['월요일 싫다…','저도요 😭'],['이따 커피 한잔?','좋아요 ☕'],['요즘 마을이 커졌어요','집값 오르겠네요 ㅋㅋ']];
+const NCH={cd:0};
+function npcBubble(a,txt){if(!a||!a.P)return;const old=a.P.g.getObjectByName('nbub');if(old){a.P.g.remove(old);old.material.map.dispose();old.material.dispose()}const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.font='bold 30px sans-serif';const w=Math.min(500,g.measureText(txt).width+40);
+  g.fillStyle='rgba(255,255,255,.96)';g.beginPath();g.roundRect((512-w)/2,8,w,62,26);g.fill();g.beginPath();g.moveTo(246,68);g.lineTo(266,68);g.lineTo(256,86);g.fill();g.fillStyle='#1d2433';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,40);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));s.name='nbub';s.scale.set(3.2,.6,1);s.position.y=3.05;s.renderOrder=9;a.P.g.add(s);setTimeout(()=>{if(s.parent){s.parent.remove(s);s.material.map.dispose();s.material.dispose()}},3800)}
+setInterval(()=>{try{if(!SOC.npcs||!inMyLot()||document.hidden)return;const now=performance.now();if(now<NCH.cd)return;const L=SOC.npcs.filter(a=>a.P.g.parent&&!a.talk&&!a.slept&&a.x!=null);
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j];if(Math.hypot(A.x-B.x,A.z-B.z)>2.6)continue;if(Math.random()>.35)continue;const p=CHAT2[Math.floor(Math.random()*CHAT2.length)];
+    A.tx=A.x;A.tz=A.z;B.tx=B.x;B.tz=B.z;A.r=Math.atan2(B.x-A.x,B.z-A.z);B.r=Math.atan2(A.x-B.x,A.z-B.z);A.P.g.rotation.y=A.r;B.P.g.rotation.y=B.r;npcBubble(A,p[0]);setTimeout(()=>npcBubble(B,p[1]),1600);NCH.cd=now+20000;return}}catch(e){}},1000);
+/* ---- 🎫 방문 도장: 직원이 아닌 회사 부지에 가면 도장 하나 (3·5·10개마다 보상) ---- */
+function stamps(){if(!S.stamps||typeof S.stamps!=='object')S.stamps={};return S.stamps}
+const STAMP_RW=[[3,5000],[5,10000],[10,30000],[20,80000]];
+function stampTry(force){if(!joined||!G||!Net.code||!inMyLot())return;if(!force&&(corpOf(Net.code)||isMember()))return;const st=stamps();if(st[Net.code])return;st[Net.code]={n:G.name,t:Date.now()};touch();const n=Object.keys(st).length;toast(`🎫 ${G.name} 방문 도장 쾅! (${n}개)`);try{sfx('ok')}catch(e){}
+  for(const[k,v]of STAMP_RW)if(n===k){S.stampRw=S.stampRw||{};if(!S.stampRw[k]){S.stampRw[k]=1;touch();setTimeout(()=>addWon(v,`🎫 방문 도장 ${k}개 달성`),500)}}}
+setInterval(()=>{try{stampTry()}catch(e){}},3000);
+function openStamps(){const st=stamps(),L=Object.entries(st).sort((a,b)=>a[1].t-b[1].t);const n=L.length;const next=STAMP_RW.find(([k])=>k>n);
+  openModal(`<h2>🎫 방문 도장 <span class="mute">${n}개</span></h2><div class="stG">${L.map(([c,v])=>`<div class="stC"><span>🏢</span><b>${esc(v.n)}</b><em>${new Date(v.t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</em></div>`).join('')}${Array.from({length:Math.max(0,(next?next[0]:n+3)-n)},()=>'<div class="stC off"><span>⭕</span><b>?</b><em>&nbsp;</em></div>').join('')}</div>
+   <p class="mute">다른 회사(직원이 아닌 곳)의 부지에 들어가면 도장이 찍혀요 · ${next?`${next[0]}개 모으면 ${fmtW(next[1])}`:'모든 보상을 받았어요!'} · 구인구직에서 다른 회사를 찾아가 보세요</p><div class="row"><button class="p" id="stOk">닫기</button></div>`);$('#stOk').onclick=()=>closeModal()}
+setInterval(()=>{try{if($('#stampChip')||!$('#lifeList'))return;const b=document.createElement('button');b.id='stampChip';b.textContent='🎫 도장';b.onclick=openStamps;$('#lifeList').appendChild(b)}catch(e){}},1500);
+MENU_ORDER.splice(MENU_ORDER.indexOf('gbChip')+1,0,'stampChip');
+
+/* ==== v98: 🏆 주간 랭킹(전체 회사) · 🎁 방명록 선물이 사장 우편함으로 ==== */
+/* ---- 이번 주(월요일 시작) 기록: 블럭·물고기·주민 부탁 ---- */
+function rkWeek(){const d=new Date(Date.now()+9*3600e3);const wd=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-wd);return d.toISOString().slice(0,10)}
+function rkWk(){const k=rkWeek();if(!S.wk||S.wk.k!==k)S.wk={k,b:0,f:0,q:0};return S.wk}
+{const _m=missionHit;missionHit=function(k,n=1){_m(k,n);try{const w=rkWk();if(k==='build')w.b+=n;else if(k==='fish')w.f+=n;else return;touch()}catch(e){}}}
+{const _a=addWon;addWon=function(n,why){_a(n,why);try{if(typeof why==='string'&&why.endsWith(' 부탁 완료')){rkWk().q++;touch()}}catch(e){}}}
+const RANKT='lupaoffice/v8rank/';
+/* 서버에서 한 주제(prefix/+)의 기록을 ms 동안 모아요 (랭킹·대회 공용) */
+async function rkFetch(pre,ms=3000){if(!await ensureConn())return null;const L=new Map();const h=(t,b)=>{if(!t.startsWith(pre))return;const txt=typeof b==='string'?b:dec.decode(b);if(!txt)return;try{const d=JSON.parse(txt);if(d&&typeof d.n==='string'){d._k=t.slice(pre.length);L.set(t,d)}}catch(e){}};
+  Net.c.on('message',h);try{Net.c.subscribe(pre+'+',{qos:0})}catch(e){}await new Promise(r=>setTimeout(r,ms));try{Net.c.unsubscribe(pre+'+')}catch(e){}const H=Net.c.H;if(H&&H.message){const i=H.message.indexOf(h);if(i>=0)H.message.splice(i,1)}return[...L.values()]}
+
+let rankLast='';
+async function rankPub(){if(!ONLINE_ACCT||!joined)return;const w=rkWk();const co=(ownCorp()||{}).name||(G&&G.name)||'';const d={n:S.name,co,b:w.b,f:w.f,q:w.q,won:Math.floor(S.won||0),t:Date.now()};const k=JSON.stringify([d.b,d.f,d.q,Math.floor(d.won/10000),d.co,d.n]);if(k===rankLast)return;if(!await ensureConn())return;rankLast=k;
+  try{Net.c.publish(RANKT+w.k+'/'+hash32('rk|'+uid).toString(36),JSON.stringify(d),{qos:0,retain:true})}catch(e){}}
+setInterval(()=>{try{rankPub()}catch(e){}},90000);setTimeout(()=>{try{rankPub()}catch(e){}},15000);
+async function openRank(){openModal('<h2>🏆 이번 주 랭킹</h2><p class="mute">전체 회사 기록을 모으는 중… (3초)</p>');await rankPub();
+  const A=await rkFetch(RANKT+rkWeek()+'/',3000);if(!A){openModal('<h2>🏆 이번 주 랭킹</h2><p>서버에 연결하지 못했어요</p>');return}
+const me=hash32('rk|'+uid).toString(36);const cat=(k,ttl,ic,fmt)=>{const top=A.filter(d=>d[k]>0).sort((a,b)=>b[k]-a[k]).slice(0,5);return`<div class="rkC"><h3>${ic} ${ttl}</h3>${top.length?top.map((d,i)=>`<div class="rkR${d.n===S.name?' me':''}"><span>${['🥇','🥈','🥉','4','5'][i]}</span><b>${esc(d.n)}</b><em>${esc(d.co||'')}</em><i>${fmt(d[k])}</i></div>`).join(''):'<p class="mute">아직 기록이 없어요</p>'}</div>`};
+  openModal(`<h2>🏆 이번 주 랭킹 <span class="mute">${rkWeek()}부터 · ${A.length}명</span></h2><div class="rkG">${cat('b','건설왕','🏗️',v=>v.toLocaleString()+'개')}${cat('f','낚시왕','🎣',v=>v+'마리')}${cat('q','동네 해결사','🧑‍🌾',v=>v+'번')}${cat('won','부자','💰',v=>fmtW(v))}</div>
+   <p class="mute">매주 월요일에 새로 시작해요 · 내 기록은 1분 30초마다 올라가요</p><div class="row"><button class="p" id="rkOk">닫기</button></div>`);$('#rkOk').onclick=()=>closeModal()}
+setInterval(()=>{try{if($('#rankChip')||!$('#lifeList'))return;const b=document.createElement('button');b.id='rankChip';b.textContent='🏆 주간 랭킹';b.onclick=openRank;$('#lifeList').appendChild(b)}catch(e){}},1500);
+MENU_ORDER.splice(MENU_ORDER.indexOf('villChip'),0,'rankChip');
+/* ---- 🎁 방명록 선물 → 그 회사 사장 우편함으로 (선물값은 내 돈에서) ---- */
+const GIFTW={'💐':1000,'🍰':2000,'☕':500,'🍀':777,'🎈':300};
+{const _o=openGuestbook;openGuestbook=function(){_o();try{document.querySelectorAll('[data-gift]').forEach(b=>{const g=b.dataset.gift;if(GIFTW[g])b.title=`사장님 우편함으로 ${fmtW(GIFTW[g])} 용돈과 함께 가요`});const go=$('#gbGo');if(!go)return;const orig=go.onclick;
+  go.onclick=async()=>{const on=document.querySelector('[data-gift].on');const g=on?on.dataset.gift:'';const t=($('#gbIn').value||'').trim();const amt=GIFTW[g]||0;const owner=G&&G.owner;
+    if(amt&&owner&&owner!==uid&&ONLINE_ACCT){if((S.won||0)<amt){toast('선물값이 모자라요');return}try{if(await ensureConn()){const id=Date.now().toString(36)+rid6();Net.c.publish(MAILT+mbox(owner)+'/'+id,JSON.stringify({to:owner,from:uid,fromName:S.name,corp:(ownCorp()||{}).name||'',text:`${g} 방명록 선물이에요! ${t}`.slice(0,300),t:Date.now(),gift:amt}),{qos:1,retain:true});S.won-=amt;touch();toastQ(`${g} 선물이 ${G.name} 사장님 우편함으로 갔어요 (−${fmtW(amt)})`)}else toast('서버 연결이 안 돼서 선물은 못 보냈어요')}catch(e){toast('선물을 보내지 못했어요')}}
+    orig&&orig()}}catch(e){}}}
+
+/* ==== v99: 🏡 주민 집 구경 · 👑 지난주 챔피언 · 🎣 주말 낚시 대회 ==== */
+const myRk=()=>hash32('rk|'+uid).toString(36);
+function kstDate(ms){return new Date(ms+9*3600e3)}
+function rkWeekPrev(){const d=new Date(rkWeek()+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-7);return d.toISOString().slice(0,10)}
+
+/* ---- 👑 지난주 챔피언: 부문별 1위에게 칭호와 상금 3만 원 (한 번만) ---- */
+const CHAMP=[['b','🏗️ 건설왕'],['f','🎣 낚시왕'],['q','🧑‍🌾 동네 해결사'],['won','💰 부자']];
+let champCache=null;
+async function champLoad(){const wk=rkWeekPrev();if(champCache&&champCache.wk===wk)return champCache;const A=await rkFetch(RANKT+wk+'/',2500);if(!A)return null;
+  const top={};for(const[k,t]of CHAMP){const b=A.filter(d=>d[k]>0).sort((x,y)=>y[k]-x[k])[0];if(b)top[k]={n:b.n,co:b.co||'',v:b[k],me:b._k===myRk(),t}}const r={wk,top,n:A.length};if(A.length)champCache=r;return r}
+async function champCheck(){if(!ONLINE_ACCT||!joined)return;const c=await champLoad();if(!c)return;const mine=Object.values(c.top).filter(x=>x.me).map(x=>x.t);
+  if(!c.n||(S.champ&&S.champ.wk===c.wk))return;S.champ={wk:c.wk,t:mine};touch();if(!mine.length)return;addWon(30000*mine.length,`👑 지난주 ${mine.join(' · ')} 상금`);try{sfx('up')}catch(e){}champBadge()}
+function champBadge(){let b=$('#champBadge');const t=S.champ&&S.champ.wk===rkWeekPrev()&&S.champ.t&&S.champ.t.length?S.champ.t:null;if(!t){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='champBadge';$('#view').appendChild(b);b.onclick=openRank}b.textContent='👑 '+t.join(' · ');b.title='지난주 챔피언 칭호 (이번 주 일요일까지)'}
+setTimeout(()=>{try{champCheck()}catch(e){}},20000);setInterval(()=>{try{champBadge();if(!S.champ||S.champ.wk!==rkWeekPrev())champCheck()}catch(e){}},600000);
+setTimeout(()=>{try{champBadge()}catch(e){}},3000);
+{const _o=openRank;openRank=async function(){await _o();try{const c=await champLoad();if(!c||!$('.rkG'))return;const T=Object.values(c.top);
+  const el=document.createElement('div');el.className='chBox';el.innerHTML=`<h3>👑 지난주 챔피언 <span class="mute">${c.wk}</span></h3>`+(T.length?T.map(x=>`<div class="rkR${x.me?' me':''}"><span>${x.t.split(' ')[0]}</span><b>${esc(x.n)}</b><em>${esc(x.co)}</em><i>${x.t.split(' ').slice(1).join(' ')}</i></div>`).join(''):'<p class="mute">지난주엔 기록이 없었어요</p>');
+  $('.rkG').before(el)}catch(e){}}}
+
+/* ---- 🎣 주말 낚시 대회: 토·일에 낚은 물고기 값이 점수 · 월요일에 1~3등 상금 ---- */
+const CUPT='lupaoffice/v8fishcup/';
+function cupKey(ms=Date.now()){const d=kstDate(ms);const wd=d.getUTCDay();if(wd!==6&&wd!==0)return null;if(wd===0)d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+function cupPrevKey(){const d=kstDate(Date.now());const back=(d.getUTCDay()+1)%7;d.setUTCDate(d.getUTCDate()-back);return d.toISOString().slice(0,10)}
+const CUP_PRIZE=[50000,30000,15000];
+function cupMe(){const k=cupKey();if(!k)return null;if(!S.cup||S.cup.k!==k)S.cup={k,p:0,c:0,best:''};return S.cup}
+{const _a=addWon;addWon=function(n,why){_a(n,why);try{if(typeof why==='string'&&why.includes('을(를) 낚았어요')&&n>10){const c=cupMe();if(!c)return;c.p+=n;c.c++;const ic=why.split(' ')[0];const bv=(FISH.find(f=>f[0]===ic)||[])[3]||0;const ov=(FISH.find(f=>f[0]===c.best)||[])[3]||0;if(bv>=ov)c.best=ic;touch();toastQ(`🏆 대회 점수 +${n.toLocaleString()} (총 ${c.p.toLocaleString()}점)`)}}catch(e){}}}
+let cupLast='';
+async function cupPub(){const c=cupMe();if(!c||!c.p||!ONLINE_ACCT||!joined)return;const k=c.p+'|'+c.c;if(k===cupLast)return;if(!await ensureConn())return;cupLast=k;
+  try{Net.c.publish(CUPT+c.k+'/'+myRk(),JSON.stringify({n:S.name,co:(ownCorp()||{}).name||(G&&G.name)||'',p:c.p,c:c.c,best:c.best,t:Date.now()}),{qos:0,retain:true})}catch(e){}}
+setInterval(()=>{try{cupPub()}catch(e){}},60000);
+async function openCup(){const live=cupKey();const k=live||cupPrevKey();openModal(`<h2>🎣 주말 낚시 대회</h2><p class="mute">순위를 모으는 중…</p>`);await cupPub();const A=await rkFetch(CUPT+k+'/',2500);
+  if(!A){openModal('<h2>🎣 주말 낚시 대회</h2><p>서버에 연결하지 못했어요</p><div class="row"><button class="p" id="cpOk">닫기</button></div>');$('#cpOk').onclick=()=>closeModal();return}
+  const top=A.filter(d=>d.p>0).sort((a,b)=>b.p-a.p);const myI=top.findIndex(d=>d._k===myRk());const rows=top.slice(0,10).map((d,i)=>`<div class="rkR${d._k===myRk()?' me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><b>${esc(d.n)} ${d.best||''}</b><em>${esc(d.co||'')} · ${d.c}마리</em><i>${d.p.toLocaleString()}점</i></div>`).join('')||'<p class="mute">아직 아무도 못 낚았어요</p>';
+  let foot='';if(live){const c=cupMe();foot=`<p>내 점수 <b>${(c.p||0).toLocaleString()}점</b> · ${c.c}마리${myI>=0?` · 현재 <b>${myI+1}등</b>`:''}</p><p class="mute">토·일 동안 낚은 물고기 값이 그대로 점수예요 (장화·빈 캔은 0점) · 월요일에 1등 5만, 2등 3만, 3등 1.5만 원</p>`}
+  else{const can=myI>=0&&myI<3&&S.cupClaim!==k;foot=`<p class="mute">지난 대회(${k}) 결과예요 · 다음 대회는 이번 주 토요일에 열려요</p>`+(can?`<div class="row"><button class="p" id="cpGet">🏆 ${myI+1}등 상금 ${fmtW(CUP_PRIZE[myI])} 받기</button></div>`:myI>=0&&myI<3?'<p class="mute">상금은 이미 받았어요</p>':'')}
+  openModal(`<h2>🎣 주말 낚시 대회 <span class="mute">${live?'진행 중! 🔴':'쉬는 중'}</span></h2><div class="rkC">${rows}</div>${foot}<div class="row"><button id="cpOk">닫기</button></div>`);$('#cpOk').onclick=()=>closeModal();
+  const g=$('#cpGet');if(g)g.onclick=()=>{if(S.cupClaim===k)return;S.cupClaim=k;touch();addWon(CUP_PRIZE[myI],`🎣 낚시 대회 ${myI+1}등 상금`);try{sfx('up')}catch(e){}closeModal()}}
+setInterval(()=>{try{if(!$('#lifeList'))return;let b=$('#cupChip');if(!b){b=document.createElement('button');b.id='cupChip';b.onclick=openCup;$('#lifeList').appendChild(b)}const on=!!cupKey();b.textContent=on?'🎣 낚시 대회 🔴':'🎣 낚시 대회';
+  if(on&&S.cupSeen!==cupKey()&&joined){S.cupSeen=cupKey();touch();toastQ('🎣 주말 낚시 대회가 열렸어요! 물가에서 G로 낚시해 보세요');try{if(lifeLeader())bubble(CID,'🎣 대회다!')}catch(e){}}}catch(e){}},1500);
+MENU_ORDER.splice(MENU_ORDER.indexOf('rankChip')+1,0,'cupChip');
+
+/* ---- 🏡 주민 집 구경: 문 앞에서 Space → 방 안 · 친해질수록 가구가 늘어요 ---- */
+const HOME_IN={kim:{wall:'#e8f2d8',floor:'#b98a5a',f:['🛏️','🪴','🧺','🥕','🌾','🖼️','🚜'],say:['밭일하고 오면 여기서 푹 쉬어요','당근은 제가 직접 키웠어요!']},
+  park:{wall:'#fde6ea',floor:'#c99a6a',f:['🛏️','🎹','🌷','🧸','📻','🖼️','🎀'],say:['음악 틀어 줄까요?','꽃은 매일 갈아 줘요']},
+  lee:{wall:'#e4ecff',floor:'#8a6a4a',f:['🛏️','📚','💻','☕','🔭','🖼️','🧩'],say:['책 빌려 갈래요?','밤엔 별 보는 게 취미예요']},
+  choi:{wall:'#fff1d6',floor:'#a0704a',f:['🛏️','🍳','🥖','🧁','🍲','🖼️','🎂'],say:['배고프면 언제든 와요!','오늘은 빵을 구웠어요']},
+  yoon:{wall:'#efe4ff',floor:'#9a7a5a',f:['🛏️','🎨','🖌️','🪞','🕯️','🖼️','🦋'],say:['그림 그리는 중이었어요','이 색 어때요?']},
+  kang:{wall:'#e0e0e0',floor:'#6a5a4a',f:['🛏️','🔧','🔦','📦','🧰','🖼️','🏅'],say:['밤엔 순찰 도느라 집엔 잘 없어요','공구는 만지지 마세요~']}};
+function homeNear(){if(!G||!G.vh||!inMyLot()||DLG.open||BM.on||me3.climb)return null;let best=null,bd=1.9;for(const id in G.vh){const d=homeDoor(id);if(!d)continue;const r=Math.hypot(me3.x-d.x,me3.z-d.z);if(r<bd){bd=r;best=id}}return best}
+function openHome(id){const V=VILL.find(v=>v.id===id),H=HOME_IN[id];if(!V||!H)return;if(document.pointerLockElement)document.exitPointerLock();const lv=frLv(frOf(id).p);const n=3+lv;const items=H.f.slice(0,n);if(lv>=3)items.push('💝');
+  const a=(SOC.npcs||[]).find(x=>x.V.id===id);const home=a&&a.slept;const cells=Array(12).fill('');const spots=[4,7,8,11,5,10,6,9];items.forEach((f,i)=>cells[spots[i]]=f);
+  const day=today();S.hvis=S.hvis||{};let bonus='';if(S.hvis[id]!==day){S.hvis[id]=day;touch();frAdd(id,1);bonus='<p class="mute">🤝 집 구경으로 우정 +1</p>'}
+  openModal(`<h2>🏡 ${V.ic} ${esc(V.n)}의 집</h2><div class="hmRoom" style="--wall:${H.wall};--floor:${H.floor}"><div class="hmWin">🪟</div><div class="hmG">${cells.map(c=>`<span>${c}</span>`).join('')}</div>${home?`<div class="hmWho">${V.ic}<i>💤</i></div>`:''}</div>
+    <p>${home?`💤 ${esc(V.n)}${jo(V.n,'은','는')} 자고 있어요. 살금살금…`:`${V.ic} "${esc(H.say[Math.floor(Math.random()*H.say.length)])}" <span class="mute">(메모가 붙어 있어요 · 주인은 외출 중)</span>`}</p>
+    <p class="mute">${FRH[lv]} ${FRN[lv]} · 친해질수록 집에 가구가 늘어나요 (${items.length}/${H.f.length+1})</p>${bonus}<div class="row"><button class="p" id="hmOk">나가기</button></div>`);$('#hmOk').onclick=()=>closeModal()}
+addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')||SOC.fish)return;if(!$('#modal').classList.contains('hide'))return;if(talkNear())return;const id=homeNear();if(id){e.preventDefault();e.stopImmediatePropagation();openHome(id)}},true);
+setInterval(()=>{try{const id=homeNear()&&!talkNear()?homeNear():null;let h=$('#homeHint');if(!id){if(h)h.classList.add('hide');return}if(!h){h=document.createElement('button');h.id='homeHint';$('#view').appendChild(h);h.onclick=()=>{const i=homeNear();if(i)openHome(i)}}
+  const V=VILL.find(v=>v.id===id);h.innerHTML=`🏡 <span class="kbd">Space</span> ${V?esc(V.n):''}의 집 구경하기`;h.classList.remove('hide')}catch(e){}},300);
 
 function init3D(){
   if(R3)return;if(!window.THREE){$('#hint3').textContent='3D 엔진을 불러오지 못했어요 (인터넷 연결 필요)';return}
@@ -6512,7 +6830,7 @@ function renderFStore(){const el=$('#fstore');if(!el)return;const show=!!(deco&&
   bindStore('#fstore',renderFStore);$('#fsX').onclick=()=>$('#decoBtn').click()}
 
 /* ===== 첫 화면 (로그인 후 로비) ===== */
-const PATCH=[['v88','주민 가까이 가면 [Space] 대화하기 · 대화창(Space/클릭으로 넘기기, 수락·거절, 1/2 키) · 대화 중엔 마우스 커서 풀림 · 회사 레벨·마을 발전에 따라 주민이 2→6명으로 · 새 주민 3명(최개발·윤알바·강경비) · 마우스 안내가 돌발 이벤트 막대와 안 겹치게'],['v87','🎓 처음 온 사람 따라하기 6단계(걷기 · 둘러보기 · 달리기 · 블럭 놓기 · 주민 · 미션), 다 하면 1만 원'],['v86','관리자: 창 열 때 비밀번호 한 번 더 · 버튼을 오른쪽 위로(어느 화면에서나 보이게) · 🧨 서버 전체 초기화(회사·계정·쪽지·방명록, 관리자 계정만 남김)'],['v85','🛡️ 관리자 계정(wollu_admin): 모든 회사 목록 · 폐업 · 전체 초기화 · 이름/금고/구인구직 노출 · 직원 내보내기 · 대표 바꾸기'],['v84','왼쪽 위 버튼을 시계 하나로 접는 메뉴로 정리 · 주민이 3명(김주민·박사원·이할매)으로, 성격별 대사와 부탁 · 🎄 12월: 하루 한 번 산타 선물 · 설계도에 트리·눈사람·선물 상자'],['v83','🔊 효과음(동전·수확·낚시·블럭·넘어짐, 끄기 가능) · ❄️ 겨울엔 부지에 눈 · 밤엔 건물 입구에 불빛 · 🎣 물 위에 찌 · 🪙 동전 쪽을 가리키는 화살표 · 주민이 건물을 피해 다녀요'],['v82','📖 방명록(선물 남기기 · 다른 회사 첫 글 보상) · 🔨 다른 사람이 지으면 이름이 떠요 · 건설 기여 순위 · 🪙 부지에 떨어진 동전 줍기 · 🎣 물가에서 G로 낚시 + 도감 11종 · 🧑‍🌾 주민 김주민의 부탁(하루 3번)'],['v81','F1(또는 ?)로 단축키 창 · 📐 설계도: 끌어서 복사 → 저장 → 다른 곳에 붙여넣기(R 돌리기) · 큰 작업은 3천 칸씩 나눠 보내서 한 번에 5만 칸까지'],['v80','도시 2단계: 구역 물건이 1→2→3단계로 발전 · 만족도(공원·나무↑ 빽빽함↓)가 수입에 곱해짐 · 아스팔트에 차선 자동 · 건설창에 만족도·단계·수입 그래프'],['v79','실시간 낮과 밤(한국 시간 · 노을 · 별 · 가로등 불빛, 시계 눌러서 끄기) · 묘목이 진짜 나무로 자라요 · 밀이 익으면 눌러서 수확 · 오늘의 미션에 건설·생활 미션 6종 추가 · 원목·나뭇잎 블럭'],['v78','Shift+WASD 달리기 · 파산한 회사가 다시 살아나던 버그 · 새 회사의 은행·증권사가 광장 쪽을 보게 · 끌어서 지정 길이 제한 없음 · 붓 미리보기: 놓기는 누른 면 바깥, 지우기는 안쪽 · 구역 표시 최적화'],['v77','심시티식 건설: 🛣️ 길(끌면 곧게, 아스팔트·보도블럭 추가) · 🗺️ 구역(주거·상업·업무·공원) · 길 옆 구역은 저절로 발전하고 매분 회사 수입 · 떨어지면 앞으로만 넘어짐 · 블럭에 끼면 자동으로 빠져나오기 · 건물 이름 중복 표시 정리'],['v76','3인칭도 마인크래프트처럼 마우스를 움직이면 시점이 돌아가요(화면 가운데 조준점) · Esc는 마우스 커서 보이기 · 위장(가짜 엑셀) 기능 삭제'],['v75','3인칭은 심시티처럼 위에서 내려다보는 시점(Z/C 45도 회전, 드래그 후 각도 자동 맞춤) · 1인칭은 마인크래프트 · 건설창을 화면 아래 가로 도크로 · 벽에 붙으면 뚫리던 버그 · 예전 자동 시점·창 이동 코드 정리'],['v74','사다리 등반 상태: W 위 · S 아래 · A/D 옆, 시점과 상관없이 위로, 맨 위·맨 아래에서만 풀림 · 등반 중 점프·이동·상호작용 잠금 · 예전 사다리 코드 정리'],['v73','1인칭 시야 마우스 따라가기 보강 · 건물 이름표 높이 · 배경 빌딩 깜빡임 · 창 옮기기/접기/크기 · 상호작용 버튼 안 가리게 · 떨어지면 꽈당 모션 · 새 이모트(드러눕기·삽질·어질어질·털썩 앉기·낚시·손 크게 흔들기) · 블럭 놓을 때 팔 휘두르기 · 벤치 앉기 · 가만히 있으면 하품'],['v72','오른쪽 도구 버튼 접기/펴기(모바일은 건설창 펼치면 자동 접힘) · 쌓은 블럭 위·옆에도 나무 같은 물건 놓기'],['v71','마인크래프트식 마우스: 좌클릭 놓기 · 우클릭 들기 · 우클릭+좌클릭 지우기(보관함) · 휠 붓 크기 · 휠클릭 끌기 축(가로/세로) · 계단 R 회전 · 사다리는 벽 쪽으로 밀 때만 오르기 · 풀·꽃·밀 식물 · 상점 블럭 미리보기 · 안 쓰는 상점 칸 정리'],['v70','땅 테두리 지하 벽 · 물건 위·아래에도 블럭 · 격자 대신 가리키는 면만 빛남 · 키 표시(R·⌃Z·우클릭·Q·⇧E) · Shift+E 건설 켜기/끄기 · E 건설창'],['v69','📦 보관함: 우클릭으로 블럭·물건을 보관함에 넣고, 보관한 개수만큼은 놓을 때 무료 · 목록에 x개수 표시'],['v68','1인칭 = 자동 시야잠금(Q/Esc로 나가기) · E = 건설창 열기/닫기 · 📐 범위 버튼으로 드래그해서 최대 4×4칸 한 번에'],['v67','Q키 = 1인칭 전환 · 우클릭 메뉴 안 뜸'],['v66','시야잠금 E키 · 1인칭/시야잠금 버튼이 건설 안 해도 항상 보임'],['v65','1인칭: 마우스 움직이면 시야가 따라감(시야 잠금 · Esc로 풀기) · 좌클릭 놓기 · 우클릭 파기 · 1인칭에서 내 머리가 안 보이게'],['v64','오른쪽 동그란 도구 버튼(쌓기·파기·바꾸기·끌기·되팔기·되돌리기·1인칭) · 1인칭 시점 · 건설창 얇게/접기 · 계단·사다리 모양 · 사다리는 벽 옆면에만 · 건물 안에서 맵 밖으로 나가던 버그 · 직급/담당은 사장실 관리로'],['v63','새 회사에 꽃밭·흙길·연못 · 조경 세트 · 계절 블럭(벚꽃·단풍·얼음·금) 회사 레벨 해금 · 집 좋아요 ⭐ · 땅 밖 블럭 산 · 건설할 때 미션 띠 숨김 · 이름표 작게 · 재밌는 회사 이름 추천'],['v62','건설창: 고르면 작은 막대로 접히고 완료 누르면 다시 펼쳐짐 · PC에선 왼쪽에 세로로'],['v61','블럭 캐릭터 · 건물 레벨마다 외관이 달라짐 · 판 땅이 보이게 · 회사 만들 때 채팅창 튀어나오던 문제'],['v60','블럭 월드: 마인크래프트 + 동물의 숲 · 50cm 블럭 땅 파기/쌓기 · 계단·사다리 · 나노블럭 건물·가구 · 건물 외관 꾸미기 · 개인 집 · 시설 건물 · 되돌리기 · 전체 초기화'],['v57','2단계: 물건·건물을 클릭해서 들고 옮기기(반투명 미리보기) · 직원이 빈 책상을 내 자리로 등록 · 등록된 자리는 못 팖 · 복권방 건물 · 입구 위치 · 건물 디자인 · 기능 가구 24종 추가'],['v56','자유 건설 모드: 빈 땅에서 건물 · 바닥 · 벽 · 가구 · 조경을 직접 사서 회사를 키워요 · 직급 이름 직접 정하기 · 회사 컨셉 삭제 · 전체 초기화'],['v55','컨셉마다 본관 · 복지동 · 은행 · 증권사 · 카지노 · 복권방을 새로 지음 · 건물 모양과 지붕 이름표 · 입구/출구 빛 표시 · 맵 버그 수정'],['v54','건물마다 안으로 들어가는 연출 · 장소 채팅 / 전체 채팅 · 회사 캠퍼스 · 은행 · 카지노 건물 · 터치 이동 수정'],['v53','컨셉마다 전용 야외 맵 9종 (부대 · 학교 · 연구소 · 병원 · 시청 · 카페 · 방송국 · 길드 · 스타트업) · 미니게임 · 컨셉 의상 26종'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
+const PATCH=[['v99','🏡 주민 집 문 앞에서 Space로 집 구경(친해질수록 가구가 늘어요) · 👑 지난주 부문별 1위는 챔피언 칭호와 상금 3만 원 · 🎣 주말(토·일) 낚시 대회: 낚은 물고기 값이 점수, 월요일에 1~3등 상금'],['v98','🏆 주간 랭킹(전체 회사: 건설왕·낚시왕·동네 해결사·부자, 매주 월요일 새로) · 🎁 다른 회사 방명록에 선물을 두면 그 회사 사장 우편함으로 용돈과 함께 가요'],['v97','💬 주민 둘이 가까워지면 말풍선으로 수다 · 🎫 다른 회사 부지에 가면 방문 도장(3·5·10·20개마다 보상)'],['v96','🎉 새 주민이 오면 다른 주민들이 모여서 춤추는 이사 축하 파티(근처에 있으면 2천 원) · 🖼️ 연감을 이미지 카드로 저장'],['v95','🏡 주민이 이사 오면 빈 땅에 주민마다 작은 집이 생기고, 밤엔 그 집으로 걸어 들어가요 · 📚 회사 연감(창립일·건설왕·도시·주민·물고기 기록) · ⛄ 겨울에 눈 블럭 2개를 쌓으면 눈사람 완성'],['v94','🎂 매달 창립 기념일: 색종이가 날리고 직원마다 선물(개월×5천 원, 최대 5만 원) · 주민들도 축하해요 · 💧 비 오는 날 길 위에 반짝이는 물웅덩이'],['v93','🌈 비 온 다음 날 아침(7~11시)엔 무지개, 처음 보면 3천 원 · ☂️ 시계 메뉴에서 내 우산 색 고르기(다른 사람에게도 보여요)'],['v92','☂️ 비 오는 날엔 모두 우산을 써요 · ☀️ 맑은 낮(1~4시)엔 주민이 낮잠·기지개·털썩 앉기 · 시계 메뉴 순서 정리'],['v91','📸 사진 모드(P: 화면 글자 숨기고 구도 잡기 → 클릭/Enter 찍기, H 이름표 숨기기) · 🌧️ 비 오는 날(하루 단위, 모두 같아요 · 입질 빨라짐) · 🌙 밤엔 강경비만 순찰하고 다른 주민은 자러 가요'],['v90','🎚️ 화질 직접 고르기(자동·높음·보통·낮음, 낮음은 그림자·눈 끔) · 다른 탭 볼 때 주민 계산 쉬기 · 📸 P키로 사진 저장 · 단축키 창에 Space·G·P 추가'],['v89','주민 친밀도(🤍→💛→🧡→❤️): 하루 첫 대화 +1 · 부탁 완료 +5 · 친구부터 하루 한 번 선물 · 친할수록 인사가 달라져요 · 메뉴에 👥 주민 목록'],['v88','주민 가까이 가면 [Space] 대화하기 · 대화창(Space/클릭으로 넘기기, 수락·거절, 1/2 키) · 대화 중엔 마우스 커서 풀림 · 회사 레벨·마을 발전에 따라 주민이 2→6명으로 · 새 주민 3명(최개발·윤알바·강경비) · 마우스 안내가 돌발 이벤트 막대와 안 겹치게'],['v87','🎓 처음 온 사람 따라하기 6단계(걷기 · 둘러보기 · 달리기 · 블럭 놓기 · 주민 · 미션), 다 하면 1만 원'],['v86','관리자: 창 열 때 비밀번호 한 번 더 · 버튼을 오른쪽 위로(어느 화면에서나 보이게) · 🧨 서버 전체 초기화(회사·계정·쪽지·방명록, 관리자 계정만 남김)'],['v85','🛡️ 관리자 계정(wollu_admin): 모든 회사 목록 · 폐업 · 전체 초기화 · 이름/금고/구인구직 노출 · 직원 내보내기 · 대표 바꾸기'],['v84','왼쪽 위 버튼을 시계 하나로 접는 메뉴로 정리 · 주민이 3명(김주민·박사원·이할매)으로, 성격별 대사와 부탁 · 🎄 12월: 하루 한 번 산타 선물 · 설계도에 트리·눈사람·선물 상자'],['v83','🔊 효과음(동전·수확·낚시·블럭·넘어짐, 끄기 가능) · ❄️ 겨울엔 부지에 눈 · 밤엔 건물 입구에 불빛 · 🎣 물 위에 찌 · 🪙 동전 쪽을 가리키는 화살표 · 주민이 건물을 피해 다녀요'],['v82','📖 방명록(선물 남기기 · 다른 회사 첫 글 보상) · 🔨 다른 사람이 지으면 이름이 떠요 · 건설 기여 순위 · 🪙 부지에 떨어진 동전 줍기 · 🎣 물가에서 G로 낚시 + 도감 11종 · 🧑‍🌾 주민 김주민의 부탁(하루 3번)'],['v81','F1(또는 ?)로 단축키 창 · 📐 설계도: 끌어서 복사 → 저장 → 다른 곳에 붙여넣기(R 돌리기) · 큰 작업은 3천 칸씩 나눠 보내서 한 번에 5만 칸까지'],['v80','도시 2단계: 구역 물건이 1→2→3단계로 발전 · 만족도(공원·나무↑ 빽빽함↓)가 수입에 곱해짐 · 아스팔트에 차선 자동 · 건설창에 만족도·단계·수입 그래프'],['v79','실시간 낮과 밤(한국 시간 · 노을 · 별 · 가로등 불빛, 시계 눌러서 끄기) · 묘목이 진짜 나무로 자라요 · 밀이 익으면 눌러서 수확 · 오늘의 미션에 건설·생활 미션 6종 추가 · 원목·나뭇잎 블럭'],['v78','Shift+WASD 달리기 · 파산한 회사가 다시 살아나던 버그 · 새 회사의 은행·증권사가 광장 쪽을 보게 · 끌어서 지정 길이 제한 없음 · 붓 미리보기: 놓기는 누른 면 바깥, 지우기는 안쪽 · 구역 표시 최적화'],['v77','심시티식 건설: 🛣️ 길(끌면 곧게, 아스팔트·보도블럭 추가) · 🗺️ 구역(주거·상업·업무·공원) · 길 옆 구역은 저절로 발전하고 매분 회사 수입 · 떨어지면 앞으로만 넘어짐 · 블럭에 끼면 자동으로 빠져나오기 · 건물 이름 중복 표시 정리'],['v76','3인칭도 마인크래프트처럼 마우스를 움직이면 시점이 돌아가요(화면 가운데 조준점) · Esc는 마우스 커서 보이기 · 위장(가짜 엑셀) 기능 삭제'],['v75','3인칭은 심시티처럼 위에서 내려다보는 시점(Z/C 45도 회전, 드래그 후 각도 자동 맞춤) · 1인칭은 마인크래프트 · 건설창을 화면 아래 가로 도크로 · 벽에 붙으면 뚫리던 버그 · 예전 자동 시점·창 이동 코드 정리'],['v74','사다리 등반 상태: W 위 · S 아래 · A/D 옆, 시점과 상관없이 위로, 맨 위·맨 아래에서만 풀림 · 등반 중 점프·이동·상호작용 잠금 · 예전 사다리 코드 정리'],['v73','1인칭 시야 마우스 따라가기 보강 · 건물 이름표 높이 · 배경 빌딩 깜빡임 · 창 옮기기/접기/크기 · 상호작용 버튼 안 가리게 · 떨어지면 꽈당 모션 · 새 이모트(드러눕기·삽질·어질어질·털썩 앉기·낚시·손 크게 흔들기) · 블럭 놓을 때 팔 휘두르기 · 벤치 앉기 · 가만히 있으면 하품'],['v72','오른쪽 도구 버튼 접기/펴기(모바일은 건설창 펼치면 자동 접힘) · 쌓은 블럭 위·옆에도 나무 같은 물건 놓기'],['v71','마인크래프트식 마우스: 좌클릭 놓기 · 우클릭 들기 · 우클릭+좌클릭 지우기(보관함) · 휠 붓 크기 · 휠클릭 끌기 축(가로/세로) · 계단 R 회전 · 사다리는 벽 쪽으로 밀 때만 오르기 · 풀·꽃·밀 식물 · 상점 블럭 미리보기 · 안 쓰는 상점 칸 정리'],['v70','땅 테두리 지하 벽 · 물건 위·아래에도 블럭 · 격자 대신 가리키는 면만 빛남 · 키 표시(R·⌃Z·우클릭·Q·⇧E) · Shift+E 건설 켜기/끄기 · E 건설창'],['v69','📦 보관함: 우클릭으로 블럭·물건을 보관함에 넣고, 보관한 개수만큼은 놓을 때 무료 · 목록에 x개수 표시'],['v68','1인칭 = 자동 시야잠금(Q/Esc로 나가기) · E = 건설창 열기/닫기 · 📐 범위 버튼으로 드래그해서 최대 4×4칸 한 번에'],['v67','Q키 = 1인칭 전환 · 우클릭 메뉴 안 뜸'],['v66','시야잠금 E키 · 1인칭/시야잠금 버튼이 건설 안 해도 항상 보임'],['v65','1인칭: 마우스 움직이면 시야가 따라감(시야 잠금 · Esc로 풀기) · 좌클릭 놓기 · 우클릭 파기 · 1인칭에서 내 머리가 안 보이게'],['v64','오른쪽 동그란 도구 버튼(쌓기·파기·바꾸기·끌기·되팔기·되돌리기·1인칭) · 1인칭 시점 · 건설창 얇게/접기 · 계단·사다리 모양 · 사다리는 벽 옆면에만 · 건물 안에서 맵 밖으로 나가던 버그 · 직급/담당은 사장실 관리로'],['v63','새 회사에 꽃밭·흙길·연못 · 조경 세트 · 계절 블럭(벚꽃·단풍·얼음·금) 회사 레벨 해금 · 집 좋아요 ⭐ · 땅 밖 블럭 산 · 건설할 때 미션 띠 숨김 · 이름표 작게 · 재밌는 회사 이름 추천'],['v62','건설창: 고르면 작은 막대로 접히고 완료 누르면 다시 펼쳐짐 · PC에선 왼쪽에 세로로'],['v61','블럭 캐릭터 · 건물 레벨마다 외관이 달라짐 · 판 땅이 보이게 · 회사 만들 때 채팅창 튀어나오던 문제'],['v60','블럭 월드: 마인크래프트 + 동물의 숲 · 50cm 블럭 땅 파기/쌓기 · 계단·사다리 · 나노블럭 건물·가구 · 건물 외관 꾸미기 · 개인 집 · 시설 건물 · 되돌리기 · 전체 초기화'],['v57','2단계: 물건·건물을 클릭해서 들고 옮기기(반투명 미리보기) · 직원이 빈 책상을 내 자리로 등록 · 등록된 자리는 못 팖 · 복권방 건물 · 입구 위치 · 건물 디자인 · 기능 가구 24종 추가'],['v56','자유 건설 모드: 빈 땅에서 건물 · 바닥 · 벽 · 가구 · 조경을 직접 사서 회사를 키워요 · 직급 이름 직접 정하기 · 회사 컨셉 삭제 · 전체 초기화'],['v55','컨셉마다 본관 · 복지동 · 은행 · 증권사 · 카지노 · 복권방을 새로 지음 · 건물 모양과 지붕 이름표 · 입구/출구 빛 표시 · 맵 버그 수정'],['v54','건물마다 안으로 들어가는 연출 · 장소 채팅 / 전체 채팅 · 회사 캠퍼스 · 은행 · 카지노 건물 · 터치 이동 수정'],['v53','컨셉마다 전용 야외 맵 9종 (부대 · 학교 · 연구소 · 병원 · 시청 · 카페 · 방송국 · 길드 · 스타트업) · 미니게임 · 컨셉 의상 26종'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
 function showLanding(){const el=$('#landing');if(!el||KICK||!SESSION)return;if(!el.classList.contains('hide')){renderLanding();return}LBY.step='ch';LBY.busy=null;LBY.ch=chanPref();el.classList.remove('hide');document.body.classList.add('landing-on');bgStart();renderLanding();(async()=>{try{if(!ONLINE_ACCT)return;if(!Net.c&&!await ensureConn())return;lobbySub();Net.c.publish(LOBBY+'who','{}');lpSend();lbRefresh()}catch(e){}})()}
 setInterval(()=>{if(landingOn())lbRefresh()},3000);
 function hideLanding(){const el=$('#landing');if(el)el.classList.add('hide');document.body.classList.remove('landing-on')}
