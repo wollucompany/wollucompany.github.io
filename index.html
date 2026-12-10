@@ -1200,6 +1200,10 @@ body.fpOn #fpCross{display:block}
 #fpHint{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:29;background:rgba(18,22,32,.82);color:#fff;padding:6px 14px;border-radius:999px;font-size:12.5px;pointer-events:none;white-space:nowrap}
 #fpHint.hide{display:none}
 .rcG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;grid-column:1/-1}.rcG input{min-width:0;padding:5px 6px;font-size:12.5px}
+#expandBox,h3:has(+#expandBox){display:none!important}
+.lbcnt{white-space:nowrap}
+#evBar.evbar{top:94px!important}
+.lbsub{margin:6px 0 0;opacity:.75;font-size:13.5px;line-height:1.5}
 #pingSt{margin-left:8px;font-size:12px;font-weight:700}#pingSt.ok{color:#7dffb0}#pingSt.mid{color:#ffd23b}#pingSt.bad{color:#ff8a8a}
 #rtcSt{margin-left:8px;color:#7dffb0;font-size:12px;font-weight:700}#rtcSt.hide{display:none}
 </style>
@@ -2795,7 +2799,7 @@ function openCreate(){const code=Net.code;let vis=null;if(false){openModal(`<h2>
    <div class="slot"><label for="cfPw">비밀번호</label><input id="cfPw" type="password" maxlength="20" disabled placeholder="공개 방식을 먼저 골라 주세요"></div>
    <p class="mute" style="margin:0">공개: 구인구직에서 누구나 방문 · 비공개: 구인구직에 🔒로 보이고, 비밀번호를 아는 사람만 입장</p>
    <div class="row"><button class="p">회사 만들기</button><button type="button" id="cfNo">취소</button><span class="mute" id="cfMsg" role="status"></span></div></form>`,true);
-  $('#cfName').value=code+' 주식회사';
+  $('#cfName').value=(()=>{const A=['칼퇴','월급루팡','낮잠','커피 한 잔','느긋한','슬렁슬렁','농땡이','딴짓','수다','점심 뭐 먹지','멍때리기','눈치 백단'],B=['주식회사','홀딩스','클럽','상사','컴퍼니','하우스','물산','연구소','협회'];return A[Math.floor(Math.random()*A.length)]+' '+B[Math.floor(Math.random()*B.length)]})();
   visSeg('#cfVis',null,v=>{vis=v;const pw=$('#cfPw');pw.disabled=v!=='private';if(v!=='private'){pw.value='';pw.placeholder='공개 회사는 비밀번호가 없어요'}else{pw.placeholder='입장 비밀번호 (필수)';pw.focus()}$('#cfMsg').textContent=''});
   $('#cfNo').onclick=()=>{closeModal(true);leave()};
   $('#cf').onsubmit=e=>{e.preventDefault();const pw=$('#cfPw').value;if(!vis){$('#cfMsg').textContent='공개 또는 비공개를 골라 주세요';return}if(vis==='private'&&!pw){$('#cfMsg').textContent='비밀번호를 입력하세요';$('#cfPw').focus();return}
@@ -2861,7 +2865,7 @@ function renderLobby(){if(!Net.c)return;const q=$('#lobSearch').value.trim();con
   const list=[...Listings.values()].filter(l=>l&&l.code&&now-l.ts<7*864e5&&(!q||String(l.name).includes(q)||String(l.code).includes(q.toUpperCase()))).map(l=>({...l,live:now-l.ts<120000})).sort((a,b)=>((+b.score||0)-(+a.score||0))||(b.live-a.live)||(b.online-a.online));const RK=corpRanks();
   {const on=list.filter(l=>l.live).reduce((a,l)=>a+(+l.online||0),0);$('#lobN').innerHTML=`${list.length}곳 · <span style="color:var(--ok);font-weight:700">🟢 지금 ${on}명 접속 중</span>`}
   $('#corpList').innerHTML=list.length?list.map((l,i)=>{const here=joined&&!Net.gate&&Net.code===l.code;const ago=Math.floor((now-l.ts)/3600e3);
-    const T=THEMES[l.rs]||THEMES.corp;return `<div class="cc thc" style="--thbg:${T.bg}"><div class="thband"><span>${T.em}</span><small>${esc((RSETS[l.rs]||RSETS.corp)[0].split(' ').slice(1).join(' '))}</small></div><div><b style="font-size:17px">${l.lock?'🔒 ':''}${esc(l.name)}</b> <span class="mute">#${esc(l.code)} · 📺 CH ${Math.max(1,+l.hc||1)}</span><div class="mute">${(()=>{const p=RK.findIndex(r=>r.code===l.code);return p>=0&&p<3?`<b>${['🥇','🥈','🥉'][p]} ${p+1}위</b> · `:p>=0?`${p+1}위 · `:''})()}<span class="lvchip">Lv.${+l.lv||scoreLv(+l.score||0)}</span> · 구성원 ${+l.mem||0}명 · ${l.live?`<span style="color:var(--ok)">영업 중 ${+l.online||0}명 접속</span>`:`퇴근함 (${ago?ago+'시간 전':'방금'})`} · 회사 시급 ${Math.round(WAGE*(+l.mult||1)).toLocaleString()}원</div><div style="margin-top:4px">📢 ${l.hire?esc(l.hire):`<span class="mute">${esc(T.hire)}</span>`}</div></div><button class="s${here?'':' p'}" data-go="${i}"${here?' disabled':''}>${here?'근무 중':'방문하기'}</button></div>`}).join(''):'<div class="need">아직 공개된 회사가 없어요. 첫 회사를 차려보세요!</div>';
+    const T=THEMES[l.rs]||THEMES.corp;return `<div class="cc thc" style="--thbg:${T.bg}"><div class="thband"><span>${T.em}</span><small>${esc((RSETS[l.rs]||RSETS.corp)[0].split(' ').slice(1).join(' '))}</small></div><div><b style="font-size:17px">${l.lock?'🔒 ':''}${esc(l.name)}</b> <span class="mute">#${esc(l.code)}</span><div class="mute">${(()=>{const p=RK.findIndex(r=>r.code===l.code);return p>=0&&p<3?`<b>${['🥇','🥈','🥉'][p]} ${p+1}위</b> · `:p>=0?`${p+1}위 · `:''})()}<span class="lvchip">Lv.${+l.lv||scoreLv(+l.score||0)}</span> · 구성원 ${+l.mem||0}명 · ${l.live?`<span style="color:var(--ok)">영업 중 ${+l.online||0}명 접속</span>`:`퇴근함 (${ago?ago+'시간 전':'방금'})`} · 회사 시급 ${Math.round(WAGE*(+l.mult||1)).toLocaleString()}원</div><div style="margin-top:4px">📢 ${l.hire?esc(l.hire):`<span class="mute">${esc(T.hire)}</span>`}</div></div><button class="s${here?'':' p'}" data-go="${i}"${here?' disabled':''}>${here?'근무 중':'방문하기'}</button></div>`}).join(''):'<div class="need">아직 공개된 회사가 없어요. 첫 회사를 차려보세요!</div>';
   $$('#corpList [data-go]').forEach(b=>b.onclick=()=>{const l=list[+b.dataset.go];if(meetLocked()){toast('회의 중에는 이동할 수 없어요');return}tab('office');join(l.code)})}
 $('#lobSearch').oninput=renderLobby;
 $('#lobGo').onclick=()=>{const c=$('#lobCode').value;if(c){tab('office');join(c)}};
@@ -4355,18 +4359,18 @@ function renderFStore(){const el=$('#fstore');if(!el)return;const show=!!(deco&&
   bindStore('#fstore',renderFStore);$('#fsX').onclick=()=>$('#decoBtn').click()}
 
 /* ===== 첫 화면 (로그인 후 로비) ===== */
-const PATCH=[['v105','🔓 잠긴 구역 모두 열림 · 🏢 회사 여러 개 만들기 · ✏️ 직급 이름 직접 입력 · 🐢 렉 줄이기(NPC 없앰 · 그림자는 높음에서만) · 💬 장소 채팅도 다른 장소에 흐리게 보이게 · 📶 빠른 서버 먼저 + 내 지연 시간 표시'],['v104','👁️ Q키 1인칭 다시 추가 · ⚡ 같은 회사 사람끼리 직접 연결(P2P)로 위치·채팅 지연 줄임 · 위치를 더 자주 보냄 · 다른 사람 채팅 글씨가 안 보이던 문제 · Esc로 마우스 꺼낼 때 화면이 마우스를 따라 돌던 문제 고침'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
-function showLanding(){const el=$('#landing');if(!el||KICK||!SESSION)return;if(!el.classList.contains('hide')){renderLanding();return}LBY.step='ch';LBY.busy=null;LBY.ch=chanPref();el.classList.remove('hide');document.body.classList.add('landing-on');bgStart();renderLanding();(async()=>{try{if(!ONLINE_ACCT)return;if(!Net.c&&!await ensureConn())return;lobbySub();Net.c.publish(LOBBY+'who','{}');lpSend();lbRefresh()}catch(e){}})()}
+const PATCH=[['v106','🏢 채널 없앰 → 첫 화면이 바로 구인구직 게시판(모든 회사가 한눈에) · 💬 로비 수다방 · 시설 구매 없앰(모두 열려 있어요)'],['v105','🔓 잠긴 구역 모두 열림 · 🏢 회사 여러 개 만들기 · ✏️ 직급 이름 직접 입력 · 🐢 렉 줄이기(NPC 없앰 · 그림자는 높음에서만) · 💬 장소 채팅도 다른 장소에 흐리게 보이게 · 📶 빠른 서버 먼저 + 내 지연 시간 표시'],['v104','👁️ Q키 1인칭 다시 추가 · ⚡ 같은 회사 사람끼리 직접 연결(P2P)로 위치·채팅 지연 줄임 · 위치를 더 자주 보냄 · 다른 사람 채팅 글씨가 안 보이던 문제 · Esc로 마우스 꺼낼 때 화면이 마우스를 따라 돌던 문제 고침'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
+function showLanding(){const el=$('#landing');if(!el||KICK||!SESSION)return;if(!el.classList.contains('hide')){renderLanding();return}LBY.step='board';LBY.busy=null;LBY.ch=chanPref();el.classList.remove('hide');document.body.classList.add('landing-on');bgStart();renderLanding();(async()=>{try{if(!ONLINE_ACCT)return;if(!Net.c&&!await ensureConn())return;lobbySub();Net.c.publish(LOBBY+'who','{}');lpSend();lbRefresh()}catch(e){}})()}
 setInterval(()=>{if(landingOn())lbRefresh()},3000);
 function hideLanding(){const el=$('#landing');if(el)el.classList.add('hide');document.body.classList.remove('landing-on')}
 /* ===== 채널: 같은 회사 안에서도 사람이 많으면 나눠서 렉 줄이기 ===== */
-const CHT=new Set(['pos','emote','hello','gmove','mact']),CHCAP=20;
-const chanPref=()=>Math.max(1,Math.min(8,+LS.get('lupa.ch')||1));
+const CHT=new Set(['pos','emote','hello','gmove','mact']),CHCAP=1e9;
+const chanPref=()=>1;
 const chBase=()=>Net.code?'lupaoffice/v6c/'+encodeURIComponent(Net.code)+'/'+(Net.ch||1)+'/':'';
 function chSub(){if(!Net.c||!Net.code)return;const b=chBase();if(Net.chb===b)return;if(Net.chb){try{Net.c.unsubscribe(Net.chb+'#')}catch(e){}}Net.chb=b;try{Net.c.subscribe(b+'#',{qos:0})}catch(e){}}
 function chUnsub(){if(Net.chb&&Net.c){try{Net.c.unsubscribe(Net.chb+'#')}catch(e){}}Net.chb=''}
 function chCounts(){const c={};c[Net.ch||1]=1;for(const p of Peers.values())if(p.p){const n=+p.p.chn||1;c[n]=(c[n]||0)+1}return c}
-function setChannel(n,quiet){n=Math.max(1,Math.min(8,n|0));if(n===(Net.ch||1)&&Net.chb)return;Net.ch=n;LS.set('lupa.ch',String(n));chSub();for(const[k,p]of Peers)if(p.p&&(+p.p.chn||1)!==n)removeAvatar(k);Net.pub('pres',{p:myPres()});Net.pub('hello',{});sendPos(true);for(const k of Peers.keys())updateAvatar(k);updateChip();renderChBtn();if(!quiet)toast(`📺 채널 ${n}(으)로 옮겼어요`)}
+function setChannel(n,quiet){n=1;quiet=true;if(n===(Net.ch||1)&&Net.chb)return;Net.ch=n;LS.set('lupa.ch',String(n));chSub();for(const[k,p]of Peers)if(p.p&&(+p.p.chn||1)!==n)removeAvatar(k);Net.pub('pres',{p:myPres()});Net.pub('hello',{});sendPos(true);for(const k of Peers.keys())updateAvatar(k);updateChip();renderChBtn();if(!quiet)toast(`📺 채널 ${n}(으)로 옮겼어요`)}
 function renderChBtn(){const b=$('#chanBtn');if(!b)return;b.classList.add('hide');if(joined&&G&&!Net.gate&&(G.hc||1)!==(Net.ch||1)){setChannel(G.hc||1,true);return}if(true)return;const c=chCounts();b.textContent=`📺 CH ${Net.ch||1} · ${c[Net.ch||1]||1}명`}
 function openChan(){const c=chCounts();openModal(`<h2>📺 채널 선택</h2><p class="mute" style="margin-top:-6px">같은 회사라도 채널이 다르면 서로 안 보여요. 채팅 · 회의 · 결재 · 월급은 모든 채널이 같이 써요.</p><div class="chgrid">${[1,2,3,4,5,6,7,8].map(n=>{const k=c[n]||0;return `<button class="${n===(Net.ch||1)?'p':''}" data-ch="${n}"><b>CH ${n}</b><span>${k}명 · ${k>=CHCAP?'🔴 혼잡':k>=CHCAP/2?'🟡 보통':'🟢 원활'}</span></button>`}).join('')}</div><div class="row" style="margin-top:10px"><button id="chX">닫기</button></div>`);$$('#modal [data-ch]').forEach(b=>b.onclick=()=>{closeModal();setChannel(+b.dataset.ch)});$('#chX').onclick=closeModal}
 /* 입장 후 내 채널이 꽉 차 있으면 한산한 채널로 자동 이동 */
@@ -5344,7 +5348,7 @@ function fsBuild(){if($('#fsTL'))return;const v=$('#view');
   fsChat(LS.get('lupa.fsChat')!=='min',true);
   setInterval(()=>{if(FSon())fsTick()},800)}
 function fsMenu(){const p=$('#fsMenuP');if(!p)return;const T=[...$$('.tabs button')].filter(b=>!b.classList.contains('hide'));
-  p.innerHTML=`<div class="fsmh">메뉴</div>`+T.map(b=>`<button data-t="${b.dataset.t}" class="${b.dataset.t===(WIN||'office')?'on':''}">${{home:'🏠',work:'💼',solo:'🎮',shop:'🛍️',money:'📈',lobby:'📰',office:'🏢',play:'🎲',corp:'📝',save:'⚙️'}[b.dataset.t]||'•'} ${esc(b.textContent.trim())}${b.querySelector('.dot:not(.hide)')?' <i class="fsdot"></i>':''}</button>`).join('')+`<hr><button id="fsLobby">📺 로비 · 채널 선택</button><button id="fsHelp">❓ 조작법</button><button id="fsOut">🚪 로그아웃</button>`;
+  p.innerHTML=`<div class="fsmh">메뉴</div>`+T.map(b=>`<button data-t="${b.dataset.t}" class="${b.dataset.t===(WIN||'office')?'on':''}">${{home:'🏠',work:'💼',solo:'🎮',shop:'🛍️',money:'📈',lobby:'📰',office:'🏢',play:'🎲',corp:'📝',save:'⚙️'}[b.dataset.t]||'•'} ${esc(b.textContent.trim())}${b.querySelector('.dot:not(.hide)')?' <i class="fsdot"></i>':''}</button>`).join('')+`<hr><button id="fsLobby">🏢 구인구직 (다른 회사 구경)</button><button id="fsHelp">❓ 조작법</button><button id="fsOut">🚪 로그아웃</button>`;
   p.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{$('#fsMenuDD').classList.remove('open');if(b.dataset.t==='office')closeWin();else openWin(b.dataset.t)});$('#fsLobby').onclick=()=>{$('#fsMenuDD').classList.remove('open');showLanding()};
   $('#fsHelp').onclick=()=>{$('#fsMenuDD').classList.remove('open');openHelp()};$('#fsOut').onclick=()=>{$('#fsMenuDD').classList.remove('open');$('#logoutBtn').click()}}
 function fsChat(open,quiet){document.body.classList.toggle('fsChatMin',!open);LS.set('lupa.fsChat',open?'open':'min');const x=$('#fsChatX');if(x){x.textContent=open?'접기 ▾':'펴기 ▴';x.setAttribute('aria-expanded',open)}if(open){FS.un=0;fsBadge();const l=$('#log');if(l)l.scrollTop=l.scrollHeight}}
@@ -5430,11 +5434,11 @@ function bgStart(){if(!bgBuild())return;document.body.classList.add('bg-on');if(
 function bgStop(){BG3.on=false;document.body.classList.remove('bg-on')}
 
 /* ===== v50: 로비 — 채널마다 회사가 따로, 인원은 실시간 ===== */
-const LBY={step:'ch',ch:chanPref(),q:'',busy:null};
+const LBY={step:'board',ch:chanPref(),q:'',busy:null};
 const LPRES=new Map(),LCHAT=[];
 const LP_TTL=40000;
 const landingOn=()=>{const l=$('#landing');return!!l&&!l.classList.contains('hide')};
-const corpCh=code=>{const l=Listings.get(code);if(l&&l.hc)return Math.max(1,Math.min(8,+l.hc||1));if(joined&&G&&Net.code===code)return G.hc||1;const c=(S.corps||[]).find(c=>c.code===code);return c&&c.hc?+c.hc:1};
+const corpCh=code=>1;
 function lpSend(){if(KICK||!Net.c||!ONLINE_ACCT||typeof uid==='undefined'||!uid)return;const d={u:uid,ch:joined&&!Net.gate?(Net.ch||1):LBY.ch,w:joined&&G&&!Net.gate?'g':landingOn()?'l':'a',t:Date.now()};LPRES.set(uid,d);try{Net.c.publish(LOBBY+'p',JSON.stringify(d))}catch(e){}}
 function lpBye(){if(!Net.c||!ONLINE_ACCT||!uid)return;LPRES.delete(uid);try{Net.c.publish(LOBBY+'p',JSON.stringify({u:uid,bye:1}))}catch(e){}}
 setInterval(lpSend,15000);addEventListener('pagehide',()=>{try{lpBye()}catch(e){}});
@@ -5450,7 +5454,7 @@ function renderLanding(){const el=$('#landing');if(!el||el.classList.contains('h
    <nav class="lbnav">${LBNAV.map(([k,i,n])=>`<button data-nav="${k}"><span>${i}</span>${n}</button>`).join('')}</nav>`;
   const tick=`<footer class="lbf"><div class="lbtk">${[...PATCH,...PATCH].map(([v,t])=>`<span><b>${v}</b> ${esc(t)}</span>`).join('')}</div></footer>`;
   let body;
-  if(!ONLINE_ACCT){body=`<main class="lbm one"><section class="lbcard"><div class="lbt"><small>혼자 하기 모드</small><h1>오늘도 혼자 조용히 월루 중</h1><p>이 기기에만 저장돼요. 로그인하면 채널 · 회사 · 같이 놀기를 쓸 수 있어요.</p></div>
+  if(!ONLINE_ACCT){body=`<main class="lbm one"><section class="lbcard"><div class="lbt"><small>혼자 하기 모드</small><h1>오늘도 혼자 조용히 월루 중</h1><p>이 기기에만 저장돼요. 로그인하면 회사에 놀러 가고 · 같이 떠들고 · 꾸밀 수 있어요.</p></div>
       <div class="lbq" style="margin-top:18px"><button class="lbcta" id="lbLogin">🔑 로그인하고 회사 다니기</button><button class="lbcta alt" data-nav2="work">💼 업무하러 가기</button><button class="lbcta alt" data-nav2="home">🏠 내 홈피</button></div></section></main>`}
   else if(LBY.busy){body=`<main class="lbm one"><section class="lbcard lbbusy"><div class="lbspin"></div><h2>${esc(LBY.busy)} 출근하는 중…</h2><p class="mute">사무실 문을 여는 중이에요</p><button class="lbghost dark" id="lbCancel">취소</button></section></main>`}
   else if(LBY.step==='ch'){const last=LS.get('lupa.code');const my=L.find(c=>c.code===last)||L[0];const back=joined&&G&&!Net.gate;
@@ -5458,17 +5462,17 @@ function renderLanding(){const el=$('#landing');if(!el||el.classList.contains('h
       <div class="lbgrid" id="lbGrid"></div>
       <div class="lbq">${back?`<button class="lbcta" id="lbBack">▶ ${esc(G.name)}(으)로 돌아가기</button>`:''}${my&&!(back&&Net.code===my.code)?`<button class="lbcta alt" id="lnWork">🏢 ${esc(my.name)} 바로 출근 <small>CH ${corpCh(my.code)}</small></button>`:''}</div></section>
       <aside class="lbside"><div class="lbbox"><h3>🏆 회사 랭킹</h3><div id="lbRank"></div></div><div class="lbbox"><h3>💡 오늘의 팁</h3><p>${esc(['내 홈피에서 꾸민 자리가 출근하면 그대로 보여요. 세트를 맞추면 시급 버프!','동료 자리에 가면 좋아요 · 쪽지 · 선물을 남길 수 있어요','회사 컨셉을 바꾸면 사옥 분위기와 구역 이름이 통째로 바뀌어요','렉이 있으면 📍 장소 메뉴에서 그래픽을 낮춰 보세요','게임 중에 Enter를 누르면 바로 채팅을 칠 수 있어요'][new Date().getDate()%5])}</p></div></aside></main>`}
-  else{const n=LBY.ch;body=`<main class="lbm"><section class="lbcard lbboard"><div class="lbbh"><button class="lbghost dark" id="lbBk">← 채널</button><div><small>STEP 2 · 📺 CH ${n}</small><h1>구인구직 게시판</h1></div><span class="lbcnt" id="lbCnt"></span></div>
-      <div class="lbtools"><input id="lbQ" placeholder="🔎 회사 이름 검색" value="${esc(LBY.q)}"><input id="lbCode" placeholder="코드로 방문" maxlength="16"><button id="lbGo">방문</button><button class="p" id="lbNew">＋ 이 채널에 회사 차리기</button></div>
+  else{const n=LBY.ch;body=`<main class="lbm"><section class="lbcard lbboard"><div class="lbbh"><div><small>오늘은 어디서 월루할까요?</small><h1>🏢 월루 구인구직</h1><p class="lbsub">같이 떠들고 · 꾸미고 · 몰래 쉬는 회사들이에요. 마음에 드는 곳에 놀러 가거나 직접 차려 보세요.</p></div><span class="lbcnt" id="lbCnt"></span></div>
+      <div class="lbtools"><input id="lbQ" placeholder="🔎 회사 이름 검색" value="${esc(LBY.q)}"><input id="lbCode" placeholder="코드로 방문" maxlength="16"><button id="lbGo">방문</button><button class="p" id="lbNew">＋ 회사 차리기</button></div>
       <div id="lbMine"></div><div class="lblist" id="lbList"></div></section>
-      <aside class="lbside lbchat"><div class="lbbox"><h3>💬 CH ${n} 로비 채팅</h3><div class="lbl" id="lbLog"></div><form id="lbF"><input id="lbIn" maxlength="150" placeholder="회사 홍보 · 이직 상담 환영" autocomplete="off"><button class="p">전송</button></form></div></aside></main>`}
+      <aside class="lbside lbchat"><div class="lbbox"><h3>💬 로비 수다방</h3><div class="lbl" id="lbLog"></div><form id="lbF"><input id="lbIn" maxlength="150" placeholder="회사 홍보 · 같이 놀 사람 구해요 · 아무 말 대잔치" autocomplete="off"><button class="p">전송</button></form></div></aside></main>`}
   el.innerHTML=`<div class="lb">${head}${body}${tick}</div>`;
   $('#lnOut').onclick=()=>{if(!ONLINE_ACCT){LS.del('lupa.session');location.reload();return}hideLanding();$('#logoutBtn').click()};
   $$('#landing [data-nav],#landing [data-nav2]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav||b.dataset.nav2;if(k==='@mail')$('#mailTop').click();else if(k==='@mis')$('#misBtn').click();else if(k==='@gear')$('#gearBtn').click();else tab(k)});
   const lg=$('#lbLogin');if(lg)lg.onclick=()=>{LS.del('lupa.session');location.reload()};
   const cc=$('#lbCancel');if(cc)cc.onclick=()=>{LBY.busy=null;try{if(joined)leave()}catch(e){}renderLanding()};
   if(LBY.step==='ch'){const w=$('#lnWork');if(w)w.onclick=()=>{const c=L.find(c=>c.code===LS.get('lupa.code'))||L[0];lbEnter(c.code,corpCh(c.code),c.name)};const bk=$('#lbBack');if(bk)bk.onclick=()=>{hideLanding();tab('office')}}
-  else if($('#lbBk')){$('#lbBk').onclick=()=>{LBY.step='ch';renderLanding()};$('#lbQ').oninput=e=>{LBY.q=e.target.value;lbRefresh()};
+  else if($('#lbQ')){$('#lbQ').oninput=e=>{LBY.q=e.target.value;lbRefresh()};
     $('#lbGo').onclick=()=>{const c=$('#lbCode').value.trim();if(c)lbEnter(c,null,c.toUpperCase())};$('#lbCode').onkeydown=e=>{if(e.key==='Enter')$('#lbGo').click()};
     $('#lbNew').onclick=()=>{LS.set('lupa.ch',String(LBY.ch));$('#newCorpBtn').click()};
     $('#lbF').onsubmit=e=>{e.preventDefault();const t=$('#lbIn').value.trim().slice(0,150);if(!t||!Net.c)return;const comp=joined&&G&&!Net.gate?G.name:'무소속';try{Net.c.publish(LOBBY+'chat',JSON.stringify({cid:CID,name:S.name,comp,text:t,ch:LBY.ch}))}catch(e){}lobbyChatAdd(S.name,comp,t,LBY.ch);$('#lbIn').value=''};
@@ -5482,16 +5486,16 @@ function lbRefresh(){if(!landingOn())return;const cnt=lpCounts();const tot=Objec
   const g=$('#lbGrid');if(g){const pref=chanPref(),cb=lbCorps();let best=0,bk=1e9;for(let n=1;n<=8;n++){const k=cnt[n]||0;if(k>0&&k<CHCAP*.7&&k<bk){bk=k;best=n}}
     if(setH(g,[1,2,3,4,5,6,7,8].map(n=>{const k=cnt[n]||0,[cls,lab]=chState(k);return `<button class="lbc ${cls}" data-ch="${n}"><span class="lbcn">CH <b>${n}</b></span>${n===pref?'<em>최근</em>':n===best?'<em class="rec">추천</em>':''}<span class="lbbar"><i style="width:${Math.min(100,Math.round(k/CHCAP*100))}%"></i></span><span class="lbck">👥 ${k}명 <span>${lab}</span></span><span class="lbck2">🏢 회사 ${cb[n]||0}곳</span></button>`}).join('')))
     $$('#lbGrid [data-ch]').forEach(b=>b.onclick=()=>{LBY.ch=+b.dataset.ch;LS.set('lupa.ch',String(LBY.ch));LBY.step='board';LBY.q='';renderLanding();try{Net.c&&Net.c.publish(LOBBY+'who','{}')}catch(e){}lpSend()})}
-  const rk=$('#lbRank');if(rk){const RK=(()=>{try{return corpRanks().slice(0,5)}catch(e){return[]}})();setH(rk,RK.length?RK.map((r,i)=>`<div class="lbrk"><span>${['🥇','🥈','🥉','4','5'][i]}</span><b>${esc(r.name||r.code)}</b><small>CH${Math.max(1,+(Listings.get(r.code)||{}).hc||1)} · Lv.${r.lv||1}</small></div>`).join(''):'<p class="lbe">회사 정보를 불러오는 중…</p>')}
+  const rk=$('#lbRank');if(rk){const RK=(()=>{try{return corpRanks().slice(0,5)}catch(e){return[]}})();setH(rk,RK.length?RK.map((r,i)=>`<div class="lbrk"><span>${['🥇','🥈','🥉','4','5'][i]}</span><b>${esc(r.name||r.code)}</b><small>Lv.${r.lv||1}</small></div>`).join(''):'<p class="lbe">회사 정보를 불러오는 중…</p>')}
   const ls=$('#lbList');if(ls){const n=LBY.ch,now=Date.now(),q=LBY.q.trim(),mine=new Set((S.corps||[]).map(c=>c.code));
-    const list=[...Listings.values()].filter(l=>l&&l.code&&now-l.ts<7*864e5&&Math.max(1,+l.hc||1)===n&&(!q||String(l.name).includes(q)||String(l.code).includes(q.toUpperCase()))).map(l=>({...l,live:corpLive(l,now),on:corpLive(l,now)?(+l.online||0):0,mine:mine.has(l.code)}))
+    const list=[...Listings.values()].filter(l=>l&&l.code&&now-l.ts<7*864e5&&(!q||String(l.name).includes(q)||String(l.code).includes(q.toUpperCase()))).map(l=>({...l,live:corpLive(l,now),on:corpLive(l,now)?(+l.online||0):0,mine:mine.has(l.code)}))
       .sort((a,b)=>(b.mine-a.mine)||(b.on-a.on)||((+b.score||0)-(+a.score||0)));
     const away=(S.corps||[]).filter(c=>!list.some(l=>l.code===c.code)&&corpCh(c.code)!==n);
     const mm=$('#lbMine');if(mm)setH(mm,away.map(c=>`<div class="lbhint">🏢 내 회사 <b>${esc(c.name)}</b>은(는) <b>CH ${corpCh(c.code)}</b>에 있어요 <button class="s" data-goch="${corpCh(c.code)}">CH ${corpCh(c.code)}로 이동</button></div>`).join(''));
     $$('#lbMine [data-goch]').forEach(b=>b.onclick=()=>{LBY.ch=+b.dataset.goch;LS.set('lupa.ch',String(LBY.ch));renderLanding()});
     for(const c of S.corps||[])if(!list.some(l=>l.code===c.code)&&corpCh(c.code)===n&&(!q||c.name.includes(q)))list.unshift({code:c.code,name:c.name,rs:c.rs||'corp',mine:true,on:0,live:false,mem:'?',lv:''});
-    const cc=$('#lbCnt');if(cc)cc.textContent=`🟢 이 채널 ${cnt[n]||0}명 · 회사 ${list.length}곳`;
-    if(setH(ls,list.length?list.map(l=>{const T=THEMES[l.rs]||THEMES.corp;return `<button class="lbco${l.mine?' mine':''}" data-code="${esc(l.code)}" data-nm="${esc(l.name)}"><span class="lbband" style="background:${T.bg}">${T.em}</span><span class="lbcm"><b>${l.lock?'🔒 ':''}${esc(l.name)}${l.mine?' <em>내 회사</em>':''}</b><small>#${esc(l.code)}${l.lv?` · Lv.${l.lv}`:''} · 사원 ${esc(String(l.mem??'?'))}명</small><small class="lbh2">${esc(l.hire||T.hire||'')}</small></span><span class="lbcr">${l.on?`<b class="lbg">🟢 ${l.on}명</b><small>출근 중</small>`:'<small>지금 아무도 없음</small>'}<span class="lbgo">${l.mine?'출근':'방문'} →</span></span></button>`}).join(''):`<div class="lbempty"><b>CH ${n}에는 아직 회사가 없어요</b><p>이 채널 첫 회사를 차려서 사장님이 되어 보세요!</p></div>`))
+    const cc=$('#lbCnt');if(cc)cc.textContent=`🟢 지금 ${Object.values(cnt).reduce((a,b)=>a+b,0)}명 접속 · 회사 ${list.length}곳`;
+    if(setH(ls,list.length?list.map(l=>{const T=THEMES[l.rs]||THEMES.corp;return `<button class="lbco${l.mine?' mine':''}" data-code="${esc(l.code)}" data-nm="${esc(l.name)}"><span class="lbband" style="background:${T.bg}">${T.em}</span><span class="lbcm"><b>${l.lock?'🔒 ':''}${esc(l.name)}${l.mine?' <em>내 회사</em>':''}</b><small>#${esc(l.code)}${l.lv?` · Lv.${l.lv}`:''} · 사원 ${esc(String(l.mem??'?'))}명</small><small class="lbh2">${esc(l.hire||T.hire||'')}</small></span><span class="lbcr">${l.on?`<b class="lbg">🟢 ${l.on}명</b><small>출근 중</small>`:'<small>지금 아무도 없음</small>'}<span class="lbgo">${l.mine?'출근':'방문'} →</span></span></button>`}).join(''):`<div class="lbempty"><b>아직 회사가 없어요</b><p>첫 회사를 차려서 사장님이 되어 보세요!</p></div>`))
     $$('#lbList [data-code]').forEach(b=>b.onclick=()=>lbEnter(b.dataset.code,LBY.ch,b.dataset.nm))}}
 function lbEnter(code,n,nm){code=String(code||'').toUpperCase();if(!code)return;n=n||corpCh(code);LS.set('lupa.ch',String(n));
   if(joined&&Net.code===code&&!Net.gate){hideLanding();tab('office');if((Net.ch||1)!==n)setChannel(n,true);return}
@@ -5520,7 +5524,7 @@ function openHelp(){openModal(`<h2>❓ 조작법</h2><div class="hlp">
   <div><b>채팅</b><span>Enter로 바로 입력 · Tab으로 전체/장소 채팅 전환 · 오른쪽 채팅창은 접을 수 있어요</span></div>
   <div><b>메뉴</b><span>☰ 메뉴에서 내 홈피 · 업무 · 상점 등을 게임 위 창으로 열어요</span></div>
   <div><b>위장</b><span>Esc 또는 \` 키 — 팀장님이 오면 업무 화면으로 순간 변신</span></div>
-  <div><b>채널</b><span>채널마다 회사가 따로 있어요. ☰ → 로비 · 채널 선택에서 옮겨요</span></div>
+  <div><b>다른 회사</b><span>☰ → 구인구직에서 다른 회사에 놀러 가거나 새로 차려요</span></div>
   <div><b>계정</b><span>한 아이디는 한 곳에서만 접속돼요. 새로 로그인하면 이전 접속은 로그아웃돼요</span></div></div>
   <div class="row" style="margin-top:12px"><button class="p" id="hlpX">알겠어요</button></div>`);$('#hlpX').onclick=closeModal}
 cur='office';try{$('#fakeX').onclick=e=>{e.stopPropagation();setHidden(false)}}catch(e){}
