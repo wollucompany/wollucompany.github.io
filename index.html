@@ -102,7 +102,7 @@ main{padding:0 max(3vw,12px) 40px;max-width:1320px}
     <span class="wage" id="wage" title=""></span>
     <span class="stam" title="체력: 업무하면 줄고, 시간이 지나거나 탕비실에서 회복"><span>체력</span><span class="bar"><i id="stamBar"></i></span></span>
     <span id="rank" class="mute"></span>
-    <button id="mailTop" title="쪽지함" aria-label="쪽지함" style="padding:6px 10px">📮</button><button id="misBtn" title="오늘의 미션" aria-label="오늘의 미션" style="padding:6px 10px">📋</button><button id="gearBtn" title="설정" aria-label="설정" style="padding:6px 10px">⚙️</button><button id="hideBtn" title="Esc 또는 ` 키">위장<span class="k"> (Esc)</span></button>
+    <button id="mailTop" title="쪽지함" aria-label="쪽지함" style="padding:6px 10px">📮</button><button id="misBtn" title="오늘의 미션" aria-label="오늘의 미션" style="padding:6px 10px">📋</button><button id="gearBtn" title="설정" aria-label="설정" style="padding:6px 10px">⚙️</button>
   </div>
 </header>
 <nav class="tabs" role="tablist">
@@ -586,12 +586,8 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
       <p class="mute" style="margin-bottom:0">진행 상황은 비밀번호로 암호화해서 서버에 저장되고, 이 기기에도 함께 저장돼요. 다른 기기에서 같은 아이디로 로그인하면 이어서 할 수 있어요.</p>
     </div>
     <div class="card">
-      <h2>몰래 하기 설정</h2>
+      <h2>내 설정</h2>
       <div class="slot"><label for="nameIn">닉네임</label><input id="nameIn" maxlength="12"></div>
-      <div class="slot" style="margin-top:8px"><label for="fakeIn">위장 제목</label><input id="fakeIn" maxlength="40"></div>
-      <label class="chk"><input type="checkbox" id="autoHide"> 다른 창으로 가면 자동으로 위장 화면</label>
-      <label class="chk"><input type="checkbox" id="stealthTitle"> 평소에도 탭 제목을 업무 문서처럼</label>
-      <p class="mute"><kbd>Esc</kbd> 또는 <kbd>`</kbd> 키로 엑셀 화면 전환. 엑셀에서는 셀 입력·수식·정렬·차트·필터가 실제로 돼요. 셀 편집 중 Esc는 편집 취소, 한 번 더 누르면 복귀. <b>모바일</b>은 엑셀 맨 위 파일 이름을 두 번 탭하면 복귀해요.</p>
       <button id="resetBtn" style="margin-top:6px">처음부터 다시 하기</button>
       <div id="resetAsk" class="row hide" style="margin-top:8px"><span class="mute">정말 초기화할까요?</span><button class="p" id="resetYes">초기화</button><button id="resetNo">취소</button></div>
     </div>
@@ -599,50 +595,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
 </section>
 </main>
 
-<!-- 위장 화면: 엑셀 -->
-<style>
-#fake{position:fixed;inset:0;z-index:200;background:#fff;color:#222;font:13px/1.2 "Segoe UI","Malgun Gothic",Pretendard,sans-serif;display:flex;flex-direction:column;color-scheme:light;user-select:none}
-#fake button{min-height:0;border-radius:3px;padding:3px 8px;border:1px solid transparent;background:transparent;color:#222;font-size:12px}
-#fake button:hover{background:#e5f1e9;border-color:#c5dccd}
-#fake .rib{background:#1d6f42;color:#fff;padding:5px 12px;display:flex;gap:16px;align-items:center;font-size:13px}
-#fake .rib input{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:4px;min-height:24px;padding:2px 10px;font-size:12px;width:220px}
-#fake .menu{display:flex;gap:2px;padding:2px 8px 0;background:#f3f3f3;overflow-x:auto;white-space:nowrap}
-#fake .menu button{border-radius:3px 3px 0 0;padding:5px 12px;font-size:13px;flex:none}#fake .tools button,#fake .sheets button{flex:none}
-#fake .menu button.on{background:#fff;border-color:#d6d6d6;border-bottom-color:#fff;color:#1d6f42;font-weight:600}
-#fake .tools{display:flex;gap:4px;padding:6px 8px;background:#fff;border-bottom:1px solid #d6d6d6;border-top:1px solid #d6d6d6;margin-top:-1px;flex-wrap:wrap;align-items:center;min-height:42px}
-#fake .tools .sep{width:1px;height:22px;background:#ddd;margin:0 4px}
-#fake .tools b,#fake .tools i,#fake .tools u{pointer-events:none}
-#fake .fx{display:flex;gap:8px;padding:4px 8px;border-bottom:1px solid #d6d6d6;align-items:center}
-#fake .fx span{border:1px solid #c8c8c8;padding:3px 8px;min-width:64px}
-#fake .fx input{flex:1;border:1px solid #c8c8c8;border-radius:0;min-height:24px;padding:2px 8px;font-size:13px;color:#222;background:#fff}
-#fake .grid{flex:1;overflow:auto;position:relative}
-#fake table{border-collapse:collapse;table-layout:fixed}
-#fake td,#fake th{border:1px solid #e1e1e1;padding:2px 5px;height:22px;white-space:nowrap;overflow:hidden;text-align:right;width:92px;max-width:92px;text-overflow:ellipsis}
-#fake th{background:#f3f3f3;color:#555;font-weight:400;text-align:center;position:sticky;top:0;z-index:2}
-#fake td.rh{background:#f3f3f3;color:#555;text-align:center;width:42px;position:sticky;left:0;z-index:1}
-#fake td.t{text-align:left}#fake td.hd{font-weight:700;background:#e2efda}
-#fake td.in{background:#d7e8dd}#fake td.cur{outline:2px solid #1d6f42;outline-offset:-2px}
-#fake td.memo{background-image:linear-gradient(225deg,#d43c3c 6px,transparent 6px)}
-#fake.nogrid td{border-color:transparent}
-#fake td input{width:100%;border:0;outline:0;padding:0;margin:0;font:inherit;min-height:0;background:#fff;color:#222}
-#fake .flt{float:right;font-size:9px;border:1px solid #aaa;padding:0 2px;margin-left:3px;background:#fff;color:#555}
-#fake .chart{position:absolute;background:#fff;border:1px solid #bbb;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:8px;cursor:move}
-#fake .chart svg{display:block}
-#fake .dd{position:absolute;background:#fff;border:1px solid #bbb;box-shadow:0 4px 12px rgba(0,0,0,.18);z-index:5;min-width:200px;padding:4px 0}
-#fake .dd button{display:block;width:100%;text-align:left;padding:6px 16px;border:0;border-radius:0}
-#fake .sheets{display:flex;gap:2px;background:#f3f3f3;border-top:1px solid #d6d6d6;padding:0 8px;align-items:center}
-#fake .sheets button{padding:5px 14px;border-radius:0;font-size:12px}#fake .sheets button.on{background:#fff;border-bottom:2px solid #1d6f42;color:#1d6f42}
-#fake .status{display:flex;gap:18px;justify-content:flex-end;padding:3px 12px;background:#1d6f42;color:#fff;font-size:12px}
-</style>
-<div id="fake" class="hide" aria-hidden="true">
-  <div class="rib"><b id="fakeSaved">자동 저장 ●</b><span id="fakeName"></span><input placeholder="검색 (Alt+Q)" id="fakeSearch"><span style="margin-left:auto">공유 · 메모</span><button id="fakeX" type="button" title="게임으로 돌아가기 (Esc)" aria-label="돌아가기">✕</button></div>
-  <div class="menu" id="fMenu"></div>
-  <div class="tools" id="fTools"></div>
-  <div class="fx"><span id="fxCell">A1</span><i>fx</i><input id="fxIn" autocomplete="off"></div>
-  <div class="grid" id="fGrid"><table id="fakeT"></table></div>
-  <div class="sheets" id="fSheets"></div>
-  <div class="status" id="fStatus"><span>준비</span></div>
-</div>
+
 
 <style>
 .tag.npc .nm i{color:#8a8f98}
@@ -2176,7 +2129,7 @@ function placeEarn(){const w=$('#earnW');if(!w||w.classList.contains('hide'))ret
 addEventListener('resize',()=>{try{placeEarn()}catch(e){}});
 function renderEarn(){const w=$('#earnW');const on=joined&&!Net.gate&&!!G;w.classList.toggle('hide',!on);const was=document.body.classList.contains('working');document.body.classList.toggle('working',on);if(was!==on)setTimeout(fitView,30);if(!on)return;placeEarn();const{m}=multInfo();
   $('#ewWon').textContent=fmtW(S.won);$('#ewGain').textContent='출근 후 +'+fmtW(shiftEarn);$('#ewRate').textContent=`시급 ${Math.round(WAGE*m).toLocaleString()}원${m>1?' ×'+m:''}`;$('#ewCorp').textContent=`🏢 회사 ${fmtW(G.treasury)}`;const mins=Math.floor((Date.now()-shiftStart)/60000);$('#ewTime').textContent=`${G.name} · ${mins<60?mins+'분':Math.floor(mins/60)+'시간 '+mins%60+'분'}째 근무`}
-function setTitle(){document.title=(hidden||S.set.stealthTitle)?S.set.fake:'월루 컴퍼니';$('#appName').textContent=S.set.stealthTitle?'업무 포털':'월루 컴퍼니'}
+function setTitle(){document.title='월루 컴퍼니';$('#appName').textContent='월루 컴퍼니'}
 setInterval(()=>{const now=Date.now(),dt=Math.min(65,Math.max(0,(now-lastEarn)/1000));lastEarn=now;const{m}=multInfo();
   if(!canEarn())S.frac+=WAGE/3600*dt*m;const w=Math.floor(S.frac);if(w>0){S.won+=w;S.frac-=w}if(prevWon!==null&&S.won>prevWon)shiftEarn+=S.won-prevWon;prevWon=S.won;renderEarn();S.sec+=dt;S.stam=Math.min(100,S.stam+dt/30*(REGEN[curZone()]&&me3.useZ===curZone()&&!(zoneBuff()||{}).full?4:1));touch();renderTop();if(isT('work'))renderWorkStat()},1000);
 
@@ -2391,156 +2344,17 @@ function openModal(html,sticky){const m=$('#modal');m.dataset.sticky=sticky?'1':
 function myTag(){let h=2166136261;for(const c of String(uid))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h.toString(36).toUpperCase().padStart(5,'0').slice(-5)}
 function setMyName(v){v=String(v||'').replace(/[<>\n]/g,'').trim().slice(0,12);if(!v){toast('이름을 입력해 주세요');return false}if(v===S.name)return false;const now=Date.now();S.nameT=(S.nameT||[]).filter(t=>now-t<3600e3);if(S.nameT.length>=5){toast('이름은 1시간에 5번까지 바꿀 수 있어요');return false}S.nameT.push(now);const old=S.name;S.name=v;touch();profileChanged();if(joined&&!Net.gate&&G){try{Net.pub('chat',{name:'📢 알림',text:`${old}님이 이름을 ${v}(으)로 바꿨어요`})}catch(e){}}try{$('#nameIn').value=v}catch(e){}if(isT('home'))renderHome();toast(`이름을 「${v}」(으)로 바꿨어요`);return true}
 function renderSave(){
-  $('#nameIn').value=S.name;$('#fakeIn').value=S.set.fake;$('#autoHide').checked=S.set.autoHide;$('#stealthTitle').checked=S.set.stealthTitle}
+  $('#nameIn').value=S.name;}
 $('#nameIn').onchange=()=>{if(!setMyName($('#nameIn').value))$('#nameIn').value=S.name};
 $('#hnF').onsubmit=e=>{e.preventDefault();setMyName($('#hnIn').value)};
-$('#fakeIn').onchange=()=>{S.set.fake=$('#fakeIn').value.trim()||'업무보고.xlsx';touch();setTitle()};
-$('#autoHide').onchange=e=>{S.set.autoHide=e.target.checked;touch()};
-$('#stealthTitle').onchange=e=>{S.set.stealthTitle=e.target.checked;touch();setTitle()};
+
+
+
 $('#resetBtn').onclick=()=>$('#resetAsk').classList.remove('hide');$('#resetNo').onclick=()=>$('#resetAsk').classList.add('hide');
 $('#resetYes').onclick=()=>{S=fresh();save();refreshAll();$('#resetAsk').classList.add('hide');toast('새로 시작합니다')};
 
-/* ---------- 위장 화면: 실제로 만질 수 있는 가짜 엑셀 ---------- */
-const FC='ABCDEFGHIJKLMN'.split(''),FROWS=60;
-const ref=(r,c)=>FC[c]+(r+1);
-const parseRef=s=>{const m=/^([A-N])(\d+)$/.exec(s);return m?{c:FC.indexOf(m[1]),r:+m[2]-1}:null};
-function mkSheets(){const rnd=(a,b)=>Math.floor(a+Math.random()*(b-a));
-  const sh=(name,cells,meta)=>({name,cells,meta:meta||{}});
-  const A={};const put=(o,r,c,v,st)=>{o[ref(r,c)]={v:String(v),...(st||{})}};
-  put(A,0,0,'2026년 4분기 부서별 실적 집계',{b:1});put(A,1,0,'(단위: 천원)',{color:'#777'});
-  ['부서','구분','10월','11월','12월','4분기 합계','전년 동기','증감률'].forEach((h,c)=>put(A,2,c,h,{b:1,fill:'#e2efda',al:'c'}));
-  const depts=['영업1팀','영업2팀','마케팅','경영지원','개발1팀','개발2팀','디자인','CS','구매','물류','재무','인사','기획','품질'];
-  depts.forEach((d,i)=>{const r=3+i;put(A,r,0,d);put(A,r,1,i%2?'비용':'매출');for(let c=2;c<5;c++)put(A,r,c,rnd(12000,98000));put(A,r,5,`=SUM(C${r+1}:E${r+1})`,{b:1});put(A,r,6,rnd(40000,260000));put(A,r,7,`=(F${r+1}-G${r+1})/G${r+1}`,{fmt:'%'})});
-  const tr=3+depts.length;put(A,tr,0,'합계',{b:1,fill:'#fff2cc'});put(A,tr,1,'',{fill:'#fff2cc'});for(let c=2;c<7;c++)put(A,tr,c,`=SUM(${FC[c]}4:${FC[c]}${tr})`,{b:1,fill:'#fff2cc'});put(A,tr,7,`=(F${tr+1}-G${tr+1})/G${tr+1}`,{fmt:'%',b:1,fill:'#fff2cc'});
-  const B={};put(B,0,0,'2026 월별 손익 추이',{b:1});['월','매출','비용','영업이익','이익률'].forEach((h,c)=>put(B,2,c,h,{b:1,fill:'#e2efda',al:'c'}));
-  for(let m=0;m<12;m++){const r=3+m;put(B,r,0,(m+1)+'월');put(B,r,1,rnd(320000,520000));put(B,r,2,rnd(240000,380000));put(B,r,3,`=B${r+1}-C${r+1}`);put(B,r,4,`=D${r+1}/B${r+1}`,{fmt:'%'})}
-  const Cc={};['거래처명','담당자','연락처','최근 거래일','등급','미수금'].forEach((h,c)=>put(Cc,0,c,h,{b:1,fill:'#e2efda',al:'c'}));
-  const co=['한빛상사','대명물산','서진테크','미래로지스','가온유통','태성산업','누리정밀','동진화학','온새미로','하늘데이터','바른솔루션','청솔건설','새봄식품','라온전자','두레통상'],nm=['김민준','이서연','박도윤','최지우','정하준','강서윤','조우진','윤지민','장예준','임수아','한지호','오채원','서준서','신하은','권유찬'];
-  co.forEach((n,i)=>{const r=1+i;put(Cc,r,0,n);put(Cc,r,1,nm[i]+' '+['대리','과장','차장','팀장'][i%4]);put(Cc,r,2,`02-${rnd(300,999)}-${rnd(1000,9999)}`);put(Cc,r,3,`2026-${rnd(9,13)}-${String(rnd(1,29)).padStart(2,'0')}`);put(Cc,r,4,'ABCS'[i%4]);put(Cc,r,5,rnd(0,9)*rnd(100000,900000))});
-  const D={};['날짜','업무 내용','진행','담당','비고'].forEach((h,c)=>put(D,0,c,h,{b:1,fill:'#e2efda',al:'c'}));
-  const tasks=['주간 보고서 작성','거래처 미팅 자료 준비','4분기 예산 검토','신규 프로젝트 킥오프','회의록 정리','견적서 회신','재고 실사','월말 정산','교육 자료 취합','고객 문의 응대','시스템 점검 요청','계약서 검토'];
-  tasks.forEach((t,i)=>{const r=1+i;put(D,r,0,`12/${String(1+i).padStart(2,'0')}`);put(D,r,1,t,{});put(D,r,2,['완료','진행 중','대기','완료'][i%4],{color:i%4===1?'#c55a11':i%4===2?'#777':'#1d6f42'});put(D,r,3,nm[i%nm.length]);put(D,r,4,i%3?'':'확인 필요')});
-  return[sh('요약',A,{h:2,s:3,e:2+depts.length}),sh('월별 추이',B,{h:2,s:3,e:14}),sh('거래처 목록',Cc,{h:0,s:1,e:15}),sh('업무일지',D,{h:0,s:1,e:12})]}
-const FX={sheets:null,cur:0,sel:{r:3,c:5},anc:{r:3,c:5},edit:null,filter:false,grid:true,zoom:1,charts:[],clip:null,undo:[],tab:'홈',dragging:false};
-try{const o=JSON.parse(LS.get('lupa.fx'));if(o&&Array.isArray(o.sheets)&&o.sheets.length)FX.sheets=o.sheets}catch(e){}
-if(!FX.sheets)FX.sheets=mkSheets();
-let fxSaveT;const fxSave=()=>{clearTimeout(fxSaveT);fxSaveT=setTimeout(()=>LS.set('lupa.fx',JSON.stringify({sheets:FX.sheets})),800)};
-const CSH=()=>FX.sheets[FX.cur];
-const cell=(r,c)=>CSH().cells[ref(r,c)];
-function rawOf(r,c){const x=cell(r,c);return x?x.v:''}
-function valOf(sh,r,c,d=0){const x=sh.cells[ref(r,c)];if(!x||x.v==='')return'';if(x.v[0]==='=')return evalF(sh,x.v,d+1);const n=Number(String(x.v).replace(/,/g,''));return x.v.trim()!==''&&isFinite(n)?n:x.v}
-function evalF(sh,src,d){if(d>30)return'#REF!';let s=src.slice(1).toUpperCase().replace(/\s/g,'');
-  s=s.replace(/(SUM|AVERAGE|MAX|MIN|COUNT)\(([A-N]\d+):([A-N]\d+)\)/g,(m,f,a,b)=>{const p=parseRef(a),q=parseRef(b);if(!p||!q)return'0';const v=[];for(let r=Math.min(p.r,q.r);r<=Math.max(p.r,q.r);r++)for(let c=Math.min(p.c,q.c);c<=Math.max(p.c,q.c);c++){const x=valOf(sh,r,c,d);if(typeof x==='number')v.push(x)}
-    const sum=v.reduce((a,b)=>a+b,0);return String(f==='SUM'?sum:f==='AVERAGE'?(v.length?sum/v.length:0):f==='MAX'?(v.length?Math.max(...v):0):f==='MIN'?(v.length?Math.min(...v):0):v.length)});
-  s=s.replace(/[A-N]\d+/g,m=>{const p=parseRef(m);const x=p?valOf(sh,p.r,p.c,d):0;return typeof x==='number'?'('+x+')':'(0)'});
-  if(!/^[\d+\-*/().]*$/.test(s)||!s)return'#NAME?';try{const r=Function('return ('+s+')')();return isFinite(r)?r:'#DIV/0!'}catch(e){return'#VALUE!'}}
-function disp(r,c){const x=cell(r,c);if(!x)return'';const v=valOf(CSH(),r,c);if(typeof v==='number'){if(x.fmt==='%')return(v*100).toFixed(1)+'%';return Math.abs(v)>=1000||x.fmt===','?Math.round(v).toLocaleString():String(Math.round(v*100)/100)}return String(v)}
-const inSel=(r,c)=>r>=Math.min(FX.sel.r,FX.anc.r)&&r<=Math.max(FX.sel.r,FX.anc.r)&&c>=Math.min(FX.sel.c,FX.anc.c)&&c<=Math.max(FX.sel.c,FX.anc.c);
-const selCells=()=>{const o=[];for(let r=Math.min(FX.sel.r,FX.anc.r);r<=Math.max(FX.sel.r,FX.anc.r);r++)for(let c=Math.min(FX.sel.c,FX.anc.c);c<=Math.max(FX.sel.c,FX.anc.c);c++)o.push([r,c]);return o};
-function fxRender(){const sh=CSH();const meta=sh.meta||{};let h='<tr><th style="width:42px"></th>'+FC.map(c=>`<th>${c}</th>`).join('')+'</tr>';
-  for(let r=0;r<FROWS;r++){h+=`<tr><td class="rh">${r+1}</td>`;for(let c=0;c<FC.length;c++){const x=cell(r,c)||{};const v=disp(r,c);const isNum=typeof valOf(sh,r,c)==='number';
-    const cls=[!isNum?'t':'',inSel(r,c)&&!(FX.sel.r===FX.anc.r&&FX.sel.c===FX.anc.c)?'in':'',FX.sel.r===r&&FX.sel.c===c?'cur':'',x.memo?'memo':''].filter(Boolean).join(' ');
-    const st=[x.b?'font-weight:700':'',x.i?'font-style:italic':'',x.u?'text-decoration:underline':'',x.fill?`background:${x.fill}`:'',x.color?`color:${x.color}`:'',x.al==='c'?'text-align:center':x.al==='l'?'text-align:left':x.al==='r'?'text-align:right':''].filter(Boolean).join(';');
-    const flt=FX.filter&&r===meta.h&&v?'<span class="flt" data-flt="'+c+'">▼</span>':'';
-    h+=`<td data-r="${r}" data-c="${c}"${cls?` class="${cls}"`:''}${st?` style="${st}"`:''}${x.memo?` title="${esc(x.memo)}"`:''}>${FX.edit&&FX.edit.r===r&&FX.edit.c===c?'<input id="fxEd" autocomplete="off">':flt+esc(v)}</td>`}h+='</tr>'}
-  $('#fakeT').innerHTML=h;$('#fake').classList.toggle('nogrid',!FX.grid);$('#fakeT').style.fontSize=(13*FX.zoom)+'px';
-  const ed=$('#fxEd');if(ed){ed.value=FX.edit.v;ed.focus();ed.setSelectionRange(ed.value.length,ed.value.length);ed.oninput=()=>{FX.edit.v=ed.value;$('#fxIn').value=ed.value}}
-  $('#fxCell').textContent=ref(FX.sel.r,FX.sel.c)+(selCells().length>1?` (${selCells().length})`:'');if(document.activeElement!==$('#fxIn'))$('#fxIn').value=FX.edit?FX.edit.v:rawOf(FX.sel.r,FX.sel.c);
-  $('#fSheets').innerHTML=FX.sheets.map((s,i)=>`<button data-sh="${i}"${i===FX.cur?' class="on"':''}>${esc(s.name)}</button>`).join('')+'<button data-sh="+">+</button>';
-  const nums=selCells().map(([r,c])=>valOf(sh,r,c)).filter(v=>typeof v==='number'),cnt=selCells().filter(([r,c])=>rawOf(r,c)!=='').length;
-  $('#fStatus').innerHTML=(FX.msg?`<span style="margin-right:auto">${esc(FX.msg)}</span>`:'<span style="margin-right:auto">준비</span>')+(cnt>1?`<span>평균: ${nums.length?Math.round(nums.reduce((a,b)=>a+b,0)/nums.length).toLocaleString():0}</span><span>개수: ${cnt}</span><span>합계: ${Math.round(nums.reduce((a,b)=>a+b,0)).toLocaleString()}</span>`:'')+`<span>${Math.round(FX.zoom*100)}%</span>`;
-  drawCharts()}
-function fxMsg(t){FX.msg=t;fxRender();clearTimeout(fxMsg.t);fxMsg.t=setTimeout(()=>{FX.msg='';if(hidden)fxRender()},3500)}
-function snap(){FX.undo.push(JSON.stringify(CSH().cells));if(FX.undo.length>40)FX.undo.shift()}
-function setRaw(r,c,v){const k=ref(r,c);const x=CSH().cells[k]||{};x.v=String(v);CSH().cells[k]=x;fxSave()}
-function startEdit(init){FX.edit={r:FX.sel.r,c:FX.sel.c,v:init!=null?init:rawOf(FX.sel.r,FX.sel.c)};FX.anc={...FX.sel};fxRender()}
-function commitEdit(dr=1,dc=0){if(!FX.edit)return;snap();setRaw(FX.edit.r,FX.edit.c,FX.edit.v);FX.edit=null;moveSel(dr,dc,false)}
-function moveSel(dr,dc,ext){FX.sel={r:Math.max(0,Math.min(FROWS-1,FX.sel.r+dr)),c:Math.max(0,Math.min(FC.length-1,FX.sel.c+dc))};if(!ext)FX.anc={...FX.sel};fxRender();const td=$(`#fakeT td[data-r="${FX.sel.r}"][data-c="${FX.sel.c}"]`);td&&td.scrollIntoView({block:'nearest',inline:'nearest'})}
-function styleSel(k,v){snap();const cs=selCells();const all=cs.every(([r,c])=>cell(r,c)&&cell(r,c)[k]===v);cs.forEach(([r,c])=>{const key=ref(r,c);const x=CSH().cells[key]||{v:''};if(all)delete x[k];else x[k]=v;CSH().cells[key]=x});fxSave();fxRender()}
-function sortBy(desc){const sh=CSH(),m=sh.meta||{};if(m.s==null){fxMsg('정렬할 표 범위가 없습니다');return}snap();const c=FX.sel.c;const rows=[];for(let r=m.s;r<=m.e;r++){const o={};for(let k=0;k<FC.length;k++){const x=sh.cells[ref(r,k)];if(x)o[k]=x}rows.push({r,o,v:valOf(sh,r,c)})}
-  rows.sort((a,b)=>{const x=a.v,y=b.v;const n=typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'ko');return desc?-n:n});
-  rows.forEach((row,i)=>{const nr=m.s+i;for(let k=0;k<FC.length;k++){const key=ref(nr,k);const x=row.o[k];if(x){const y={...x};if(y.v[0]==='=')y.v=y.v.replace(new RegExp('([A-N])'+(row.r+1)+'(?!\\d)','g'),'$1'+(nr+1));sh.cells[key]=y}else delete sh.cells[key]}});
-  fxSave();fxMsg(`${FC[c]}열 기준 ${desc?'내림차순':'오름차순'} 정렬`)}
-function autoSum(){const{r,c}=FX.sel;let top=r-1;while(top>=0&&typeof valOf(CSH(),top,c)==='number')top--;if(top===r-1){fxMsg('합계를 낼 숫자가 위에 없습니다');return}snap();setRaw(r,c,`=SUM(${FC[c]}${top+2}:${FC[c]}${r})`);fxRender()}
-function drawCharts(){$$('#fGrid .chart').forEach(x=>x.remove());for(const ch of FX.charts.filter(x=>x.sh===FX.cur)){const d=document.createElement('div');d.className='chart';d.style.left=ch.x+'px';d.style.top=ch.y+'px';
-  const W=360,H=200,max=Math.max(1,...ch.v.map(Math.abs));const bw=(W-40)/ch.v.length;
-  let svg=`<svg width="${W}" height="${H+30}"><text x="${W/2}" y="14" font-size="13" text-anchor="middle" fill="#333">${esc(ch.title)}</text><line x1="30" y1="${H}" x2="${W}" y2="${H}" stroke="#bbb"/>`;
-  if(ch.kind==='line')svg+=`<polyline fill="none" stroke="#1d6f42" stroke-width="2.5" points="${ch.v.map((v,i)=>`${34+i*bw+bw/2},${H-(v/max)*(H-30)}`).join(' ')}"/>`+ch.v.map((v,i)=>`<circle cx="${34+i*bw+bw/2}" cy="${H-(v/max)*(H-30)}" r="3" fill="#1d6f42"/>`).join('');
-  else svg+=ch.v.map((v,i)=>`<rect x="${34+i*bw+2}" y="${H-(Math.max(0,v)/max)*(H-30)}" width="${Math.max(2,bw-4)}" height="${(Math.max(0,v)/max)*(H-30)}" fill="#4472c4"/>`).join('');
-  svg+=ch.l.map((l,i)=>i%Math.ceil(ch.l.length/8)===0?`<text x="${34+i*bw+bw/2}" y="${H+14}" font-size="10" text-anchor="middle" fill="#555">${esc(String(l).slice(0,5))}</text>`:'').join('')+'</svg>';
-  d.innerHTML=svg+'<button style="position:absolute;top:2px;right:2px" data-x="1">✕</button>';$('#fGrid').appendChild(d);
-  d.querySelector('[data-x]').onclick=e=>{e.stopPropagation();FX.charts=FX.charts.filter(x=>x!==ch);drawCharts()};
-  d.onmousedown=e=>{if(e.target.dataset.x)return;e.stopPropagation();const sx=e.clientX-ch.x,sy=e.clientY-ch.y;const mv=ev=>{ch.x=ev.clientX-sx;ch.y=ev.clientY-sy;d.style.left=ch.x+'px';d.style.top=ch.y+'px'};const up=()=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};addEventListener('mousemove',mv);addEventListener('mouseup',up)}}}
-function insertChart(kind){const cs=selCells();let col=FX.sel.c,r0=Math.min(FX.sel.r,FX.anc.r),r1=Math.max(FX.sel.r,FX.anc.r);const m=CSH().meta||{};
-  if(cs.length<2&&m.s!=null){r0=m.s;r1=m.e;col=[...Array(FC.length).keys()].find(c=>typeof valOf(CSH(),m.s,c)==='number')??2}
-  const v=[],l=[];for(let r=r0;r<=r1;r++){const x=valOf(CSH(),r,col);if(typeof x==='number'){v.push(x);l.push(disp(r,0))}}
-  if(!v.length){fxMsg('차트로 만들 숫자 범위를 선택하세요');return}
-  FX.charts.push({sh:FX.cur,kind,v,l,title:(disp(m.h??0,col)||'차트 제목'),x:420+FX.charts.length*20,y:60+FX.charts.length*20});drawCharts();fxMsg('차트를 삽입했습니다')}
-function pivot(){const sh=CSH(),m=sh.meta||{};if(m.s==null)return fxMsg('피벗 원본 범위가 없습니다');const g={};for(let r=m.s;r<=m.e;r++){const k=disp(r,1)||disp(r,0);const v=[...Array(FC.length).keys()].map(c=>valOf(sh,r,c)).find(x=>typeof x==='number')||0;g[k]=(g[k]||0)+v}
-  const l=Object.keys(g),v=l.map(k=>g[k]);FX.charts.push({sh:FX.cur,kind:'bar',v,l,title:'피벗: 항목별 합계',x:460,y:120});drawCharts();fxMsg('피벗 테이블 필드 목록을 업데이트했습니다')}
-const FTABS={
- '파일':[['저장','save'],['다른 이름으로 저장','saveas'],['인쇄','print'],['공유','share'],['내보내기 (PDF)','pdf']],
- '홈':[['붙여넣기','paste'],['복사','copy'],['잘라내기','cut'],'|',['<b>가</b>','b'],['<i>가</i>','i'],['<u>가</u>','u'],'|',['채우기','fill'],['글꼴색','color'],'|',['왼쪽','al'],['가운데','ac'],['오른쪽','ar'],'|',['쉼표 스타일','comma'],['%','pct'],'|',['Σ 자동 합계','sum'],['정렬 ↑','asc'],['정렬 ↓','desc'],['필터','filter'],['지우기','clear']],
- '삽입':[['막대 차트','cbar'],['꺾은선 차트','cline'],['피벗 테이블','pivot'],['메모','memo'],['표','table']],
- '페이지 레이아웃':[['여백','m'],['용지 방향','o'],['크기','sz'],['인쇄 영역','pa'],['배경','bg']],
- '수식':[['Σ 자동 합계','sum'],['SUM','fSUM'],['AVERAGE','fAVERAGE'],['MAX','fMAX'],['MIN','fMIN'],['COUNT','fCOUNT'],['지금 계산','calc']],
- '데이터':[['새로 고침','refresh'],['오름차순','asc'],['내림차순','desc'],['필터','filter'],['중복된 항목 제거','dup'],['데이터 유효성 검사','valid']],
- '검토':[['맞춤법 검사','spell'],['새 메모','memo'],['시트 보호','protect'],['통합 문서 공유','share']],
- '보기':[['눈금선','grid'],['확대/축소','zoom'],['틀 고정','freeze'],['새 창','win']]};
-function fxTools(){$('#fMenu').innerHTML=Object.keys(FTABS).map(t=>`<button data-tab="${t}"${t===FX.tab?' class="on"':''}>${t}</button>`).join('');
-  $('#fTools').innerHTML=FX.tab==='파일'?'<span style="color:#777;font-size:12px">파일 메뉴를 클릭하세요</span>':FTABS[FX.tab].map(x=>x==='|'?'<span class="sep"></span>':`<button data-act="${x[1]}">${x[0]}</button>`).join('')}
-function fxAct(a){const s=selCells();
-  const msgs={print:'인쇄 미리 보기를 준비하는 중…',share:'공유 링크를 만드는 중…',pdf:'PDF로 내보내는 중…',saveas:'다른 이름으로 저장: 최종_진짜최종.xlsx',m:'여백: 보통',o:'용지 방향: 가로',sz:'A4 (210 x 297mm)',pa:'인쇄 영역이 설정되었습니다',bg:'배경 이미지가 없습니다',dup:'중복된 값 0개를 찾아 제거했습니다',valid:'데이터 유효성 검사: 오류 없음',spell:'맞춤법 검사가 완료되었습니다',protect:'시트 보호가 설정되었습니다',freeze:'틀 고정: 첫 행',win:'새 창을 여는 중…',table:'표 서식이 적용되었습니다',calc:'계산 완료'};
-  if(msgs[a])return fxMsg(msgs[a]);
-  if(a==='save'){$('#fakeSaved').textContent='저장됨 ✓ '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});fxSave();return fxMsg('통합 문서를 저장했습니다')}
-  if(a==='b'||a==='i'||a==='u')return styleSel(a,1);
-  if(a==='fill')return styleSel('fill','#ffff00');if(a==='color')return styleSel('color','#d43c3c');
-  if(a==='al'||a==='ac'||a==='ar')return styleSel('al',a[1]);
-  if(a==='comma')return styleSel('fmt',',');if(a==='pct')return styleSel('fmt','%');
-  if(a==='sum')return autoSum();if(a==='asc')return sortBy(false);if(a==='desc')return sortBy(true);
-  if(a==='filter'){FX.filter=!FX.filter;fxRender();return}
-  if(a==='clear'){snap();s.forEach(([r,c])=>delete CSH().cells[ref(r,c)]);fxSave();return fxRender()}
-  if(a==='copy'||a==='cut'){FX.clip=s.map(([r,c])=>({dr:r-Math.min(FX.sel.r,FX.anc.r),dc:c-Math.min(FX.sel.c,FX.anc.c),x:cell(r,c)?{...cell(r,c)}:null}));if(a==='cut'){snap();s.forEach(([r,c])=>delete CSH().cells[ref(r,c)]);fxSave()}return fxMsg('복사할 영역을 선택하고 Enter 키를 누르거나 붙여넣기를 선택하세요')}
-  if(a==='paste'){if(!FX.clip)return fxMsg('클립보드가 비어 있습니다');snap();FX.clip.forEach(o=>{const r=FX.sel.r+o.dr,c=FX.sel.c+o.dc;if(r<FROWS&&c<FC.length){if(o.x)CSH().cells[ref(r,c)]={...o.x};else delete CSH().cells[ref(r,c)]}});fxSave();return fxRender()}
-  if(a==='cbar')return insertChart('bar');if(a==='cline')return insertChart('line');if(a==='pivot')return pivot();
-  if(a==='memo'){const x=CSH().cells[ref(FX.sel.r,FX.sel.c)]||{v:''};x.memo=x.memo?'':'검토 필요 - '+S.name;CSH().cells[ref(FX.sel.r,FX.sel.c)]=x;fxSave();return fxRender()}
-  if(a[0]==='f'&&a.length>3){startEdit(`=${a.slice(1)}(`);return}
-  if(a==='refresh'){snap();const m=CSH().meta;if(m&&m.s!=null)for(let r=m.s;r<=m.e;r++)for(let c=0;c<FC.length;c++){const x=cell(r,c);if(x&&x.v[0]!=='='&&isFinite(+x.v)&&x.v!=='')x.v=String(Math.round(+x.v*(0.97+Math.random()*.06)))}fxSave();return fxMsg('모든 데이터를 새로 고쳤습니다')}
-  if(a==='grid'){FX.grid=!FX.grid;return fxRender()}if(a==='zoom'){FX.zoom=FX.zoom===1?1.25:FX.zoom===1.25?.85:1;return fxRender()}}
-$('#fMenu').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;FX.tab=b.dataset.tab;fxTools();if(FX.tab==='파일'){const dd=document.createElement('div');dd.className='dd';const r=b.getBoundingClientRect();dd.style.left=r.left+'px';dd.style.top=r.bottom+'px';dd.innerHTML=FTABS['파일'].map(x=>`<button data-act="${x[1]}">${x[0]}</button>`).join('');$('#fake').appendChild(dd);setTimeout(()=>addEventListener('mousedown',function cl(ev){if(!dd.contains(ev.target)){dd.remove();removeEventListener('mousedown',cl)}}),0);dd.onclick=ev=>{const a=ev.target.closest('[data-act]');if(a){dd.remove();fxAct(a.dataset.act)}}}};
-$('#fTools').onclick=e=>{const b=e.target.closest('[data-act]');if(b)fxAct(b.dataset.act)};
-$('#fSheets').onclick=e=>{const b=e.target.closest('[data-sh]');if(!b)return;if(b.dataset.sh==='+'){FX.sheets.push({name:'Sheet'+(FX.sheets.length+1),cells:{},meta:{}});FX.cur=FX.sheets.length-1}else FX.cur=+b.dataset.sh;FX.sel={r:0,c:0};FX.anc={r:0,c:0};FX.edit=null;fxSave();fxRender()};
-{let lt=0;const dbl=()=>{const n=Date.now();if(n-lt<450){lt=0;setHidden(false)}else lt=n};$('#fakeName').addEventListener('click',dbl);$('#fSheets').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(b&&+b.dataset.sh===FX.sheets.length-1&&e.pointerType!=='mouse')dbl()})}
-$('#fSheets').ondblclick=e=>{const b=e.target.closest('[data-sh]');if(b&&+b.dataset.sh===FX.sheets.length-1&&FX.sheets.length>=3)setHidden(false)};
-$('#fakeT').addEventListener('mousedown',e=>{const fl=e.target.closest('[data-flt]');if(fl){e.preventDefault();FX.sel={r:FX.sel.r,c:+fl.dataset.flt};const dd=document.createElement('div');dd.className='dd';const r=fl.getBoundingClientRect();dd.style.left=r.left+'px';dd.style.top=r.bottom+'px';dd.innerHTML='<button data-o="a">텍스트 오름차순 정렬</button><button data-o="d">텍스트 내림차순 정렬</button><button data-o="x">(모두 선택)</button>';$('#fake').appendChild(dd);dd.onclick=ev=>{const o=ev.target.dataset.o;dd.remove();if(o==='a')sortBy(false);if(o==='d')sortBy(true)};setTimeout(()=>addEventListener('mousedown',function cl(ev){if(!dd.contains(ev.target)){dd.remove();removeEventListener('mousedown',cl)}}),0);return}
-  const td=e.target.closest('td[data-r]');if(!td||e.target.id==='fxEd')return;e.preventDefault();if(FX.edit)commitEdit(0,0);const r=+td.dataset.r,c=+td.dataset.c;FX.sel={r,c};if(!e.shiftKey)FX.anc={r,c};FX.dragging=true;fxRender()});
-$('#fakeT').addEventListener('mouseover',e=>{if(!FX.dragging)return;const td=e.target.closest('td[data-r]');if(!td)return;FX.sel={r:+td.dataset.r,c:+td.dataset.c};fxRender()});
-addEventListener('mouseup',()=>{FX.dragging=false});
-$('#fakeT').addEventListener('dblclick',e=>{const td=e.target.closest('td[data-r]');if(td)startEdit()});
-$('#fxIn').addEventListener('focus',()=>{if(!FX.edit)FX.edit={r:FX.sel.r,c:FX.sel.c,v:rawOf(FX.sel.r,FX.sel.c),bar:1}});
-$('#fxIn').addEventListener('input',e=>{if(FX.edit)FX.edit.v=e.target.value});
-$('#fxIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();commitEdit(1,0)}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();FX.edit=null;e.target.blur();fxRender()}});
-$('#fakeSearch').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const q=e.target.value.trim();if(!q)return;for(const[i,sh]of FX.sheets.entries())for(const k in sh.cells)if(String(sh.cells[k].v).includes(q)){FX.cur=i;const p=parseRef(k);FX.sel=p;FX.anc={...p};fxRender();fxMsg(`'${q}' 찾음: ${sh.name}!${k}`);return}fxMsg(`'${q}'을(를) 찾을 수 없습니다`)});
-function fxKey(e){const t=e.target;if(t&&(t.id==='fxIn'||t.id==='fakeSearch'))return false;
-  const k=e.key,ctrl=e.ctrlKey||e.metaKey;
-  if(FX.edit){if(k==='Enter'){e.preventDefault();commitEdit(e.shiftKey?-1:1,0);return true}if(k==='Tab'){e.preventDefault();commitEdit(0,e.shiftKey?-1:1);return true}if(k==='Escape'){e.preventDefault();FX.edit=null;fxRender();return true}return false}
-  if(ctrl){const m={b:'b',i:'i',u:'u',s:'save',c:'copy',x:'cut',v:'paste'}[k.toLowerCase()];if(m){e.preventDefault();fxAct(m);return true}if(k.toLowerCase()==='z'){e.preventDefault();const u=FX.undo.pop();if(u){CSH().cells=JSON.parse(u);fxSave();fxRender()}return true}return false}
-  const mv={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],Enter:[1,0],Tab:[0,1]}[k];
-  if(mv){e.preventDefault();let[dr,dc]=mv;if(k==='Enter'&&e.shiftKey)dr=-1;if(k==='Tab'&&e.shiftKey)dc=-1;moveSel(dr,dc,e.shiftKey&&k.startsWith('Arrow'));return true}
-  if(k==='Delete'||k==='Backspace'){e.preventDefault();snap();selCells().forEach(([r,c])=>{const x=CSH().cells[ref(r,c)];if(x)x.v=''});fxSave();fxRender();return true}
-  if(k==='F2'){e.preventDefault();startEdit();return true}
-  if(k.length===1&&k!=='`'&&!e.altKey){e.preventDefault();startEdit(k);return true}
-  return false}
-function setHidden(v){hidden=v;try{renderMailFab()}catch(e){}$('#fake').classList.toggle('hide',!v);$('#fakeName').textContent=S.set.fake;setTitle();if(v){document.activeElement?.blur?.();fxTools();fxRender()}}
-$('#hideBtn').onclick=()=>setHidden(true);
-addEventListener('keydown',e=>{
-  if(hidden){if(e.key==='Escape'){if(FX.edit||document.activeElement===$('#fxIn')){return void(fxKey(e))}e.preventDefault();setHidden(false);return}
-    if(e.key==='`'&&!FX.edit&&!/INPUT/.test(document.activeElement?.tagName||'')){e.preventDefault();setHidden(false);return}
-    fxKey(e);return}
-  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
-  if(e.key==='Escape'||(e.key==='`'&&!typing)){e.preventDefault();closeModal();cancelPlace();closeFedit();setHidden(true)}},true);
-addEventListener('blur',()=>{if(S.set.autoHide)setHidden(true)});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&S.set.autoHide)setHidden(true)});
+/* Esc: 열린 창·배치 취소 (마우스 잠금은 브라우저가 풀어줘요) */
+addEventListener('keydown',e=>{if(e.key==='Escape'){try{closeModal();cancelPlace();closeFedit()}catch(_){}}},true);
 
 /* ---------- 네트워크 (로그인 없는 공개 MQTT 서버) ---------- */
 const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
@@ -4741,23 +4555,30 @@ function inRectOK(x,z){if(!FREE||x<400)return true;const w=G&&wData();if(!w||!w.
 /* ---- 직급 · 담당은 사장실 관리로 ---- */
 {const _o=openBoss;openBoss=function(){_o();try{const s=$('#bwSet');if(s&&!$('#bwRankBtns')){s.insertAdjacentHTML('afterbegin','<div id="bwRankBtns" class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="bwRk">✏️ 직급 이름 정하기</button><button id="bwCrew">👷 건설 담당 지정</button></div>');$('#bwRk').onclick=bmRankEdit;$('#bwCrew').onclick=bmCrewEdit}}catch(e){}}}
 
-/* ---- 1인칭: 마인크래프트처럼 마우스로 시야 (포인터 잠금) ---- */
+/* ---- 마우스로 시야 (포인터 잠금): 1인칭 · 3인칭 둘 다. 건설 모드 3인칭만 커서 자유 · Esc = 커서 보이기 ---- */
 function fpCv(){return R3&&R3.renderer&&R3.renderer.domElement}
-function fpLocked(){return!!(R3&&R3.fp&&document.pointerLockElement===fpCv())}
+function mLocked(){return!!(R3&&document.pointerLockElement&&document.pointerLockElement===fpCv())}
+function fpLocked(){return!!(R3&&R3.fp&&mLocked())}
+function tpLocked(){return!!(R3&&!R3.fp&&mLocked())}
+function mlWanted(){return!!(R3&&!matchMedia('(pointer:coarse)').matches&&!(BM.on&&!R3.fp))}
 function fpCenterEv(btn){const r=fpCv().getBoundingClientRect();return{clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerType:'mouse',button:btn||0,isPrimary:true,preventDefault(){},stopPropagation(){}}}
 function fpLock(){const cv=fpCv();if(!cv||!cv.requestPointerLock||matchMedia('(pointer:coarse)').matches)return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-{const _f=fpToggle;fpToggle=function(on){_f(on);if(!R3)return;if(R3.fp){R3.fpp=0;fpLock()}else{if(document.pointerLockElement)document.exitPointerLock();R3.fpp=null}fpLayers();fpHint()}}
-function fpHint(){let h=$('#fpHint');if(!h){h=document.createElement('div');h.id='fpHint';document.body.appendChild(h)}const on=R3&&R3.fp&&!matchMedia('(pointer:coarse)').matches;h.classList.toggle('hide',!on);h.innerHTML=fpLocked()?'👁️ 1인칭 · <b>Q</b> 또는 <b>Esc</b> 나가기 · <b>E</b> 건설창 · 좌클릭 '+(BM.on?'놓기 · 우클릭 보관(📦)':'이동'):(R3&&R3.fpKeep?'🔨 건설창을 고르면 다시 1인칭으로 · <b>E</b> 닫기':'🖱️ 화면을 클릭하면 마우스로 둘러봐요')}
-document.addEventListener('pointerlockchange',()=>{try{fpHint();const b=$('#stLock');if(b)b.classList.toggle('on',fpLocked())}catch(e){}});
+{const _f=fpToggle;fpToggle=function(on){_f(on);if(!R3)return;if(R3.fp){R3.fpp=0;fpLock()}else{R3.fpp=null;if(mlWanted())fpLock()}fpLayers();fpHint()}}
+function fpHint(){let h=$('#fpHint');if(!h){h=document.createElement('div');h.id='fpHint';document.body.appendChild(h)}const pc=R3&&!matchMedia('(pointer:coarse)').matches;const on=pc&&(R3.fp||mlWanted());h.classList.toggle('hide',!on);
+  const L=mLocked();h.innerHTML=L?(R3.fp?'👁️ 1인칭 · 마우스로 둘러보기 · <b>Q</b> 3인칭 · <b>Esc</b> 커서 · <b>E</b> 건설창 · 좌클릭 '+(BM.on?'놓기 · 우클릭 보관(📦)':'이동'):'🎥 마우스로 둘러보기 · 좌클릭 가운데로 이동 · <b>Q</b> 1인칭 · <b>Esc</b> 커서'):(R3&&R3.fpKeep?'🔨 건설창을 고르면 다시 1인칭으로 · <b>E</b> 닫기':'🖱️ 화면을 클릭하면 마우스로 둘러봐요');
+  let c=$('#fpCross');if(c)c.classList.toggle('hide',!(L||(R3&&R3.fp)))}
+document.addEventListener('pointerlockchange',()=>{try{fpHint();}catch(e){}});
 /* 마우스 움직임 = 시야 */
-addEventListener('mousemove',e=>{if(!fpLocked())return;R3.yaw-=e.movementX*.0026;R3.fpp=Math.max(-1.5,Math.min(1.5,(R3.fpp||0)-e.movementY*.0026));if(BM.on)fpHover()},true);
+addEventListener('mousemove',e=>{if(fpLocked()){R3.yaw-=e.movementX*.0026;R3.fpp=Math.max(-1.5,Math.min(1.5,(R3.fpp||0)-e.movementY*.0026));if(BM.on)fpHover()}else if(tpLocked()){R3.yaw-=e.movementX*.0026;R3.pitch=Math.max(.3,Math.min(1.35,R3.pitch+e.movementY*.0022))}},true);
 /* 잠금 중 클릭: 가운데 조준점 기준 · 우클릭은 파기 */
-addEventListener('pointerdown',e=>{const cv=fpCv();if(!R3||!R3.fp||e.target!==cv)return;if(!fpLocked()){if(e.pointerType==='mouse'&&!matchMedia('(pointer:coarse)').matches){fpLock();e.stopImmediatePropagation();e.preventDefault()}return}
+addEventListener('pointerdown',e=>{const cv=fpCv();if(!R3||e.target!==cv||!(R3.fp||mlWanted()))return;if(!mLocked()){if(e.pointerType==='mouse'&&!matchMedia('(pointer:coarse)').matches){fpLock();e.stopImmediatePropagation();e.preventDefault()}return}
   if(BM.on)return;e.stopImmediatePropagation();e.preventDefault();const ev=fpCenterEv(e.button);
   if(BM.on&&e.button===2){R3.ray.setFromCamera(new THREE.Vector2(0,0),R3.camera);const h=rayFloor();if(h&&typeof bmStoreAt==='function')bmStoreAt(h);bmGhostOff();fpHover();return}
   if(e.button===0){if(BM.on)BM.idle=false;sceneClick(ev);fpHover()}},true);
-for(const t of['pointerup','pointermove','click'])addEventListener(t,e=>{if(fpLocked()&&e.target===fpCv()&&!BM.on){e.stopImmediatePropagation()}},true);
-addEventListener('contextmenu',e=>{if(R3&&R3.fp&&e.target===fpCv())e.preventDefault()},true);
+for(const t of['pointerup','pointermove','click'])addEventListener(t,e=>{if(mLocked()&&e.target===fpCv()&&!BM.on){e.stopImmediatePropagation()}},true);
+addEventListener('contextmenu',e=>{if(R3&&mLocked())e.preventDefault()},true);
+/* 3인칭에서 건설을 켜면 커서를 풀어줘요 (건설은 커서로) */
+setInterval(()=>{try{if(R3&&BM.on&&!R3.fp&&mLocked())document.exitPointerLock();fpHint()}catch(e){}},300);
 function fpHover(){try{if(!BM.on)return;furnHover(fpCenterEv())}catch(e){}}
 setInterval(()=>{if(fpLocked()&&BM.on)fpHover()},250);
 /* 끌어서 볼 때(잠금 아님)도 위아래 시야 맞추기 */
@@ -4765,19 +4586,14 @@ addEventListener('pointermove',()=>{if(R3&&R3.fp&&!fpLocked()&&R3._pdrag!==R3.pi
 /* 내 캐릭터는 1인칭 카메라에 안 보이게 (레이어) */
 function fpLayers(){if(!R3)return;const cam=R3.camera;try{R3.sun.shadow.camera.layers.enable(1)}catch(e){}if(!cam._l1){cam._l1=1;cam.layers.enable(1)}if(R3.fp)cam.layers.disable(1);else cam.layers.enable(1);const a=AV.get(CID);if(a&&a.parts&&a.parts.g)a.parts.g.traverse(o=>o.layers.set(1))}
 setInterval(()=>{try{if(!R3)return;const a=AV.get(CID);if(a&&a.parts&&a.parts.g&&a.parts.g._fpl!==a.parts.g.id){a.parts.g._fpl=a.parts.g.id;fpLayers()}if(R3.fp)fpLayers()}catch(e){}},500);
-/* 오른쪽 버튼에 시야 잠금 추가 */
-{const _h=bmStackHTML;bmStackHTML=function(){let s=_h();if(false)s+=`<button id="stLock" class="${fpLocked()?'on':''}" title="시야 잠금"><i>🔒</i><span>시야잠금</span></button>`;return s}}
-{const _s=bmStack;bmStack=function(){_s();const b=$('#stLock');if(b)b.onclick=()=>{if(fpLocked())document.exitPointerLock();else fpLock()}}}
 
 /* ---- 1인칭 · 시야잠금(E) 버튼: 건설 안 해도 항상 ---- */
-{const _h=bmStackHTML;bmStackHTML=function(){return _h().replace(/<button id="stFP"[\s\S]*?<\/button>/,'').replace(/<button id="stLock"[\s\S]*?<\/button>/,'')}}
+{const _h=bmStackHTML;bmStackHTML=function(){return _h().replace(/<button id="stFP"[\s\S]*?<\/button>/,'')}}
 function viewShown(){return!!(R3&&typeof cur!=='undefined'&&cur==='office'&&!document.querySelector('.landing-on')&&joined)}
 function viewStack(){let el=$('#viewStack');if(!viewShown()){if(el)el.classList.add('hide');return}if(!el){el=document.createElement('div');el.id='viewStack';document.body.appendChild(el)}el.classList.remove('hide');
   const mob=matchMedia('(pointer:coarse)').matches;const html=`<button id="vFP" class="${R3.fp?'on':''}" title="1인칭 시점"><i>👁️</i><span>1인칭</span></button>`;
-  if(el._h!==html){el._h=html;el.innerHTML=html;$('#vFP').onclick=()=>{fpToggle();viewStack()};const l=$('#vLock');if(l)l.onclick=()=>fpLockToggle()}
+  if(el._h!==html){el._h=html;el.innerHTML=html;$('#vFP').onclick=()=>{fpToggle();viewStack()}}
   const bs=$('#bmStack');let top=96;if(bs&&!bs.classList.contains('hide')){const r=bs.getBoundingClientRect();top=r.bottom+6;el.style.right=bs.style.right||'12px'}else{el.style.right='12px';const side=document.querySelector('#officeWrap .side');if(side&&side.getClientRects().length){el.style.top=top+'px';const a=el.getBoundingClientRect(),b=side.getBoundingClientRect();if(b.height>80&&a.bottom>b.top&&a.top<b.bottom&&b.left<a.right)el.style.right=(innerWidth-b.left+8)+'px'}}el.style.top=top+'px'}
-function fpLockToggle(){if(!R3)return;if(!R3.fp){fpToggle(true);viewStack();return}if(fpLocked())document.exitPointerLock();else fpLock();setTimeout(viewStack,60)}
-addEventListener('keydown',e=>{return;if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')||(e.target&&e.target.isContentEditable))return;if(!viewShown()||matchMedia('(pointer:coarse)').matches)return;e.preventDefault();fpLockToggle()});
 document.addEventListener('pointerlockchange',()=>{try{viewStack()}catch(e){}});
 setInterval(()=>{try{viewStack()}catch(e){}},400);
 {const _s=bmStack;bmStack=function(){_s();try{viewStack()}catch(e){}}}
@@ -4788,7 +4604,7 @@ addEventListener('contextmenu',e=>{const t=e.target;if(t&&(/INPUT|TEXTAREA/.test
 {const _v=viewStack;viewStack=function(){_v();const b=$('#vFP');if(b&&!b.querySelector('.kbd')&&!matchMedia('(pointer:coarse)').matches)b.insertAdjacentHTML('beforeend','<b class="kbd">Q</b>')}}
 
 /* ---- 1인칭 = 자동 시야잠금 · 잠금 풀리면 1인칭도 끝 ---- */
-{let was=false;document.addEventListener('pointerlockchange',()=>{const L=fpLocked();if(L){R3.fpKeep=false}else if(was&&R3&&R3.fp&&!R3.fpKeep){fpToggle(false);try{viewStack()}catch(e){}}was=L;try{fpHint()}catch(e){}})}
+document.addEventListener('pointerlockchange',()=>{if(fpLocked())R3.fpKeep=false;try{fpHint()}catch(e){}});
 /* ---- E = 건설창 열기/닫기 (마인크래프트 인벤토리처럼) ---- */
 function bmEKey(){if(!BM.on){const b=$('#bmBtn');if(!b||b.classList.contains('hide'))return;bmToggle(true);if(R3&&R3.fp&&fpLocked()){R3.fpKeep=true;document.exitPointerLock()}return}
   if(BM.mini){BM.mini=false;bmRender();if(R3&&R3.fp&&fpLocked()){R3.fpKeep=true;document.exitPointerLock()}}
@@ -4940,8 +4756,6 @@ BM.stFold=false;let _stMini=null;
 {const _o=outSpot;outSpot=function(k,r,v){const s=_o(k,r,v);s.k=k;return s}}
 
 /* ==== v73 ==== */
-/* 1. 1인칭: 잠금이 안 걸려도 마우스 움직이면 시야가 따라가요 */
-addEventListener('mousemove',e=>{if(!R3||!R3.fp||fpLocked()||matchMedia('(pointer:coarse)').matches)return;if(e.buttons)return;const cv=mCv();if(!cv||e.target!==cv)return;R3.yaw-=(e.movementX||0)*.004;R3.fpp=Math.max(-1.5,Math.min(1.5,(R3.fpp||0)-(e.movementY||0)*.004))},true);
 /* 3·4. 배경 도시 빌딩은 회사 땅에 있을 땐 아예 장면에서 빼요 (깜빡임 없음) */
 setInterval(()=>{try{if(!R3)return;const out=FREE&&joined&&G;for(const m of(window.CITYB||[])){if(out){if(m.parent){m.userData.par=m.parent;m.parent.remove(m)}}else if(!m.parent&&m.userData.par)m.userData.par.add(m)}}catch(e){}},250);
 /* 5. 창 옮기기 · 접기 · 크기 조절 */
@@ -5073,17 +4887,15 @@ function moveLock(dt,ix,iz,lk){
   if(climbFrame(dt,ix,iz,lk))return true;
   if(CAMB.on&&!lk)return true;
   return false}
-/* 3인칭 = 심시티 느낌: 위에서 비스듬히 내려다보고, 회전은 45도씩 딱 맞춰져요. 캐릭터는 부드럽게 따라가요 */
-const CAMS={x:null,z:null,y:0,drag:false,dy:0,init:false};
+/* 3인칭: 위에서 비스듬히 내려다보는 시점 · 마우스로 둘러보기(포인터 잠금) · 캐릭터는 부드럽게 따라가요 */
+const CAMS={x:null,z:null,y:0,init:false};
 function simCamTick(dt){if(!R3||R3.fp){CAMS.x=null;return}
   if(!CAMS.init){CAMS.init=true;R3.pitch=Math.max(R3.pitch,.95);R3.dist=Math.max(R3.dist,15)}
-  if(!CAMB.on)R3.pitch=Math.max(.6,Math.min(1.35,R3.pitch));
+  if(!CAMB.on)R3.pitch=Math.max(.3,Math.min(1.35,R3.pitch));
   if(CAMS.x==null){CAMS.x=me3.x;CAMS.z=me3.z;CAMS.y=me3.vy||0}
   const far=Math.hypot(me3.x-CAMS.x,me3.z-CAMS.z)>12,k=far?1:Math.min(1,dt*7);CAMS.x+=(me3.x-CAMS.x)*k;CAMS.z+=(me3.z-CAMS.z)*k;CAMS.y+=((me3.vy||0)-CAMS.y)*Math.min(1,dt*6)
-  if(R3.yawT!=null&&!CAMS.drag){let d=R3.yawT-R3.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));R3.yaw+=d*Math.min(1,dt*10);if(Math.abs(d)<.002){R3.yaw=R3.yawT;R3.yawT=null}}}
+  if(R3.yawT!=null){let d=R3.yawT-R3.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));R3.yaw+=d*Math.min(1,dt*10);if(Math.abs(d)<.002){R3.yaw=R3.yawT;R3.yawT=null}}}
 function snapYaw(){R3.yawT=Math.round(R3.yaw/(Math.PI/4))*(Math.PI/4)}
-addEventListener('pointerdown',e=>{if(!R3||R3.fp)return;const cv=R3.renderer&&R3.renderer.domElement;if(e.target!==cv)return;CAMS.drag=true;CAMS.dy=R3.yaw},true);
-addEventListener('pointerup',()=>{if(!CAMS.drag)return;CAMS.drag=false;if(R3&&!R3.fp&&Math.abs(R3.yaw-CAMS.dy)>.01)snapYaw()},true);
 /* 건설 모드: 캐릭터는 그대로 두고, 위에서 내려다보는 건설 게임 카메라 */
 function buildCamTick(dt,ix,iz){const want=!!(BM.on&&FREE&&R3&&!R3.fp&&VX.a&&inLot(me3.x,me3.z));
   if(want&&!CAMB.on){CAMB.on=true;CAMB.save={pitch:R3.pitch,dist:R3.dist};CAMB.x=me3.x;CAMB.z=me3.z;CAMB.y=me3.vy||0;CAMB.tp=Math.max(R3.pitch,.95);CAMB.td=Math.max(R3.dist,18);snapYaw();me3.path=null;camHint()}
@@ -5095,9 +4907,8 @@ function buildCamTick(dt,ix,iz){const want=!!(BM.on&&FREE&&R3&&!R3.fp&&VX.a&&inL
   try{const p=w2v(CAMB.x,CAMB.z);const L=vSurf(Math.max(0,Math.min(VX.NB-1,p.x)),Math.max(0,Math.min(VX.NB-1,p.z)));CAMB.y+=(Math.max(0,L*BS)-CAMB.y)*Math.min(1,dt*3)}catch(e){}
 }
 function camTarget(){return CAMB.on?{x:CAMB.x,y:CAMB.y,z:CAMB.z}:(CAMS.x!=null?{x:CAMS.x,y:CAMS.y,z:CAMS.z}:null)}
-addEventListener('keydown',e=>{if(!R3||R3.fp||/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{if(!CAMB.on||!R3||R3.fp||/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
   if(k==='z'||k==='c'){e.preventDefault();{const q=Math.PI/4;R3.yawT=Math.round((R3.yawT??R3.yaw)/q)*q+(k==='z'?1:-1)*q}}
-  if(!CAMB.on)return;
   if(k==='f'){e.preventDefault();CAMB.x=me3.x;CAMB.z=me3.z}
   if(k==='pageup'||k==='pagedown'){e.preventDefault();R3.pitch=Math.max(.45,Math.min(1.4,R3.pitch+(k==='pageup'?.12:-.12)))}},true);
 function camHint(){let el=$('#camHint');if(!el){el=document.createElement('div');el.id='camHint';const v=$('#view');if(!v)return;v.appendChild(el)}
@@ -6196,7 +6007,7 @@ function renderFStore(){const el=$('#fstore');if(!el)return;const show=!!(deco&&
   bindStore('#fstore',renderFStore);$('#fsX').onclick=()=>$('#decoBtn').click()}
 
 /* ===== 첫 화면 (로그인 후 로비) ===== */
-const PATCH=[['v75','3인칭은 심시티처럼 위에서 내려다보는 시점(Z/C 45도 회전, 드래그 후 각도 자동 맞춤) · 1인칭은 마인크래프트 · 건설창을 화면 아래 가로 도크로 · 벽에 붙으면 뚫리던 버그 · 예전 자동 시점·창 이동 코드 정리'],['v74','사다리 등반 상태: W 위 · S 아래 · A/D 옆, 시점과 상관없이 위로, 맨 위·맨 아래에서만 풀림 · 등반 중 점프·이동·상호작용 잠금 · 예전 사다리 코드 정리'],['v73','1인칭 시야 마우스 따라가기 보강 · 건물 이름표 높이 · 배경 빌딩 깜빡임 · 창 옮기기/접기/크기 · 상호작용 버튼 안 가리게 · 떨어지면 꽈당 모션 · 새 이모트(드러눕기·삽질·어질어질·털썩 앉기·낚시·손 크게 흔들기) · 블럭 놓을 때 팔 휘두르기 · 벤치 앉기 · 가만히 있으면 하품'],['v72','오른쪽 도구 버튼 접기/펴기(모바일은 건설창 펼치면 자동 접힘) · 쌓은 블럭 위·옆에도 나무 같은 물건 놓기'],['v71','마인크래프트식 마우스: 좌클릭 놓기 · 우클릭 들기 · 우클릭+좌클릭 지우기(보관함) · 휠 붓 크기 · 휠클릭 끌기 축(가로/세로) · 계단 R 회전 · 사다리는 벽 쪽으로 밀 때만 오르기 · 풀·꽃·밀 식물 · 상점 블럭 미리보기 · 안 쓰는 상점 칸 정리'],['v70','땅 테두리 지하 벽 · 물건 위·아래에도 블럭 · 격자 대신 가리키는 면만 빛남 · 키 표시(R·⌃Z·우클릭·Q·⇧E) · Shift+E 건설 켜기/끄기 · E 건설창'],['v69','📦 보관함: 우클릭으로 블럭·물건을 보관함에 넣고, 보관한 개수만큼은 놓을 때 무료 · 목록에 x개수 표시'],['v68','1인칭 = 자동 시야잠금(Q/Esc로 나가기) · E = 건설창 열기/닫기 · 📐 범위 버튼으로 드래그해서 최대 4×4칸 한 번에'],['v67','Q키 = 1인칭 전환 · 우클릭 메뉴 안 뜸'],['v66','시야잠금 E키 · 1인칭/시야잠금 버튼이 건설 안 해도 항상 보임'],['v65','1인칭: 마우스 움직이면 시야가 따라감(시야 잠금 · Esc로 풀기) · 좌클릭 놓기 · 우클릭 파기 · 1인칭에서 내 머리가 안 보이게'],['v64','오른쪽 동그란 도구 버튼(쌓기·파기·바꾸기·끌기·되팔기·되돌리기·1인칭) · 1인칭 시점 · 건설창 얇게/접기 · 계단·사다리 모양 · 사다리는 벽 옆면에만 · 건물 안에서 맵 밖으로 나가던 버그 · 직급/담당은 사장실 관리로'],['v63','새 회사에 꽃밭·흙길·연못 · 조경 세트 · 계절 블럭(벚꽃·단풍·얼음·금) 회사 레벨 해금 · 집 좋아요 ⭐ · 땅 밖 블럭 산 · 건설할 때 미션 띠 숨김 · 이름표 작게 · 재밌는 회사 이름 추천'],['v62','건설창: 고르면 작은 막대로 접히고 완료 누르면 다시 펼쳐짐 · PC에선 왼쪽에 세로로'],['v61','블럭 캐릭터 · 건물 레벨마다 외관이 달라짐 · 판 땅이 보이게 · 회사 만들 때 채팅창 튀어나오던 문제'],['v60','블럭 월드: 마인크래프트 + 동물의 숲 · 50cm 블럭 땅 파기/쌓기 · 계단·사다리 · 나노블럭 건물·가구 · 건물 외관 꾸미기 · 개인 집 · 시설 건물 · 되돌리기 · 전체 초기화'],['v57','2단계: 물건·건물을 클릭해서 들고 옮기기(반투명 미리보기) · 직원이 빈 책상을 내 자리로 등록 · 등록된 자리는 못 팖 · 복권방 건물 · 입구 위치 · 건물 디자인 · 기능 가구 24종 추가'],['v56','자유 건설 모드: 빈 땅에서 건물 · 바닥 · 벽 · 가구 · 조경을 직접 사서 회사를 키워요 · 직급 이름 직접 정하기 · 회사 컨셉 삭제 · 전체 초기화'],['v55','컨셉마다 본관 · 복지동 · 은행 · 증권사 · 카지노 · 복권방을 새로 지음 · 건물 모양과 지붕 이름표 · 입구/출구 빛 표시 · 맵 버그 수정'],['v54','건물마다 안으로 들어가는 연출 · 장소 채팅 / 전체 채팅 · 회사 캠퍼스 · 은행 · 카지노 건물 · 터치 이동 수정'],['v53','컨셉마다 전용 야외 맵 9종 (부대 · 학교 · 연구소 · 병원 · 시청 · 카페 · 방송국 · 길드 · 스타트업) · 미니게임 · 컨셉 의상 26종'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
+const PATCH=[['v76','3인칭도 마인크래프트처럼 마우스를 움직이면 시점이 돌아가요(화면 가운데 조준점) · Esc는 마우스 커서 보이기 · 위장(가짜 엑셀) 기능 삭제'],['v75','3인칭은 심시티처럼 위에서 내려다보는 시점(Z/C 45도 회전, 드래그 후 각도 자동 맞춤) · 1인칭은 마인크래프트 · 건설창을 화면 아래 가로 도크로 · 벽에 붙으면 뚫리던 버그 · 예전 자동 시점·창 이동 코드 정리'],['v74','사다리 등반 상태: W 위 · S 아래 · A/D 옆, 시점과 상관없이 위로, 맨 위·맨 아래에서만 풀림 · 등반 중 점프·이동·상호작용 잠금 · 예전 사다리 코드 정리'],['v73','1인칭 시야 마우스 따라가기 보강 · 건물 이름표 높이 · 배경 빌딩 깜빡임 · 창 옮기기/접기/크기 · 상호작용 버튼 안 가리게 · 떨어지면 꽈당 모션 · 새 이모트(드러눕기·삽질·어질어질·털썩 앉기·낚시·손 크게 흔들기) · 블럭 놓을 때 팔 휘두르기 · 벤치 앉기 · 가만히 있으면 하품'],['v72','오른쪽 도구 버튼 접기/펴기(모바일은 건설창 펼치면 자동 접힘) · 쌓은 블럭 위·옆에도 나무 같은 물건 놓기'],['v71','마인크래프트식 마우스: 좌클릭 놓기 · 우클릭 들기 · 우클릭+좌클릭 지우기(보관함) · 휠 붓 크기 · 휠클릭 끌기 축(가로/세로) · 계단 R 회전 · 사다리는 벽 쪽으로 밀 때만 오르기 · 풀·꽃·밀 식물 · 상점 블럭 미리보기 · 안 쓰는 상점 칸 정리'],['v70','땅 테두리 지하 벽 · 물건 위·아래에도 블럭 · 격자 대신 가리키는 면만 빛남 · 키 표시(R·⌃Z·우클릭·Q·⇧E) · Shift+E 건설 켜기/끄기 · E 건설창'],['v69','📦 보관함: 우클릭으로 블럭·물건을 보관함에 넣고, 보관한 개수만큼은 놓을 때 무료 · 목록에 x개수 표시'],['v68','1인칭 = 자동 시야잠금(Q/Esc로 나가기) · E = 건설창 열기/닫기 · 📐 범위 버튼으로 드래그해서 최대 4×4칸 한 번에'],['v67','Q키 = 1인칭 전환 · 우클릭 메뉴 안 뜸'],['v66','시야잠금 E키 · 1인칭/시야잠금 버튼이 건설 안 해도 항상 보임'],['v65','1인칭: 마우스 움직이면 시야가 따라감(시야 잠금 · Esc로 풀기) · 좌클릭 놓기 · 우클릭 파기 · 1인칭에서 내 머리가 안 보이게'],['v64','오른쪽 동그란 도구 버튼(쌓기·파기·바꾸기·끌기·되팔기·되돌리기·1인칭) · 1인칭 시점 · 건설창 얇게/접기 · 계단·사다리 모양 · 사다리는 벽 옆면에만 · 건물 안에서 맵 밖으로 나가던 버그 · 직급/담당은 사장실 관리로'],['v63','새 회사에 꽃밭·흙길·연못 · 조경 세트 · 계절 블럭(벚꽃·단풍·얼음·금) 회사 레벨 해금 · 집 좋아요 ⭐ · 땅 밖 블럭 산 · 건설할 때 미션 띠 숨김 · 이름표 작게 · 재밌는 회사 이름 추천'],['v62','건설창: 고르면 작은 막대로 접히고 완료 누르면 다시 펼쳐짐 · PC에선 왼쪽에 세로로'],['v61','블럭 캐릭터 · 건물 레벨마다 외관이 달라짐 · 판 땅이 보이게 · 회사 만들 때 채팅창 튀어나오던 문제'],['v60','블럭 월드: 마인크래프트 + 동물의 숲 · 50cm 블럭 땅 파기/쌓기 · 계단·사다리 · 나노블럭 건물·가구 · 건물 외관 꾸미기 · 개인 집 · 시설 건물 · 되돌리기 · 전체 초기화'],['v57','2단계: 물건·건물을 클릭해서 들고 옮기기(반투명 미리보기) · 직원이 빈 책상을 내 자리로 등록 · 등록된 자리는 못 팖 · 복권방 건물 · 입구 위치 · 건물 디자인 · 기능 가구 24종 추가'],['v56','자유 건설 모드: 빈 땅에서 건물 · 바닥 · 벽 · 가구 · 조경을 직접 사서 회사를 키워요 · 직급 이름 직접 정하기 · 회사 컨셉 삭제 · 전체 초기화'],['v55','컨셉마다 본관 · 복지동 · 은행 · 증권사 · 카지노 · 복권방을 새로 지음 · 건물 모양과 지붕 이름표 · 입구/출구 빛 표시 · 맵 버그 수정'],['v54','건물마다 안으로 들어가는 연출 · 장소 채팅 / 전체 채팅 · 회사 캠퍼스 · 은행 · 카지노 건물 · 터치 이동 수정'],['v53','컨셉마다 전용 야외 맵 9종 (부대 · 학교 · 연구소 · 병원 · 시청 · 카페 · 방송국 · 길드 · 스타트업) · 미니게임 · 컨셉 의상 26종'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
 function showLanding(){const el=$('#landing');if(!el||KICK||!SESSION)return;if(!el.classList.contains('hide')){renderLanding();return}LBY.step='ch';LBY.busy=null;LBY.ch=chanPref();el.classList.remove('hide');document.body.classList.add('landing-on');bgStart();renderLanding();(async()=>{try{if(!ONLINE_ACCT)return;if(!Net.c&&!await ensureConn())return;lobbySub();Net.c.publish(LOBBY+'who','{}');lpSend();lbRefresh()}catch(e){}})()}
 setInterval(()=>{if(landingOn())lbRefresh()},3000);
 function hideLanding(){const el=$('#landing');if(el)el.classList.add('hide');document.body.classList.remove('landing-on')}
@@ -7361,11 +7172,10 @@ function openHelp(){openModal(`<h2>❓ 조작법</h2><div class="hlp">
   <div><b>시점</b><span>화면 끌기로 둘러보기 · 휠이나 두 손가락으로 확대/축소</span></div>
   <div><b>채팅</b><span>Enter로 바로 입력 · Tab으로 전체/장소 채팅 전환 · 오른쪽 채팅창은 접을 수 있어요</span></div>
   <div><b>메뉴</b><span>☰ 메뉴에서 내 홈피 · 업무 · 상점 등을 게임 위 창으로 열어요</span></div>
-  <div><b>위장</b><span>Esc 또는 \` 키 — 팀장님이 오면 업무 화면으로 순간 변신</span></div>
   <div><b>채널</b><span>채널마다 회사가 따로 있어요. ☰ → 로비 · 채널 선택에서 옮겨요</span></div>
   <div><b>계정</b><span>한 아이디는 한 곳에서만 접속돼요. 새로 로그인하면 이전 접속은 로그아웃돼요</span></div></div>
   <div class="row" style="margin-top:12px"><button class="p" id="hlpX">알겠어요</button></div>`);$('#hlpX').onclick=closeModal}
-cur='office';try{$('#fakeX').onclick=e=>{e.stopPropagation();setHidden(false)}}catch(e){}
+cur='office';
 refreshAll();document.body.classList.add('tab-'+cur);
 const lastCode=LS.get('lupa.code');if(lastCode)$('#codeIn').value=lastCode;
 if(!window.mqtt){$('#roomOff').textContent='실시간 연결 라이브러리를 불러오지 못했어요 (인터넷 연결 필요). 혼자 기능은 모두 쓸 수 있어요.';$('#roomOff').classList.remove('hide')}
