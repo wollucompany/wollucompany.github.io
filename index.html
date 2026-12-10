@@ -2117,7 +2117,7 @@ $('#gearBtn').onclick=()=>tab('save');
 setTimeout(()=>{try{renderQuick()}catch(e){}},500);
 $('#mailFab').onclick=openMailList;$('#mailTop').onclick=()=>{mailInit();openMailList()};
 /* ---------- 🎁 쿠폰 (번호는 해시로만 저장) ---------- */
-const CPN={'53e6a479dffc0614d22a2734e1ee6d9ea5f61e74e09702e508219ddb097ca4c5':[500000000000,'🧪 테스트용 오천억'],'3d55e562531f2abf8a8fc2ed542b76f701a5b6f86a4bc8156f7ff34455ed3696':[500000000000,'💎 단 한 명만 받는 오천억 잭팟',1],'9b93403e7bb1b76faa87f07811fb7560654d9b786f6ed85360aaae79013bbaea':[100000,'🎉 월루 컴퍼니 오픈 기념'],'19c6708e0672062326afa15caced51ee479dc802ec494e53683a64b8e3f8c2e7':[200000,'🎄 메리 크리스마스 보너스'],'b2fbdd745e956cbe260543874891c09d5471749a9e2efc99f394f24d98030521':[150000,'🏃 칼퇴 기념 보너스']};
+const CPN={'53e6a479dffc0614d22a2734e1ee6d9ea5f61e74e09702e508219ddb097ca4c5':[500000000000,'🧪 테스트용 오천억'],'a4cf1c44f8ce5c0777395aea3b9ed24c30338b02d773b2931b5382e1a88be1b5':[50000000000,'🧪 테스트용 오백억'],'3d55e562531f2abf8a8fc2ed542b76f701a5b6f86a4bc8156f7ff34455ed3696':[500000000000,'💎 단 한 명만 받는 오천억 잭팟',1],'9b93403e7bb1b76faa87f07811fb7560654d9b786f6ed85360aaae79013bbaea':[100000,'🎉 월루 컴퍼니 오픈 기념'],'19c6708e0672062326afa15caced51ee479dc802ec494e53683a64b8e3f8c2e7':[200000,'🎄 메리 크리스마스 보너스'],'b2fbdd745e956cbe260543874891c09d5471749a9e2efc99f394f24d98030521':[150000,'🏃 칼퇴 기념 보너스']};
 const CPN_END=Date.UTC(2026,11,15,15,0,0); // 2026-12-15 24:00 KST
 $('#cpnF').onsubmit=async e=>{e.preventDefault();const code=$('#cpnIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length!==10){toast('쿠폰 번호는 영문·숫자 10자리예요');return}
