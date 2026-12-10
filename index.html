@@ -544,7 +544,7 @@ body.tab-shop main{max-width:none}
         <div class="sub" id="bossBox"><h3>회사 설정 <span class="mute" style="font-weight:400">— 사장 전용</span></h3>
           <div style="display:grid;gap:8px"><div class="slot"><label for="corpNameIn">회사 이름</label><input id="corpNameIn" maxlength="20"></div>
           <div class="slot"><label for="hireIn">구인 문구</label><input id="hireIn" maxlength="60" placeholder="예: 칼퇴 보장, 간식 무한 리필"></div>
-           <div class="slot"><label for="rsetIn">직급 체계</label><select id="rsetIn"></select><span class="mute" id="rsetPv" style="font-size:12px;grid-column:1/-1;line-height:1.5"></span></div>
+           <div class="slot"><label for="rsetIn">직급 체계</label><select id="rsetIn"></select><span class="mute" id="rsetPv" style="font-size:12px;grid-column:1/-1;line-height:1.5"></span></div>           <div class="slot rcSlot"><label>✏️ 직급 이름</label><div id="rcIns" class="rcG"></div><span class="mute" style="font-size:12px;grid-column:1/-1;line-height:1.5">칸에 직접 써서 바꿔요 (왼쪽 위부터 가장 낮은 직급 → 마지막이 대표). 위에서 직급 체계를 고르면 그 이름으로 채워져요.</span></div>
           <div class="slot"><label>공개 방식</label><div class="seg" id="visSeg" role="group" aria-label="공개 방식"><button type="button" data-v="open">공개</button><button type="button" data-v="private">비공개</button></div></div>
           <div class="slot"><label for="pwIn">비밀번호</label><input id="pwIn" type="password" maxlength="20" placeholder="새로 정하거나 바꿀 때만 입력"></div>
           <div class="slot"><label>이력서 받기</label><div class="seg" id="hireSeg" role="group" aria-label="이력서 받기"><button type="button" data-v="auto">자동 채용</button><button type="button" data-v="review">검토 후 채용</button></div></div>
@@ -1199,6 +1199,8 @@ body.fs #officeWrap .log .msg.them .bub{color:#1d2433!important;background:rgba(
 body.fpOn #fpCross{display:block}
 #fpHint{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:29;background:rgba(18,22,32,.82);color:#fff;padding:6px 14px;border-radius:999px;font-size:12.5px;pointer-events:none;white-space:nowrap}
 #fpHint.hide{display:none}
+.rcG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;grid-column:1/-1}.rcG input{min-width:0;padding:5px 6px;font-size:12.5px}
+#pingSt{margin-left:8px;font-size:12px;font-weight:700}#pingSt.ok{color:#7dffb0}#pingSt.mid{color:#ffd23b}#pingSt.bad{color:#ff8a8a}
 #rtcSt{margin-left:8px;color:#7dffb0;font-size:12px;font-weight:700}#rtcSt.hide{display:none}
 </style>
 
@@ -2457,7 +2459,7 @@ addEventListener('blur',()=>{if(S.set.autoHide)setHidden(true)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&S.set.autoHide)setHidden(true)});
 
 /* ---------- 네트워크 (로그인 없는 공개 MQTT 서버) ---------- */
-const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const dec=new TextDecoder();
 const Net={c:null,base:'',code:'',H:{},n:0,
   on(k,f){(this.H[k]=this.H[k]||[]).push(f)},
@@ -2483,7 +2485,6 @@ function connectAll(){return new Promise((res,rej)=>{if(!window.mqtt)return rej(
   const st=t=>{try{$('#roomSt').textContent=t}catch(e){}};st('서버 연결 중…');
   const start=i=>{if(i>=BROKERS.length)return;started++;let c;try{c=mqtt.connect(BROKERS[i],{clientId:'lupa_'+CID+'_'+i,connectTimeout:6000,reconnectPeriod:4000,keepalive:60,clean:true})}catch(e){return}F.add(c);c.once('connect',()=>{if(!ok){ok=true;res(F)}})};
   start(0);start(1);
-  setTimeout(()=>start(2),3000);
   setTimeout(()=>{if(!ok){F.end(true);rej('all')}},16000)})}
 const WAITERS=new Map();
 function fetchRetained(topic,ms=3000){return new Promise(res=>{if(!Net.c)return res(null);let t;const done=v=>{if(WAITERS.get(topic)!==done)return;WAITERS.delete(topic);clearTimeout(t);if(!Net.base||!topic.startsWith(Net.base)){try{Net.c.unsubscribe(topic)}catch(e){}}res(v||null)};t=setTimeout(()=>done(null),ms);WAITERS.set(topic,done);try{Net.c.subscribe(topic,{qos:0})}catch(e){done(null)}})}
@@ -2571,7 +2572,7 @@ function setCh(m){chMode=m;renderCh()}
 $('#chBtn').onclick=()=>{setCh(chMode==='all'?'zone':'all');$('#chatIn').focus()};
 $('#chatIn').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.isComposing){e.preventDefault();setCh(chMode==='all'?'zone':'all')}});
 const zt=z=>`<span class="zt">${esc(zoneName(z))}</span>`;
-Net.on('chat',d=>{if(!d||!d.text)return;const far=!!(d.fl&&d.fl!==areaKey(me3.x)&&AREAS[d.fl]);const z=d.z?String(d.z):'';if(z&&z!==curZone())return;const p=Peers.get(d.cid);const nm=String(d.name||p?.p?.name||'?').slice(0,12);const t=String(d.text).slice(0,200);addChat(d.cid,far?nm+' · '+AREAS[d.fl].n:nm,t,z,false,far);if(!far)bubble(d.cid,t)});
+Net.on('chat',d=>{if(!d||!d.text)return;const far=!!(d.fl&&d.fl!==areaKey(me3.x)&&AREAS[d.fl]);const z=d.z?String(d.z):'';if(z&&z!==curZone()){addChat(d.cid,String(d.name||'?').slice(0,12)+' · 📍'+zoneName(z),String(d.text).slice(0,200),z,false,true);return}const p=Peers.get(d.cid);const nm=String(d.name||p?.p?.name||'?').slice(0,12);const t=String(d.text).slice(0,200);addChat(d.cid,far?nm+' · '+AREAS[d.fl].n:nm,t,z,false,far);if(!far)bubble(d.cid,t)});
 $('#chatF').onsubmit=e=>{e.preventDefault();const t=$('#chatIn').value.trim().slice(0,200);if(!t)return;if(!joined){toast('먼저 방에 들어가세요');return}missionHit('chat');const z=chMode==='zone'?curZone():'',fl=areaKey(me3.x);Net.pub('chat',z?{name:S.name,text:t,z,fl}:{name:S.name,text:t,fl});addChat(CID,S.name,t,z,true);bubble(CID,t);$('#chatIn').value=''};
 $('#joinBtn').onclick=()=>join($('#codeIn').value);setTimeout(renderCh,0);
 $('#codeIn').onkeydown=e=>{if(e.key==='Enter')join($('#codeIn').value)};
@@ -2683,7 +2684,7 @@ const RSETS={corp:['🏢 회사',CR],
   studio:['🎬 방송 · 스튜디오',['연습생','막내','조연출','작가','PD','편집장','팀장','국장','본부장','상무','부사장','대표 PD']],
   guild:['⚔️ 게임 길드',['견습생','길드원','정예','기사','부관','장교','간부','원로','공대장','부마스터','부길드장','길드마스터']],
   startup:['🚀 스타트업',['인턴','주니어','미들','시니어','리드','매니저','헤드','디렉터','VP','CTO','COO','CEO']]};
-const RS=()=>(G&&RSETS[G.rset])?RSETS[G.rset][1]:CR;
+const RS=()=>(G&&Array.isArray(G.rc)&&G.rc.length===12)?G.rc.map((x,i)=>String(x||'').slice(0,10)||((RSETS[G.rset]||RSETS.corp)[1][i])):(G&&RSETS[G.rset])?RSETS[G.rset][1]:CR;
 const rnS=(rs,r)=>r<0?'일반인':((RSETS[rs]||RSETS.corp)[1][r]||'');const topT=rs=>(!rs||rs==='corp'||!RSETS[rs])?'대표이사':RSETS[rs][1][11];
 const rn=r=>r<0?'일반인':RS()[r];
 /* 직무: 직급과 별개로 하는 일. 직무에 맞는 업무는 수당 +15% */
@@ -2704,7 +2705,7 @@ function gPublish(){if(!G||!joined)return;fixG(G);G.ver=(G.ver||0)+1;G.ts=Date.n
 Net.on('guild',d=>{if(!d&&joined&&!Net.gate&&G){const n=G.name;if(corpOf(Net.code)){dropCorp(Net.code);touch();corpSync()}G=null;toast(`${n}이(가) 파산해서 문을 닫았어요`);leave();return}if(!d||!d.g||typeof d.g!=='object'||!d.g.members||!d.g.owner)return;const g=d.g;
   if(G&&d.cid!==CID&&!Net.gate&&(g.ver>G.ver||(g.ver===G.ver&&g.ts>G.ts))&&!validG(G,g,d.uid)){console.warn('rejected guild update');if(amLeader()){G.ver=Math.max(G.ver,g.ver)+1;gPublish()}return}
   if(!G||g.ver>G.ver||(g.ver===G.ver&&g.ts>G.ts)){if(d.cid!==CID)lastGuildRecv=Date.now();G=sanitizeG(g);LS.set('lupa.g6.'+Net.code,JSON.stringify(G));if(Net.gate){gateDecide();return}afterGuild();if(d.cid!==CID)guildHeal();if(G.owner===uid&&afterGuild.wasOwner===false){toast('👑 대표가 됐어요! 사장실 관리를 쓸 수 있어요');sys('👑 당신이 이 회사의 새 대표가 됐어요')}afterGuild.wasOwner=G.owner===uid;if(afterGuild.rs!==G.rset){afterGuild.rs=G.rset;setTimeout(()=>{try{npcRename();for(const k of AV.keys())updateAvatar(k);renderPpl();if(isT('home'))renderHome()}catch(e){}},0)}if(!isT('corp')&&G.reqs.some(r=>r.status==='pending'&&canSign(r)))$('#corpDot').classList.remove('hide')}});
-function validG(o,g,pub){try{if(g.owner!==o.owner){if(pub!==o.owner||!g.members||!g.members[g.owner]||+g.members[g.owner].rank!==11||!o.members[g.owner]||o.members[g.owner].rank<0)return false}if(pub!==o.owner&&(g.rset||'corp')!==(o.rset||'corp'))return false;const boss=pub===o.owner;
+function validG(o,g,pub){try{if(g.owner!==o.owner){if(pub!==o.owner||!g.members||!g.members[g.owner]||+g.members[g.owner].rank!==11||!o.members[g.owner]||o.members[g.owner].rank<0)return false}if(pub!==o.owner&&(g.rset||'corp')!==(o.rset||'corp'))return false;if(pub!==o.owner&&JSON.stringify(g.rc||null)!==JSON.stringify(o.rc||null))return false;const boss=pub===o.owner;
   const dt=Math.max(0,(Date.now()-(o.ts||Date.now()))/1000)+90;const don=Math.max(0,Math.min(1e11,(+g.donSum||0)-(+o.donSum||0)));if((+g.treasury||0)>(o.treasury||0)+dt*WAGE*5/3600+3500000+don)return false;
   for(const[u,m]of Object.entries(g.members||{})){const om=o.members[u];if(!boss&&u!==pub&&om&&(m.role||'')!==(om.role||''))return false;const nr=+m.rank,or=om?om.rank:-1;if(nr===or||boss)continue;if(u===pub&&(nr===-1||(or===-1&&nr===1&&o.hireMode==='auto')))continue;return false}
   if(!boss)for(const u of Object.keys(o.members))if(!g.members[u]&&o.members[u].rank>=0&&u!==pub)return false;
@@ -2713,7 +2714,7 @@ function validG(o,g,pub){try{if(g.owner!==o.owner){if(pub!==o.owner||!g.members|
   if(!boss){for(const[u,a]of Object.entries(g.claims||{}))if((+a||0)>(+(o.claims||{})[u]||0))return false;for(const k of Object.keys(g.wel||{}))if(!(o.wel||{})[k])return false;const pj=x=>JSON.stringify(Object.entries(x||{}).filter(([,v])=>+v>0).map(([k,v])=>[k,+v]).sort());if(pj(g.pay)!==pj(o.pay)||(g.pw||'')!==(o.pw||'')||(g.hireMode==='auto')!==(o.hireMode==='auto'))return false}
   return true}catch(e){return true}}
 function fixG(g){if(!g)return g;if(!g.fac||typeof g.fac!=='object')g.fac={};if(!g.seat||typeof g.seat!=='object'||Array.isArray(g.seat))g.seat={};for(const u of Object.keys(g.seat)){const v=Math.floor(+g.seat[u]);if(!g.members||!g.members[u]||g.members[u].rank<0||!(v>=0&&v<PSEAT.length))delete g.seat[u];else g.seat[u]=v}if(g.annex)g.fac.annex=true;for(const k of['wel','pay','sal','salf','contrib','claims'])if(!g[k]||typeof g[k]!=='object')g[k]={};if(!g.goal||typeof g.goal!=='object')g.goal={d:'',t:0,p:0,done:false};g.party=+g.party||0;return g}
-function sanitizeG(g){g.listed=true;g.hc=Math.max(1,Math.min(8,+g.hc||1));g.rset=RSETS[g.rset]?g.rset:'corp';fixG(g);g.hireMode=g.hireMode==='auto'?'auto':'review';g.annex=!!g.annex;g.sales=Math.max(0,Math.floor(+g.sales||0));g.items=Array.isArray(g.items)?g.items.filter(i=>FN[i.type]).slice(0,200):[];g.reqs=Array.isArray(g.reqs)?g.reqs.slice(-30):[];g.claims=g.claims&&typeof g.claims==='object'?g.claims:{};g.logs=Array.isArray(g.logs)?g.logs:[];g.treasury=Math.max(0,Math.floor(+g.treasury||0));
+function sanitizeG(g){g.listed=true;g.hc=Math.max(1,Math.min(8,+g.hc||1));g.rset=RSETS[g.rset]?g.rset:'corp';g.rc=Array.isArray(g.rc)&&g.rc.length===12?g.rc.map(x=>String(x||'').slice(0,10)):null;fixG(g);g.hireMode=g.hireMode==='auto'?'auto':'review';g.annex=!!g.annex;g.sales=Math.max(0,Math.floor(+g.sales||0));g.items=Array.isArray(g.items)?g.items.filter(i=>FN[i.type]).slice(0,200):[];g.reqs=Array.isArray(g.reqs)?g.reqs.slice(-30):[];g.claims=g.claims&&typeof g.claims==='object'?g.claims:{};g.logs=Array.isArray(g.logs)?g.logs:[];g.treasury=Math.max(0,Math.floor(+g.treasury||0));
   g.owner=String(g.owner||'');g.pw=typeof g.pw==='string'?g.pw:'';g.listed=g.listed!==false;g.hire=String(g.hire||'').slice(0,60);g.name=String(g.name||'이름 없는 회사').slice(0,20);
   for(const k in g.members){const m=g.members[k];m.rank=Math.max(-1,Math.min(11,Math.floor(+m.rank)||0));if(isNaN(+g.members[k].rank))m.rank=-1;m.seen=+m.seen||0;m.name=String(m.name||'?').slice(0,12);m.role=ROLEM[m.role]?m.role:'';if(k!==g.owner&&m.rank===11)m.rank=-1}if(g.members[g.owner])g.members[g.owner].rank=11;return g}
 const rankHolder=r=>{if(r<=1)return null;for(const[u,m]of Object.entries(G.members))if(m.rank===r)return u;return null};
@@ -2755,7 +2756,7 @@ function corpRanks(){const now=Date.now();const L=[...Listings.values()].filter(
 function rankBuffOf(code){const L=corpRanks(),n=L.length,i=L.findIndex(l=>l.code===code);if(i<0)return{pos:0,n,b:0};const b=n>=5?([.2,.12,.07][i]||0):(i===0?.15:0);return{pos:i+1,n,b}}
 const corpCap=()=>CAP[Math.min(14,corpLv())];
 const headcount=()=>G?Object.values(G.members).filter(m=>m.rank>=0).length:0;
-const lockedZone=id=>!!FACZ[id]&&!(G&&G.fac&&G.fac[FACZ[id]]);
+const lockedZone=id=>false;
 const lockedAt=(x,z)=>{const q=zoneAt(x,z);return!!(q&&lockedZone(q.id))};
 const WEL=[{id:'snack',n:'간식 무한 리필',h:3000,m:.05,d:'탕비실 간식 무료 · 시급 +5%'},{id:'coffee',n:'고급 원두 커피',h:2000,need:'cafe',m:.05,d:'시급 +5%'},{id:'flex',n:'유연 근무제',h:4000,m:.05,d:'지각 기록 안 남음 · 시급 +5%'},{id:'taxi',n:'야근 택시비',h:4000,m:0,d:'18시~6시 시급 추가 +20%'},{id:'study',n:'자기계발비',h:6000,m:0,d:'업무 보상 +15%'},{id:'fourday',n:'주 4일제',h:15000,need:'capsule',m:.1,d:'금요일도 휴일 수당 · 시급 +10%'}];
 const welOn=id=>!!(joined&&G&&!Net.gate&&myR()>=0&&G.wel&&G.wel[id]);
@@ -2786,7 +2787,7 @@ function gateDecide(){clearTimeout(gateT);if(!joined||!Net.gate)return;$('#roomS
   if(!G){if(Net.creating)openCreate();else noCompany();return}
   if(G.owner===uid||G.members[uid]||!G.pw||S.pass[Net.code]===G.pw)enterCompany();else askPw()}
 function visSeg(sel,init,onch){const w=$(sel);if(!w)return;w.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.v===init));b.onclick=()=>{w.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));onch(b.dataset.v)}})}
-function openCreate(){const code=Net.code;let vis=null;if(ownCorp()&&ownCorp().code!==code){openModal(`<h2>빈 사무실이에요</h2><p>코드 <b>${esc(code)}</b>에는 아직 회사가 없어요.</p><p class="mute">이미 ${esc(ownCorp().name)} 대표라서 새 회사를 차릴 수 없어요. 회사는 계정당 하나만 만들 수 있어요.</p><div class="row"><button class="p" id="ocOk">돌아가기</button></div>`,true);$('#ocOk').onclick=()=>{closeModal(true);leave()};return}
+function openCreate(){const code=Net.code;let vis=null;if(false){openModal(`<h2>빈 사무실이에요</h2><p>코드 <b>${esc(code)}</b>에는 아직 회사가 없어요.</p><p class="mute">이미 ${esc(ownCorp().name)} 대표라서 새 회사를 차릴 수 없어요. 회사는 계정당 하나만 만들 수 있어요.</p><div class="row"><button class="p" id="ocOk">돌아가기</button></div>`,true);$('#ocOk').onclick=()=>{closeModal(true);leave()};return}
   openModal(`<h2>새 회사 차리기</h2><p class="mute" style="margin-top:-6px">방 코드 <b>${esc(code)}</b>에 회사를 만들면 당신이 사장이에요.</p>
    <form id="cf" style="display:grid;gap:12px"><div class="slot"><label for="cfName">회사 이름</label><input id="cfName" maxlength="20" required></div>
    <div class="slot"><label for="cfHire">구인 문구</label><input id="cfHire" maxlength="60" placeholder="예: 칼퇴 보장, 간식 무한 리필"></div>
@@ -2864,7 +2865,7 @@ function renderLobby(){if(!Net.c)return;const q=$('#lobSearch').value.trim();con
   $$('#corpList [data-go]').forEach(b=>b.onclick=()=>{const l=list[+b.dataset.go];if(meetLocked()){toast('회의 중에는 이동할 수 없어요');return}tab('office');join(l.code)})}
 $('#lobSearch').oninput=renderLobby;
 $('#lobGo').onclick=()=>{const c=$('#lobCode').value;if(c){tab('office');join(c)}};
-$('#newCorpBtn').onclick=async()=>{if(!ONLINE_ACCT){toast('회사는 로그인해야 차릴 수 있어요');return}{const o=await ownVerified();if(o){toast(`이미 ${o.name} 대표예요. 회사는 계정당 하나만 만들 수 있어요`);return}}const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let x='';for(let i=0;i<6;i++)x+=a[Math.floor(Math.random()*a.length)];tab('office');$('#codeIn').value='CO-'+x;join('CO-'+x,true)};
+$('#newCorpBtn').onclick=async()=>{if(!ONLINE_ACCT){toast('회사는 로그인해야 차릴 수 있어요');return}const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let x='';for(let i=0;i<6;i++)x+=a[Math.floor(Math.random()*a.length)];tab('office');$('#codeIn').value='CO-'+x;join('CO-'+x,true)};
 $('#lobF').onsubmit=e=>{e.preventDefault();const t=$('#lobIn').value.trim().slice(0,150);if(!t||!Net.c)return;const comp=joined&&G&&!Net.gate?G.name:'무소속';try{Net.c.publish(LOBBY+'chat',JSON.stringify({cid:CID,name:S.name,comp,text:t,ch:joined?(Net.ch||1):chanPref()}))}catch(e){}lobbyLog(S.name,comp,t);lobbyChatAdd(S.name,comp,t,joined?(Net.ch||1):chanPref());$('#lobIn').value=''};
 setInterval(()=>{if(isT('lobby'))renderLobby()},15000);
 
@@ -2925,7 +2926,7 @@ function renderCorp(){
   $$('#appList [data-hire]').forEach(b=>b.onclick=()=>{const m=G.members[b.dataset.hire];if(!m||!isBoss())return;if(headcount()>=corpCap()){toast(`정원 ${corpCap()}명이 꽉 찼어요. 시설을 해금해서 회사 규모를 키우세요`);return}m.rank=1;m.apply=0;m.rej=false;gLog(`${m.name}님 사원으로 입사`);gPublish();toast(`${m.name}님을 사원으로 채용했어요`)});
   $$('#appList [data-rej]').forEach(b=>b.onclick=()=>{const m=G.members[b.dataset.rej];if(!m||!isBoss())return;m.apply=0;m.rej=true;gPublish();toast(`${m.name}님의 지원을 거절했어요`)});
   $('#adminBox').classList.toggle('hide',mr<6);$('#noticeIn').value=G.notice||'';
-  $('#bossBox').classList.toggle('hide',!boss);if(boss&&document.activeElement?.closest?.('#bossBox')==null){$('#corpNameIn').value=G.name;$('#hireIn').value=G.hire||'';{const rs=$('#rsetIn');rs.innerHTML=Object.entries(RSETS).map(([k,v])=>`<option value="${k}"${(G.rset||'corp')===k?' selected':''}>${v[0]}</option>`).join('');const pv=()=>{$('#rsetPv').textContent=RSETS[rs.value][1].join(' · ')};rs.onchange=pv;pv()}bossVis=G.pw?'private':'open';bossHire=G.hireMode;visSeg('#hireSeg',bossHire,v=>{bossHire=v});{const n=Object.entries(G.members).filter(([u,m])=>u!==uid&&m.rank>=0).length;$('#bankBtn').disabled=n>0;$('#bankHint').textContent=n?`직원이 ${n}명 있어서 지금은 파산할 수 없어요.`:'직원이 0명이라 파산 신청할 수 있어요. 되돌릴 수 없어요.'}visSeg('#visSeg',bossVis,v=>{bossVis=v;const p=$('#pwIn');p.disabled=v!=='private';if(v!=='private')p.value='';p.placeholder=v==='private'?(G.pw?'바꿀 때만 입력':'입장 비밀번호 (필수)'):'공개 회사는 비밀번호가 없어요'});const p=$('#pwIn');p.disabled=bossVis!=='private';p.placeholder=bossVis==='private'?'바꿀 때만 입력':'공개 회사는 비밀번호가 없어요'}
+  $('#bossBox').classList.toggle('hide',!boss);if(boss&&document.activeElement?.closest?.('#bossBox')==null){$('#corpNameIn').value=G.name;$('#hireIn').value=G.hire||'';{const rs=$('#rsetIn');rs.innerHTML=Object.entries(RSETS).map(([k,v])=>`<option value="${k}"${(G.rset||'corp')===k?' selected':''}>${v[0]}</option>`).join('');const pv=()=>{$('#rsetPv').textContent=RSETS[rs.value][1].join(' · ')};const fill=L=>{const b=$('#rcIns');if(b)b.innerHTML=L.map((n,i)=>`<input data-rc="${i}" maxlength="10" value="${esc(n)}" aria-label="직급 ${i+1}">`).join('')};rs.onchange=()=>{pv();fill(RSETS[rs.value][1])};pv();fill(RS())}bossVis=G.pw?'private':'open';bossHire=G.hireMode;visSeg('#hireSeg',bossHire,v=>{bossHire=v});{const n=Object.entries(G.members).filter(([u,m])=>u!==uid&&m.rank>=0).length;$('#bankBtn').disabled=n>0;$('#bankHint').textContent=n?`직원이 ${n}명 있어서 지금은 파산할 수 없어요.`:'직원이 0명이라 파산 신청할 수 있어요. 되돌릴 수 없어요.'}visSeg('#visSeg',bossVis,v=>{bossVis=v;const p=$('#pwIn');p.disabled=v!=='private';if(v!=='private')p.value='';p.placeholder=v==='private'?(G.pw?'바꿀 때만 입력':'입장 비밀번호 (필수)'):'공개 회사는 비밀번호가 없어요'});const p=$('#pwIn');p.disabled=bossVis!=='private';p.placeholder=bossVis==='private'?'바꿀 때만 입력':'공개 회사는 비밀번호가 없어요'}
   $('#corpLog').innerHTML=[...G.logs].reverse().map(l=>`<div>${esc(l)}</div>`).join('')}
 $('#applyBtn').onclick=applyNow;
 $('#dfGo').onclick=()=>{if(!G||needMember())return;const k=$('#dfKind').value,t=$('#dfTitle').value.trim().slice(0,40);if(!t){toast('제목을 써 주세요');return}
@@ -2972,7 +2973,7 @@ function renderBoss(full){if(!bossOpen||!G)return;if(!isBoss()){closeBoss();retu
 $('#promoBtn').onclick=()=>{const me=G&&G.members[uid];const r=+$('#promoSel').value;if(!me||me.rank<0||!r)return;me.promo=r;gPublish();toast(`${rn(r)} 승진을 신청했어요`)};
 let bossVis='open',bossHire='review';$('#bankBtn').onclick=bankrupt;
 $('#bossSave').onclick=()=>{if(!isBoss())return;const pw=$('#pwIn').value;if(bossVis==='private'&&!pw&&!G.pw){toast('비공개 회사는 비밀번호가 필요해요');$('#pwIn').focus();return}
-  G.name=$('#corpNameIn').value.trim().slice(0,20)||G.name;{const rs=$('#rsetIn');if(rs&&RSETS[rs.value]&&rs.value!==(G.rset||'corp')){G.rset=rs.value;gLog(`사장 ${S.name}: 직급 체계를 ${RSETS[rs.value][0]}(으)로 변경`)}}setTimeout(()=>{try{npcRename();publishListing();for(const k of AV.keys())updateAvatar(k);renderPpl();renderIdCard()}catch(e){}},400);G.hire=$('#hireIn').value.trim().slice(0,60);G.listed=true;G.hireMode=bossHire;
+  G.name=$('#corpNameIn').value.trim().slice(0,20)||G.name;{const rs=$('#rsetIn');if(rs&&RSETS[rs.value]&&rs.value!==(G.rset||'corp')){G.rset=rs.value;gLog(`사장 ${S.name}: 직급 체계를 ${RSETS[rs.value][0]}(으)로 변경`)}}{const ins=[...document.querySelectorAll('#rcIns [data-rc]')];if(ins.length===12){const base=(RSETS[G.rset||'corp']||RSETS.corp)[1];const L=ins.map((x,i)=>x.value.trim().slice(0,10)||base[i]);const prev=JSON.stringify(G.rc||null);G.rc=L.every((n,i)=>n===base[i])?null:L;if(JSON.stringify(G.rc||null)!==prev)gLog(`사장 ${S.name}: 직급 이름 직접 정함 (${L.join(' · ')})`)}}setTimeout(()=>{try{npcRename();publishListing();for(const k of AV.keys())updateAvatar(k);renderPpl();renderIdCard()}catch(e){}},400);G.hire=$('#hireIn').value.trim().slice(0,60);G.listed=true;G.hireMode=bossHire;
   if(bossVis==='open')G.pw='';else if(pw){G.pw=hpw(Net.code,pw);S.pass[Net.code]=G.pw;savePlainPw(Net.code,pw);touch()}
   gLog(`사장 ${S.name}: 회사 설정 변경 (${G.name} · ${G.pw?'비공개':'공개'} · ${G.hireMode==='auto'?'자동 채용':'검토 후 채용'})`);gPublish();publishListing();$('#pwIn').value='';toast('회사 설정을 저장했어요')};
 $('#noticeBtn').onclick=()=>{if(myR()<6)return;G.notice=$('#noticeIn').value.trim().slice(0,200);gLog(`${S.name}님 공지 게시`);gPublish();toast('공지 게시')};
@@ -4209,7 +4210,7 @@ const npcTalk=()=>{const L=NPCTALKS[(G&&!Net.gate&&G.rset)||'corp']||NPCTALK;ret
 function npcRename(){NPC.forEach((n,i)=>{const a=AV.get(n.id);if(a){const sp=a.tag.querySelector('.nm span');if(sp)sp.textContent=npcLabel(i)}})}
 const NPCTALK=['이거 오늘까지죠?','점심 뭐 먹지…','회의 또 해요?','보고서 언제 줘요?','아 엑셀 또 멈췄네','커피 사러 갈 사람?','오늘 야근각이다','부장님 어디 가셨어요?','금요일이다…','메일 확인 부탁드려요'];
 const NPC=[];const RES=new Set();
-function npcSync(){if(!R3)return;const pn=joined?[...Peers.values()].filter(p=>p.p&&(+p.p.chn||1)===(Net.ch||1)).length:0,q=gq();const want=S.set.npc===false?0:q==='low'?Math.max(2,6-pn):q==='mid'?Math.max(3,10-pn):Math.max(3,14-pn);
+function npcSync(){if(!R3)return;const pn=joined?[...Peers.values()].filter(p=>p.p&&(+p.p.chn||1)===(Net.ch||1)).length:0,q=gq();const want=0;const _w0=S.set.npc===false?0:q==='low'?Math.max(2,6-pn):q==='mid'?Math.max(3,10-pn):Math.max(3,14-pn);
   while(NPC.length>want){const n=NPC.pop();removeAvatar(n.id);if(n.res)RES.delete(n.res)}
   while(NPC.length<want){const i=NPC.length,r=seeded(100+i);const ch={skin:['#f2cda8','#e8b892','#d6a27a','#f5d9c0'][i%4],hair:['#2a1d16','#4a3020','#111111','#6b4a2a','#3a2a22'][i%5],shirt:['#4a78ff','#e05a5a','#2f9e6a','#8a5ad6','#f2a33a','#3d4b5c','#ffffff','#5ab0d6','#b0476e'][i%9],pants:['#39404d','#2b2f3a','#4a5568'][i%3]};
     const eq={...DEF_EQ,hair:['hair_basic','hair_bob','hair_buzz','hair_pony','hair_long','hair_perm'][i%6],outfit:['out_shirt','out_tee','out_suit','out_hoodie','out_cardigan'][i%5],face:i%3===0?'face_glasses':'face_none'};
@@ -4354,7 +4355,7 @@ function renderFStore(){const el=$('#fstore');if(!el)return;const show=!!(deco&&
   bindStore('#fstore',renderFStore);$('#fsX').onclick=()=>$('#decoBtn').click()}
 
 /* ===== 첫 화면 (로그인 후 로비) ===== */
-const PATCH=[['v104','👁️ Q키 1인칭 다시 추가 · ⚡ 같은 회사 사람끼리 직접 연결(P2P)로 위치·채팅 지연 줄임 · 위치를 더 자주 보냄 · 다른 사람 채팅 글씨가 안 보이던 문제 · Esc로 마우스 꺼낼 때 화면이 마우스를 따라 돌던 문제 고침'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
+const PATCH=[['v105','🔓 잠긴 구역 모두 열림 · 🏢 회사 여러 개 만들기 · ✏️ 직급 이름 직접 입력 · 🐢 렉 줄이기(NPC 없앰 · 그림자는 높음에서만) · 💬 장소 채팅도 다른 장소에 흐리게 보이게 · 📶 빠른 서버 먼저 + 내 지연 시간 표시'],['v104','👁️ Q키 1인칭 다시 추가 · ⚡ 같은 회사 사람끼리 직접 연결(P2P)로 위치·채팅 지연 줄임 · 위치를 더 자주 보냄 · 다른 사람 채팅 글씨가 안 보이던 문제 · Esc로 마우스 꺼낼 때 화면이 마우스를 따라 돌던 문제 고침'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
 function showLanding(){const el=$('#landing');if(!el||KICK||!SESSION)return;if(!el.classList.contains('hide')){renderLanding();return}LBY.step='ch';LBY.busy=null;LBY.ch=chanPref();el.classList.remove('hide');document.body.classList.add('landing-on');bgStart();renderLanding();(async()=>{try{if(!ONLINE_ACCT)return;if(!Net.c&&!await ensureConn())return;lobbySub();Net.c.publish(LOBBY+'who','{}');lpSend();lbRefresh()}catch(e){}})()}
 setInterval(()=>{if(landingOn())lbRefresh()},3000);
 function hideLanding(){const el=$('#landing');if(el)el.classList.add('hide');document.body.classList.remove('landing-on')}
@@ -4373,7 +4374,7 @@ function chAuto(){return;setTimeout(()=>{if(!joined||Net.gate)return;const c=chC
 /* ===== 그래픽 품질 ===== */
 const GQN={auto:'자동',low:'낮음 (폰 추천)',mid:'보통',high:'높음'};
 function gq(){const v=S&&S.set&&S.set.gq||'auto';return v==='auto'?(LOWQ?'low':'mid'):v}
-function applyGQ(){if(!R3)return;const q=gq();R3.renderer.setPixelRatio(Math.min(devicePixelRatio||1,q==='low'?1:q==='mid'?1.5:2));R3.sun.castShadow=q!=='low';R3.renderer.shadowMap.enabled=q!=='low';R3.renderer.shadowMap.autoUpdate=false;R3.renderer.shadowMap.needsUpdate=true;R3.camera.far=q==='low'?140:q==='mid'?260:600;R3.camera.updateProjectionMatrix();resize3D();try{npcSync()}catch(e){}}
+function applyGQ(){if(!R3)return;const q=gq();R3.renderer.setPixelRatio(Math.min(devicePixelRatio||1,q==='low'?1:q==='mid'?1.25:2));R3.sun.castShadow=q==='high';R3.renderer.shadowMap.enabled=q==='high';R3.renderer.shadowMap.autoUpdate=false;R3.renderer.shadowMap.needsUpdate=true;R3.camera.far=q==='low'?140:q==='mid'?260:600;R3.camera.updateProjectionMatrix();resize3D();try{npcSync()}catch(e){}}
 const avDist=()=>{const q=gq();return q==='low'?24:q==='mid'?38:56};
 
 /* ===== 내 홈피: 내 자리 꾸미기 (격자 3D 편집기) ===== */
@@ -5625,13 +5626,17 @@ function rtcOpenN(){let n=0;for(const o of RTC.pc.values())if(o.r&&o.r.readyStat
 function rtcSend(t,p,pos){const s=JSON.stringify({t,p});let n=0;for(const o of RTC.pc.values()){const ch=pos&&o.u&&o.u.readyState==='open'?o.u:o.r;if(ch&&ch.readyState==='open'){try{if(ch.bufferedAmount<256e3){ch.send(s);n++}}catch(e){}}}return n}
 /* 서버로 보내는 길목에 직접 연결을 덧붙여요 (위치는 직접 연결로 더 자주, 서버로는 지금처럼) */
 function rtcWrap(){const c=Net.c;if(!c||c.__rtc||!c.msg)return;c.__rtc=1;const pub=c.publish.bind(c);
-  c.publish=function(t,p,o,cb){try{if(RTC.ok&&typeof p==='string'&&p&&!(o&&o.retain)&&Net.base&&(t.startsWith(Net.base)||(Net.chb&&t.startsWith(Net.chb)))&&!t.endsWith('/rtc')){const pos=t.endsWith('/pos');rtcSend(t,p,pos);
+  c.publish=function(t,p,o,cb){try{if(RTC.ok&&typeof p==='string'&&p&&!(o&&o.retain)&&Net.base&&(t.startsWith(Net.base)||(Net.chb&&t.startsWith(Net.chb)))&&!t.endsWith('/rtc')&&!t.includes('/png/')){const pos=t.endsWith('/pos');rtcSend(t,p,pos);
       if(pos&&!p.includes('"m":false')){const now=performance.now();if(now-RTC.lastMq<85){if(typeof o==='function')o();else if(cb)cb();return}RTC.lastMq=now}}}catch(e){}return pub(t,p,o,cb)}}
 setInterval(()=>{try{rtcWrap();if(!RTC.ok)return;if(!joined||!Net.base){for(const k of[...RTC.pc.keys()])rtcClose(k);return}const now=Date.now();
   for(const[cid,p]of Peers){if(!p||!p.p||cid===CID||RTC.pc.has(cid)||RTC.pc.size>=12)continue;if(now-(RTC.fail.get(cid)||0)<30000)continue;if(String(CID)<String(cid))rtcOpen(cid,true)}
   for(const[cid,o]of[...RTC.pc]){if(!Peers.has(cid))rtcClose(cid);else if(o.pc.connectionState!=='connected'&&now-o.t>15000)rtcClose(cid,true)}
   const st=$('#rtcSt');const n=rtcOpenN();if(st){st.textContent=n?`⚡ 직접 연결 ${n}명`:'';st.classList.toggle('hide',!n)}}catch(e){}},1500);
-setTimeout(()=>{try{const r=$('#roomSt');if(r&&!$('#rtcSt')){const s=document.createElement('span');s.id='rtcSt';s.className='hide';r.after(s)}}catch(e){}},2000);
+/* ---- 📶 내 지연 시간: 5초마다 나에게 보내 보고 돌아오는 시간을 화면 위에 보여 줘요 ---- */
+const PING={t:0,ms:null,k:''};
+setInterval(()=>{try{if(!joined||!Net.c||!Net.base||Net.gate)return;if(!Net.c.__png){Net.c.__png=1;Net.c.on('message',t=>{if(t===PING.k&&PING.t){PING.ms=Math.round(performance.now()-PING.t);PING.t=0;const e=$('#pingSt');if(e){e.textContent='📶 '+PING.ms+'ms';e.className=PING.ms<200?'ok':PING.ms<500?'mid':'bad'}}})}
+  PING.k=Net.base+'png/'+CID;PING.t=performance.now();Net.c.publish(PING.k,JSON.stringify({cid:CID,t:Date.now()}),{qos:0})}catch(e){}},5000);
+setInterval(()=>{try{const r=$('#ewOnl')||$('#roomSt');for(const id of['pingSt','rtcSt']){let e=$('#'+id);if(!e){e=document.createElement('span');e.id=id;if(id==='rtcSt')e.className='hide'}if(r&&e.previousElementSibling!==r&&e.parentElement!==r.parentElement||r&&!e.parentElement)r.after(e)}}catch(e){}},2000);
 
 }
 })();
