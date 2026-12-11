@@ -1,717 +1,1223 @@
 /* ============================================================
- * 월루 컴퍼니 — DECO2 / PART A
+ * 월루 컴퍼니 — DECO2 / PART B
  * Three.js r128
  *
- * A-00. 공통 모델링 유틸리티
- * A-01. 책상 5종
- * A-02. 의자 4종
- * A-03. 소파 및 빈백 2종
- * A-04. 서랍장 / 책장 / 미니냉장고
- * A-05. 옷걸이 / 휴지통 / 러그
+ * B-00. 추가 공통 유틸리티
+ * B-01. 모니터 3종
+ * B-02. 키보드 / 노트북
+ * B-03. TV / 스피커 2종 / 게이밍 PC
+ * B-04. 음료 및 음식
+ * B-05. 사무용 소품 및 조명
+ * B-06. 피규어 및 장식품
+ * B-07. 미니 식물 및 어항
+ * B-08. 시계 / 게임패드 / 헤드폰
  *
- * 총 17종
+ * 총 29종
  *
- * 좌표: +Y 위쪽, +Z 정면
- * 단위: meter
- * 원점: 가구 바닥 중심
+ * 반드시 PART A → PART B → PART C 순서로 배치.
+ * PART C의 fishbowl은 이번 파트 모델을 덮어씀.
+ * tv_wall은 PART C에서 등록하므로 여기서는 중복하지 않음.
+ *
+ * PART C의 jet 내부에서 선언되지 않은 silver를
+ * 사용하는 부분은 metal(C.silver)로 교체할 것.
+ *
+ * 기존 window.DECO2.make(id) 계약 유지.
+ * 기존 window.__DECO2_UTIL 재사용.
+ *
+ * +Y = 위 / +Z = 정면
+ * top 소품 원점 = 소품 바닥 중앙
  *
  * 외부 이미지 및 모델 사용 없음.
- * CapsuleGeometry / Texture.userData 사용 없음.
- *
- * 파트 B, C, D는 이 코드 아래에 순서대로 추가.
- * 문법 및 구조는 r128 기준으로 작성.
- * 실제 게임 환경에서의 렌더링 검증은 아직 미실시.
+ * 실제 게임 환경의 렌더링 및 삼각형 수 검증은 미실시.
  * ============================================================ */
 
 (function () {
     "use strict";
 
-    const T = window.THREE;
+    const U = window.__DECO2_UTIL;
 
-    if (!T) {
-        throw new Error("DECO2: THREE.js must be loaded first.");
+    if (!U) {
+        throw new Error("DECO2 PART B requires PART A.");
     }
 
-    const PI = Math.PI;
-    const TAU = PI * 2;
-
-    const GEO = new Map();
-    const MAT = new Map();
-    const TEX = new Map();
-    const BUILDERS = Object.create(null);
-
-    const C = {
-        white: 0xf5f3ed,
-        ivory: 0xe8e3d7,
-        cream: 0xd6c5a8,
-        black: 0x171b21,
-        charcoal: 0x292e36,
-        dark: 0x10141a,
-        gray: 0x747c85,
-        silver: 0xb6c2cc,
-        chrome: 0xdce4eb,
-        rubber: 0x222329,
-        oak: 0xc79860,
-        oakLight: 0xd8af78,
-        oakDark: 0x9d7046,
-        walnut: 0x795038,
-        mahogany: 0x663627,
-        mahoganyLight: 0x995943,
-        brass: 0xc6a064,
-        gold: 0xe9c36a,
-        green: 0x557a66,
-        navy: 0x34465e,
-        blue: 0x487ddd,
-        red: 0xc8484e,
-        cyan: 0x55dff3
-    };
+    const {
+        T, PI, TAU, C,
+        V, clamp, shade, seeded,
+        group, cachedGeo,
+        mat, matte, metal, plastic, glow, glass,
+        texture, labelTexture,
+        wood, fabric, leather, brushed,
+        roundedGeo,
+        mesh, box, rb, sphere, cyl,
+        rod, beam, torus, tube, lathe,
+        plane, extrude, label,
+        screw, handle, foot,
+        register
+    } = U;
 
     /* ========================================================
-     * A-00-01. 기본 유틸리티
+     * B-00. COMMON UTILITIES
      * ======================================================== */
 
-    function clamp(v, min, max) {
-        return Math.max(min, Math.min(max, v));
+    function disk(
+        g, radius, depth,
+        x, y, z, material,
+        seg, shadow
+    ) {
+        const m = cyl(
+            g,
+            radius, radius, depth,
+            x, y, z,
+            material,
+            seg || 16,
+            shadow
+        );
+
+        m.rotation.x = PI / 2;
+
+        return m;
     }
 
-    function V(x, y, z) {
-        return new T.Vector3(x || 0, y || 0, z || 0);
+    function sideDisk(
+        g, radius, depth,
+        x, y, z, material,
+        seg
+    ) {
+        const m = cyl(
+            g,
+            radius, radius, depth,
+            x, y, z,
+            material,
+            seg || 16
+        );
+
+        m.rotation.z = PI / 2;
+
+        return m;
     }
 
-    function group(parent, x, y, z) {
-        const g = new T.Group();
+    function horizontalPlane(
+        g, w, d,
+        x, y, z,
+        material
+    ) {
+        const m = plane(
+            g,
+            w, d,
+            x, y, z,
+            material
+        );
 
-        g.position.set(x || 0, y || 0, z || 0);
+        m.rotation.x = -PI / 2;
 
-        if (parent) parent.add(g);
-
-        return g;
+        return m;
     }
 
-    function cachedGeo(key, fn) {
-        if (!GEO.has(key)) {
-            GEO.set(key, fn());
+    function ellipse(
+        g, rx, ry, rz,
+        x, y, z,
+        material,
+        rzAngle, rxAngle,
+        seg, shadow
+    ) {
+        const m = sphere(
+            g,
+            rx, ry, rz,
+            x, y, z,
+            material,
+            seg || 8,
+            shadow
+        );
+
+        m.rotation.z = rzAngle || 0;
+        m.rotation.x = rxAngle || 0;
+
+        return m;
+    }
+
+    function poly(
+        g, key, points,
+        depth, x, y, z,
+        material, bevel, shadow
+    ) {
+        const shape = new T.Shape();
+
+        shape.moveTo(
+            points[0][0],
+            points[0][1]
+        );
+
+        for (let i = 1; i < points.length; i++) {
+            shape.lineTo(
+                points[i][0],
+                points[i][1]
+            );
         }
 
-        return GEO.get(key);
+        shape.closePath();
+
+        return extrude(
+            g,
+            "partB_" + key,
+            shape,
+            depth,
+            bevel || 0,
+            x, y, z,
+            material,
+            shadow
+        );
     }
 
-    function seeded(seed) {
-        let s = seed >>> 0;
+    function roundRect(ctx, x, y, w, h, r) {
+        r = Math.min(r, w / 2, h / 2);
 
-        return function () {
-            s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-            return s / 4294967296;
-        };
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+
+        ctx.quadraticCurveTo(
+            x + w, y,
+            x + w, y + r
+        );
+
+        ctx.lineTo(x + w, y + h - r);
+
+        ctx.quadraticCurveTo(
+            x + w, y + h,
+            x + w - r, y + h
+        );
+
+        ctx.lineTo(x + r, y + h);
+
+        ctx.quadraticCurveTo(
+            x, y + h,
+            x, y + h - r
+        );
+
+        ctx.lineTo(x, y + r);
+
+        ctx.quadraticCurveTo(
+            x, y,
+            x + r, y
+        );
+
+        ctx.closePath();
     }
 
-    function shade(color, factor) {
-        return new T.Color(color)
-            .multiplyScalar(factor)
-            .getHex();
+    function text(
+        ctx, value,
+        x, y, size,
+        color, weight, align
+    ) {
+        ctx.font =
+            (weight || "bold") +
+            " " + size + "px " +
+            "'Malgun Gothic', Arial, sans-serif";
+
+        ctx.fillStyle = color || "#ffffff";
+        ctx.textAlign = align || "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillText(
+            String(value),
+            x, y
+        );
     }
 
-    /* ========================================================
-     * A-00-02. 재질 캐시
-     *
-     * 원본 재질을 캐시하고 실제 메쉬에는 복제본을 적용.
-     * 다른 플레이어의 가구까지 함께 색이 변경되는 현상 방지.
-     * 지오메트리와 텍스처는 공유.
-     * ======================================================== */
-
-    function mat(color, opt) {
-        opt = opt || {};
-
-        const hex = new T.Color(color).getHex();
-
-        const key = JSON.stringify([
-            hex,
-            opt.type || "phong",
-            opt.shininess === undefined ? 26 : opt.shininess,
-            opt.specular === undefined ? 0x333333 : opt.specular,
-            opt.emissive || 0,
-            opt.emissiveIntensity === undefined
-                ? 1
-                : opt.emissiveIntensity,
-            opt.opacity === undefined ? 1 : opt.opacity,
-            !!opt.transparent,
-            opt.side === undefined ? T.FrontSide : opt.side,
-            opt.depthWrite !== false,
-            opt.flatShading === true,
-            opt.map ? opt.map.uuid : "",
-            opt.bumpMap ? opt.bumpMap.uuid : "",
-            opt.bumpScale === undefined ? 0.008 : opt.bumpScale
-        ]);
-
-        if (MAT.has(key)) return MAT.get(key);
-
-        const params = {
-            color: hex,
-            emissive: opt.emissive || 0,
+    function screenMaterial(tex, intensity) {
+        return mat(0xffffff, {
+            map: tex,
+            emissive: 0xffffff,
             emissiveIntensity:
-                opt.emissiveIntensity === undefined
-                    ? 1
-                    : opt.emissiveIntensity,
-            transparent:
-                !!opt.transparent ||
-                (opt.opacity !== undefined && opt.opacity < 1),
-            opacity: opt.opacity === undefined ? 1 : opt.opacity,
-            side:
-                opt.side === undefined
-                    ? T.FrontSide
-                    : opt.side,
-            depthWrite: opt.depthWrite !== false,
-            flatShading: opt.flatShading === true
-        };
-
-        if (opt.map) params.map = opt.map;
-
-        let result;
-
-        if (opt.type === "lambert") {
-            result = new T.MeshLambertMaterial(params);
-        } else {
-            params.shininess =
-                opt.shininess === undefined ? 26 : opt.shininess;
-
-            params.specular =
-                opt.specular === undefined ? 0x333333 : opt.specular;
-
-            if (opt.bumpMap) {
-                params.bumpMap = opt.bumpMap;
-                params.bumpScale =
-                    opt.bumpScale === undefined ? 0.008 : opt.bumpScale;
-            }
-
-            result = new T.MeshPhongMaterial(params);
-        }
-
-        MAT.set(key, result);
-
-        return result;
-    }
-
-    function metal(color) {
-        return mat(color, {
-            shininess: 85,
-            specular: 0x888888
+                intensity === undefined ? 0.45 : intensity,
+            shininess: 25,
+            specular: 0x222222
         });
     }
 
-    function plastic(color) {
-        return mat(color, {
-            shininess: 40,
-            specular: 0x444444
+    /*
+     * 화면은 텍스처의 UI를 유지하면서
+     * 환경 조명과 별개로 약하게 발광.
+     */
+    function displayMaterial(tex, intensity) {
+        return screenMaterial(tex, intensity);
+    }
+
+    function imageMaterial(tex, transparent) {
+        return mat(0xffffff, {
+            map: tex,
+            shininess: 4,
+            transparent: !!transparent,
+            depthWrite: !transparent
         });
     }
 
-    function matte(color) {
-        return mat(color, {
-            shininess: 5,
-            specular: 0x111111
-        });
+    function topLabel(
+        g, key, lines,
+        w, d, x, y, z,
+        opt
+    ) {
+        const p = label(
+            g,
+            key, lines,
+            w, d,
+            x, y, z,
+            opt
+        );
+
+        p.rotation.x = -PI / 2;
+
+        return p;
     }
 
-    function glow(color, intensity) {
-        return mat(color, {
-            emissive: color,
-            emissiveIntensity:
-                intensity === undefined ? 0.85 : intensity,
-            shininess: 35
-        });
-    }
-
-    function glass(color, opacity) {
-        return mat(color, {
-            transparent: true,
-            opacity: opacity === undefined ? 0.24 : opacity,
-            depthWrite: false,
-            shininess: 120,
-            specular: 0xffffff,
-            side: T.DoubleSide
-        });
-    }
-
-    /* ========================================================
-     * A-00-03. CanvasTexture
+    /* --------------------------------------------------------
+     * 화면 UI 텍스처
      *
-     * 모든 이미지 절차적 생성.
-     * 원목 / 직물은 bumpMap 사용.
-     * 주요 색상은 material.color로 유지하여 HSL 변경 대응.
-     * ======================================================== */
+     * office: 사무용 문서
+     * chart: 업무용 통계
+     * code: 코딩 화면
+     * gaming: 게이밍 화면
+     * laptop: 메일 및 작업 관리
+     * retro: 레트로 방송
+     * -------------------------------------------------------- */
 
-    function texture(key, width, height, draw, opt) {
-        opt = opt || {};
-
-        const cacheKey = JSON.stringify([
-            key,
-            width,
-            height,
-            !!opt.repeat,
-            !!opt.srgb
-        ]);
-
-        if (TEX.has(cacheKey)) return TEX.get(cacheKey);
-
-        const canvas = document.createElement("canvas");
-
-        canvas.width = width;
-        canvas.height = height;
-
-        const ctx = canvas.getContext("2d");
-
-        draw(ctx, width, height);
-
-        const tex = new T.CanvasTexture(canvas);
-
-        tex.magFilter = T.LinearFilter;
-
-        const pot =
-            (width & (width - 1)) === 0 &&
-            (height & (height - 1)) === 0;
-
-        tex.minFilter = pot
-            ? T.LinearMipmapLinearFilter
-            : T.LinearFilter;
-
-        tex.generateMipmaps = pot;
-
-        tex.wrapS =
-            opt.repeat && pot
-                ? T.RepeatWrapping
-                : T.ClampToEdgeWrapping;
-
-        tex.wrapT =
-            opt.repeat && pot
-                ? T.RepeatWrapping
-                : T.ClampToEdgeWrapping;
-
-        tex.anisotropy = 2;
-
-        tex.encoding = opt.srgb
-            ? T.sRGBEncoding
-            : T.LinearEncoding;
-
-        tex.needsUpdate = true;
-
-        TEX.set(cacheKey, tex);
-
-        return tex;
-    }
-
-    function woodTexture() {
+    function displayTexture(mode) {
         return texture(
-            "deco2_wood_grain",
-            256,
-            256,
+            "partB_display_" + mode,
+            512, 256,
             function (ctx, w, h) {
-                const rnd = seeded(24182);
+                const rnd = seeded(8521);
 
-                ctx.fillStyle = "#888888";
+                ctx.fillStyle = "#243347";
                 ctx.fillRect(0, 0, w, h);
 
-                for (let i = 0; i < 155; i++) {
-                    const y = rnd() * h;
-                    const a = 0.6 + rnd() * 4;
-                    const f = 0.008 + rnd() * 0.025;
-                    const phase = rnd() * TAU;
-                    const light = 92 + Math.floor(rnd() * 92);
+                if (mode === "gaming") {
+                    const grad = ctx.createLinearGradient(
+                        0, 0, w, h
+                    );
 
-                    ctx.strokeStyle =
-                        "rgb(" + light + "," + light + "," + light + ")";
+                    grad.addColorStop(0, "#19273e");
+                    grad.addColorStop(0.5, "#59497c");
+                    grad.addColorStop(1, "#bb767e");
 
-                    ctx.lineWidth = 0.4 + rnd() * 1.6;
-                    ctx.globalAlpha = 0.2 + rnd() * 0.45;
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
 
-                    ctx.beginPath();
-
-                    for (let x = -4; x <= w + 4; x += 3) {
-                        const yy =
-                            y +
-                            Math.sin(x * f + phase) * a +
-                            Math.sin(x * 0.06 + phase) * a * 0.2;
-
-                        if (x === -4) ctx.moveTo(x, yy);
-                        else ctx.lineTo(x, yy);
-                    }
-
-                    ctx.stroke();
-                }
-
-                ctx.globalAlpha = 1;
-
-                for (let k = 0; k < 4; k++) {
-                    const x = rnd() * w;
-                    const y = rnd() * h;
-
-                    ctx.strokeStyle = "rgba(65,65,65,0.23)";
-                    ctx.lineWidth = 0.8;
-
-                    for (let j = 1; j <= 4; j++) {
+                    /*
+                     * 게임 풍경.
+                     */
+                    for (let j = 0; j < 4; j++) {
                         ctx.beginPath();
-                        ctx.ellipse(
-                            x,
-                            y,
-                            j * 8,
-                            j * 1.8,
-                            0.04,
-                            0,
-                            TAU
-                        );
-                        ctx.stroke();
+                        ctx.moveTo(0, h);
+
+                        const y = 105 + j * 31;
+
+                        ctx.lineTo(0, y);
+
+                        for (let x = 0; x <= w; x += 48) {
+                            ctx.lineTo(
+                                x,
+                                y +
+                                Math.sin(x * 0.021 + j) * 20 -
+                                rnd() * 26
+                            );
+                        }
+
+                        ctx.lineTo(w, h);
+                        ctx.closePath();
+
+                        ctx.fillStyle = [
+                            "#636080",
+                            "#444967",
+                            "#324054",
+                            "#202e42"
+                        ][j];
+
+                        ctx.fill();
                     }
-                }
-            },
-            { repeat: true }
-        );
-    }
 
-    function fabricTexture() {
-        return texture(
-            "deco2_woven_fabric",
-            128,
-            128,
-            function (ctx, w, h) {
-                const rnd = seeded(90821);
-
-                ctx.fillStyle = "#858585";
-                ctx.fillRect(0, 0, w, h);
-
-                for (let y = 0; y < h; y += 4) {
-                    for (let x = 0; x < w; x += 4) {
-                        const light = 115 + Math.floor(rnd() * 40);
-
-                        ctx.fillStyle =
-                            "rgb(" + light + "," +
-                            light + "," + light + ")";
-
-                        ctx.fillRect(x, y, 4, 4);
-
-                        ctx.fillStyle = "rgba(255,255,255,0.13)";
-                        ctx.fillRect(x, y, 3, 1);
-
-                        ctx.fillStyle = "rgba(0,0,0,0.16)";
-                        ctx.fillRect(x, y + 3, 4, 1);
-
-                        ctx.fillStyle = "rgba(0,0,0,0.10)";
-                        ctx.fillRect(
-                            x + ((y / 4) % 2 === 0 ? 0 : 2),
-                            y,
-                            1,
-                            4
-                        );
-                    }
-                }
-            },
-            { repeat: true }
-        );
-    }
-
-    function meshTexture() {
-        return texture(
-            "deco2_chair_mesh",
-            128,
-            128,
-            function (ctx, w, h) {
-                ctx.fillStyle = "#555555";
-                ctx.fillRect(0, 0, w, h);
-
-                for (let y = 0; y < h; y += 8) {
-                    for (let x = 0; x < w; x += 8) {
-                        ctx.fillStyle = "#aaaaaa";
-                        ctx.fillRect(x, y, 3, 8);
-
-                        ctx.fillStyle = "#999999";
-                        ctx.fillRect(x, y, 8, 3);
-
-                        ctx.fillStyle = "#282828";
-                        ctx.fillRect(x + 3, y + 3, 4, 4);
-                    }
-                }
-            },
-            { repeat: true }
-        );
-    }
-
-    function brushedTexture() {
-        return texture(
-            "deco2_brushed_metal",
-            128,
-            128,
-            function (ctx, w, h) {
-                const rnd = seeded(771);
-
-                ctx.fillStyle = "#888888";
-                ctx.fillRect(0, 0, w, h);
-
-                for (let y = 0; y < h; y++) {
-                    const light = 100 + Math.floor(rnd() * 70);
+                    ctx.fillStyle = "#f4d4a0";
+                    ctx.beginPath();
+                    ctx.arc(375, 67, 31, 0, TAU);
+                    ctx.fill();
 
                     ctx.fillStyle =
-                        "rgb(" + light + "," +
-                        light + "," + light + ")";
+                        "rgba(20,24,42,0.72)";
 
-                    ctx.fillRect(0, y, w, 1);
+                    roundRect(
+                        ctx, 12, 12, 134, 39, 6
+                    );
+
+                    ctx.fill();
+
+                    ctx.fillStyle = "#79cda8";
+                    ctx.fillRect(21, 22, 111, 7);
+
+                    ctx.fillStyle = "#75a7e3";
+                    ctx.fillRect(21, 35, 86, 6);
+
+                    ctx.strokeStyle =
+                        "rgba(220,235,250,0.8)";
+
+                    ctx.lineWidth = 2;
+
+                    ctx.beginPath();
+                    ctx.moveTo(247, 128);
+                    ctx.lineTo(265, 128);
+                    ctx.moveTo(256, 119);
+                    ctx.lineTo(256, 137);
+                    ctx.stroke();
+
+                    for (let i = 0; i < 6; i++) {
+                        ctx.fillStyle =
+                            "rgba(18,25,42,0.78)";
+
+                        roundRect(
+                            ctx,
+                            157 + i * 34,
+                            215, 30, 30, 4
+                        );
+
+                        ctx.fill();
+
+                        ctx.fillStyle = [
+                            "#d6ac72",
+                            "#7dbda6",
+                            "#90add3"
+                        ][i % 3];
+
+                        ctx.fillRect(
+                            167 + i * 34,
+                            222,
+                            10, 15
+                        );
+                    }
+
+                    text(
+                        ctx,
+                        "WOLLOO WORLD",
+                        256, 20,
+                        13,
+                        "#d9e6ee"
+                    );
+
+                    return;
                 }
-            },
-            { repeat: true }
-        );
-    }
 
-    function wood(color) {
-        return mat(color, {
-            shininess: 22,
-            specular: 0x292929,
-            bumpMap: woodTexture(),
-            bumpScale: 0.007
-        });
-    }
+                if (mode === "retro") {
+                    const sky = ctx.createLinearGradient(
+                        0, 0, 0, h
+                    );
 
-    function fabric(color) {
-        return mat(color, {
-            shininess: 4,
-            specular: 0x141414,
-            bumpMap: fabricTexture(),
-            bumpScale: 0.004
-        });
-    }
+                    sky.addColorStop(0, "#81b8cd");
+                    sky.addColorStop(1, "#eddfb7");
 
-    function leather(color) {
-        return mat(color, {
-            shininess: 32,
-            specular: 0x444444,
-            bumpMap: fabricTexture(),
-            bumpScale: 0.0015
-        });
-    }
-
-    function brushed(color) {
-        return mat(color, {
-            shininess: 75,
-            specular: 0x777777,
-            bumpMap: brushedTexture(),
-            bumpScale: 0.002
-        });
-    }
-
-    function labelTexture(key, lines, opt) {
-        opt = opt || {};
-
-        lines = Array.isArray(lines) ? lines : [lines];
-
-        const signature = JSON.stringify([
-            key,
-            lines,
-            opt.bg,
-            opt.fg,
-            opt.size,
-            opt.border,
-            opt.align
-        ]);
-
-        return texture(
-            "label_" + signature,
-            256,
-            128,
-            function (ctx, w, h) {
-                ctx.clearRect(0, 0, w, h);
-
-                if (opt.bg) {
-                    ctx.fillStyle = opt.bg;
+                    ctx.fillStyle = sky;
                     ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = "#f9e3a3";
+                    ctx.beginPath();
+                    ctx.arc(391, 64, 35, 0, TAU);
+                    ctx.fill();
+
+                    for (let j = 0; j < 3; j++) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, h);
+
+                        ctx.lineTo(0, 110 + j * 32);
+
+                        for (let x = 0; x <= w; x += 64) {
+                            ctx.lineTo(
+                                x,
+                                118 + j * 32 -
+                                rnd() * 65
+                            );
+                        }
+
+                        ctx.lineTo(w, h);
+                        ctx.closePath();
+
+                        ctx.fillStyle = [
+                            "#789b94",
+                            "#658976",
+                            "#486b5c"
+                        ][j];
+
+                        ctx.fill();
+                    }
+
+                    ctx.fillStyle =
+                        "rgba(28,38,45,0.65)";
+
+                    ctx.fillRect(0, 214, w, 42);
+
+                    text(
+                        ctx,
+                        "오늘도 좋은 하루!",
+                        256, 235,
+                        24, "#ffffff"
+                    );
+
+                    ctx.fillStyle = "#f2e1b4";
+                    ctx.fillRect(412, 10, 88, 26);
+
+                    text(
+                        ctx,
+                        "WL TV",
+                        456, 23,
+                        17, "#546b62"
+                    );
+
+                    for (let y = 0; y < h; y += 4) {
+                        ctx.fillStyle =
+                            "rgba(0,0,0,0.07)";
+
+                        ctx.fillRect(0, y, w, 1);
+                    }
+
+                    return;
                 }
 
-                if (opt.border) {
-                    ctx.strokeStyle = opt.border;
-                    ctx.lineWidth = 4;
-                    ctx.strokeRect(3, 3, w - 6, h - 6);
+                if (mode === "code") {
+                    ctx.fillStyle = "#222731";
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = "#303744";
+                    ctx.fillRect(0, 0, w, 24);
+
+                    text(
+                        ctx,
+                        "workspace / main.js",
+                        14, 12,
+                        13, "#bbc9d5",
+                        "normal", "left"
+                    );
+
+                    ctx.fillStyle = "#292f39";
+                    ctx.fillRect(0, 24, 104, h - 24);
+
+                    const files = [
+                        "project",
+                        "assets",
+                        "models",
+                        "main.js",
+                        "config.js",
+                        "index.html"
+                    ];
+
+                    files.forEach(function (name, i) {
+                        text(
+                            ctx,
+                            name,
+                            13, 39 + i * 22,
+                            12,
+                            i === 3
+                                ? "#a6d8c1"
+                                : "#a4b1bf",
+                            "normal",
+                            "left"
+                        );
+                    });
+
+                    const lines = [
+                        "const scene = new Scene();",
+                        "function update(dt) {",
+                        "  player.position.y = 0;",
+                        "  renderer.render(scene);",
+                        "}",
+                        "",
+                        "const ready = true;",
+                        "startGame();"
+                    ];
+
+                    lines.forEach(function (line, i) {
+                        text(
+                            ctx,
+                            i + 1,
+                            126,
+                            43 + i * 23,
+                            11,
+                            "#798595"
+                        );
+
+                        text(
+                            ctx,
+                            line,
+                            146,
+                            43 + i * 23,
+                            13,
+                            [
+                                "#c9a0d8",
+                                "#92c8a6",
+                                "#9dbde6",
+                                "#e3ca9c"
+                            ][i % 4],
+                            "normal",
+                            "left"
+                        );
+                    });
+
+                    ctx.fillStyle = "#456d76";
+                    ctx.fillRect(0, 240, w, 16);
+
+                    return;
                 }
 
-                const size =
-                    opt.size ||
-                    Math.min(45, Math.floor(h / (lines.length + 0.8)));
+                /*
+                 * 공통 오피스 UI.
+                 */
+                ctx.fillStyle = "#e5ebef";
+                ctx.fillRect(0, 0, w, h);
 
-                ctx.fillStyle = opt.fg || "#ffffff";
-                ctx.font =
-                    "bold " + size + "px Arial, sans-serif";
+                ctx.fillStyle = "#527f70";
+                ctx.fillRect(0, 0, w, 28);
 
-                ctx.textAlign = opt.align || "center";
-                ctx.textBaseline = "middle";
+                text(
+                    ctx,
+                    mode === "chart"
+                        ? "WOLLOO ANALYTICS"
+                        : "WOLLOO OFFICE",
+                    16, 14,
+                    15,
+                    "#ffffff",
+                    "bold",
+                    "left"
+                );
 
-                const lineHeight = h / (lines.length + 1);
+                ctx.fillStyle = "#f7f8f6";
+                ctx.fillRect(8, 36, w - 16, h - 52);
 
-                lines.forEach(function (line, i) {
-                    const x =
-                        opt.align === "left"
-                            ? 12
-                            : opt.align === "right"
-                                ? w - 12
-                                : w / 2;
+                ctx.fillStyle = "#d4dddf";
+                ctx.fillRect(8, 36, 94, h - 52);
 
-                    ctx.fillText(
-                        String(line),
-                        x,
-                        lineHeight * (i + 1),
-                        w - 20
+                const menu = [
+                    "Home",
+                    "Reports",
+                    "Projects",
+                    "Schedule",
+                    "Settings"
+                ];
+
+                menu.forEach(function (item, i) {
+                    if (i === 0) {
+                        ctx.fillStyle = "#a7c4b7";
+
+                        roundRect(
+                            ctx,
+                            15, 43,
+                            80, 25, 4
+                        );
+
+                        ctx.fill();
+                    }
+
+                    text(
+                        ctx,
+                        item,
+                        25, 55 + i * 30,
+                        12, "#49635e",
+                        "normal",
+                        "left"
                     );
                 });
+
+                if (mode === "chart") {
+                    text(
+                        ctx,
+                        "Weekly Performance",
+                        119, 54,
+                        18, "#48635d",
+                        "bold", "left"
+                    );
+
+                    for (let i = 0; i < 4; i++) {
+                        ctx.strokeStyle = "#d3dfdb";
+
+                        ctx.beginPath();
+                        ctx.moveTo(126, 88 + i * 35);
+                        ctx.lineTo(340, 88 + i * 35);
+                        ctx.stroke();
+                    }
+
+                    for (let i = 0; i < 7; i++) {
+                        const bh = 22 + rnd() * 102;
+
+                        ctx.fillStyle =
+                            i % 2
+                                ? "#79ad95"
+                                : "#557e73";
+
+                        ctx.fillRect(
+                            132 + i * 30,
+                            200 - bh,
+                            19, bh
+                        );
+                    }
+
+                    const parts = [
+                        [0, 0.39, "#5e8c7c"],
+                        [0.39, 0.73, "#e0bd80"],
+                        [0.73, 1, "#8ba9c6"]
+                    ];
+
+                    parts.forEach(function (p) {
+                        ctx.strokeStyle = p[2];
+                        ctx.lineWidth = 26;
+
+                        ctx.beginPath();
+
+                        ctx.arc(
+                            421, 139, 49,
+                            p[0] * TAU,
+                            p[1] * TAU
+                        );
+
+                        ctx.stroke();
+                    });
+
+                    text(
+                        ctx,
+                        "87%",
+                        421, 139,
+                        23, "#53665f"
+                    );
+                } else if (mode === "laptop") {
+                    text(
+                        ctx,
+                        "INBOX",
+                        118, 54,
+                        19, "#52736c",
+                        "bold", "left"
+                    );
+
+                    for (let i = 0; i < 5; i++) {
+                        const y = 70 + i * 30;
+
+                        ctx.fillStyle =
+                            i % 2
+                                ? "#ecf2ee"
+                                : "#f4f6f3";
+
+                        ctx.fillRect(114, y, 378, 27);
+
+                        ctx.fillStyle = [
+                            "#87ad9d",
+                            "#bba17e",
+                            "#91a6bc"
+                        ][i % 3];
+
+                        ctx.beginPath();
+                        ctx.arc(130, y + 13, 9, 0, TAU);
+                        ctx.fill();
+
+                        ctx.fillStyle = "#687e79";
+                        ctx.fillRect(147, y + 7, 90, 5);
+
+                        ctx.fillStyle = "#bdccc7";
+                        ctx.fillRect(
+                            147, y + 17,
+                            175 + rnd() * 105,
+                            3
+                        );
+                    }
+                } else {
+                    text(
+                        ctx,
+                        "업무 현황 보고서",
+                        120, 54,
+                        18, "#49665e",
+                        "bold", "left"
+                    );
+
+                    const col = [110, 228, 320, 410, 502];
+
+                    for (let j = 0; j < 7; j++) {
+                        ctx.fillStyle =
+                            j === 0
+                                ? "#c7ddd1"
+                                : j % 2
+                                    ? "#f3f6f1"
+                                    : "#e7eee8";
+
+                        ctx.fillRect(
+                            110,
+                            74 + j * 22,
+                            392, 21
+                        );
+
+                        for (let i = 0; i < 4; i++) {
+                            ctx.strokeStyle = "#d7e1da";
+
+                            ctx.strokeRect(
+                                col[i],
+                                74 + j * 22,
+                                col[i + 1] - col[i],
+                                22
+                            );
+
+                            ctx.fillStyle =
+                                j === 0
+                                    ? "#6e8f80"
+                                    : "#a2b4aa";
+
+                            ctx.fillRect(
+                                col[i] + 10,
+                                81 + j * 22,
+                                21 + rnd() * 36,
+                                5
+                            );
+                        }
+                    }
+                }
+
+                ctx.fillStyle = "#43564f";
+                ctx.fillRect(0, 241, w, 15);
+
+                for (let i = 0; i < 5; i++) {
+                    ctx.fillStyle = [
+                        "#91bfa7",
+                        "#d7c38f",
+                        "#93aeca"
+                    ][i % 3];
+
+                    ctx.fillRect(
+                        8 + i * 20,
+                        244, 12, 9
+                    );
+                }
+
+                text(
+                    ctx,
+                    "17:59",
+                    488, 248,
+                    10, "#e3e8df"
+                );
             },
             { srgb: true }
         );
     }
 
     /* ========================================================
-     * A-00-04. 직접 구현 RoundedBoxGeometry
-     *
-     * q=1 : 최대 108 triangles
-     * q=2 : 최대 300 triangles
-     *
-     * 실루엣과 노멀을 함께 라운드 처리.
-     * 외부 RoundedBoxGeometry 플러그인 불필요.
+     * B-01. MONITORS
      * ======================================================== */
 
-    function roundedGeo(w, h, d, radius, quality) {
-        quality = clamp(Math.floor(quality || 1), 1, 3);
+    function monitorStand(
+        g, x,
+        neckHeight,
+        footW, footD,
+        color
+    ) {
+        const baseMat = plastic(color);
 
-        radius = clamp(
-            radius || 0.025,
-            0.0001,
-            Math.min(w, h, d) * 0.49
+        rb(
+            g,
+            footW, 0.036, footD,
+            0.016,
+            x, 0.018, -0.035,
+            baseMat,
+            true
         );
 
+        rb(
+            g,
+            footW * 0.76, 0.007, footD * 0.72,
+            0.003,
+            x, 0.0395, -0.035,
+            plastic(shade(color, 1.25))
+        );
+
+        rb(
+            g,
+            0.076, neckHeight, 0.076,
+            0.017,
+            x,
+            0.036 + neckHeight / 2,
+            -0.068,
+            baseMat,
+            true
+        );
+
+        rb(
+            g,
+            0.14, 0.095, 0.065,
+            0.017,
+            x,
+            0.036 + neckHeight,
+            -0.018,
+            baseMat
+        );
+    }
+
+    function monitorPanel(
+        g,
+        w, h, depth,
+        screenMode,
+        opt
+    ) {
+        opt = opt || {};
+
+        const bodyColor =
+            opt.color === undefined
+                ? 0x303640
+                : opt.color;
+
+        const border = opt.border || 0.018;
+
+        rb(
+            g,
+            w, h, depth,
+            0.018,
+            0, 0, 0,
+            plastic(bodyColor),
+            true,
+            2
+        );
+
+        rb(
+            g,
+            w - border,
+            h - border,
+            0.009,
+            0.004,
+            0, 0, depth / 2,
+            C.black
+        );
+
+        plane(
+            g,
+            w - border * 2,
+            h - border * 2 - 0.011,
+            0, 0.005, depth / 2 + 0.006,
+            displayMaterial(
+                displayTexture(screenMode),
+                0.25
+            )
+        );
+
+        /*
+         * 전면 하단 로고 및 전원 표시.
+         */
+        label(
+            g,
+            "monitor_logo_" + screenMode,
+            "W-LINK",
+            w * 0.16, 0.013,
+            0,
+            -h / 2 + 0.011,
+            depth / 2 + 0.006,
+            {
+                fg: "#9ba7b1",
+                size: 43
+            }
+        );
+
+        disk(
+            g,
+            0.0035, 0.003,
+            w / 2 - 0.031,
+            -h / 2 + 0.011,
+            depth / 2 + 0.004,
+            glow(0x84e5bd, 0.55),
+            6
+        );
+
+        /*
+         * 후면 돌출형 전자부.
+         */
+        rb(
+            g,
+            w * 0.62, h * 0.55, 0.037,
+            0.014,
+            0, -h * 0.045,
+            -depth / 2 - 0.014,
+            plastic(shade(bodyColor, 0.85))
+        );
+
+        for (let i = 0; i < 5; i++) {
+            box(
+                g,
+                w * 0.45,
+                0.006,
+                0.003,
+                0,
+                h * 0.13 - i * 0.013,
+                -depth / 2 - 0.034,
+                C.dark
+            );
+        }
+
+        const mount = rb(
+            g,
+            0.13, 0.11, 0.024,
+            0.009,
+            0, -0.055,
+            -depth / 2 - 0.039,
+            metal(0x59636e)
+        );
+
+        mount.name = "vesa_mount";
+
+        [-1, 1].forEach(function (s) {
+            [-1, 1].forEach(function (t) {
+                box(
+                    g,
+                    0.008, 0.008, 0.003,
+                    s * 0.047,
+                    -0.055 + t * 0.038,
+                    -depth / 2 - 0.053,
+                    C.dark
+                );
+            });
+        });
+    }
+
+    /* --------------------------------------------------------
+     * mon_basic — 회사 모니터
+     * 최대 1.00 x 0.50
+     * 높이 0.76
+     * -------------------------------------------------------- */
+
+    register("mon_basic", function (g) {
+        monitorStand(
+            g, 0,
+            0.36,
+            0.39, 0.31,
+            0x626b74
+        );
+
+        const panel = group(
+            g,
+            0, 0.49, 0.013
+        );
+
+        monitorPanel(
+            panel,
+            0.94, 0.54, 0.057,
+            "office",
+            {
+                color: 0x343c43,
+                border: 0.021
+            }
+        );
+
+        tube(
+            g,
+            [
+                [0.14, 0.295, -0.051],
+                [0.14, 0.18, -0.12],
+                [0.08, 0.07, -0.17],
+                [0.16, 0.013, -0.19]
+            ],
+            0.008,
+            C.rubber,
+            10, 5
+        );
+    });
+
+    /* --------------------------------------------------------
+     * mon_dual — 듀얼 모니터
+     * 최대 1.50 x 0.50
+     * 높이 약 0.70
+     * -------------------------------------------------------- */
+
+    register("mon_dual", function (g) {
+        const standMat = metal(0x59636e);
+
+        rb(
+            g,
+            0.58, 0.038, 0.32,
+            0.017,
+            0, 0.019, -0.045,
+            plastic(C.charcoal),
+            true
+        );
+
+        cyl(
+            g,
+            0.034, 0.048, 0.48,
+            0, 0.278, -0.105,
+            standMat,
+            12,
+            true
+        );
+
+        rb(
+            g,
+            0.17, 0.068, 0.095,
+            0.018,
+            0, 0.47, -0.105,
+            C.charcoal
+        );
+
+        [-1, 1].forEach(function (s) {
+            const x = s * 0.37;
+
+            beam(
+                g,
+                [0, 0.46, -0.105],
+                [x, 0.46, -0.10],
+                0.064, 0.065,
+                standMat,
+                0.012
+            );
+
+            const joint = cyl(
+                g,
+                0.044, 0.044, 0.09,
+                x, 0.46, -0.08,
+                metal(C.gray),
+                10
+            );
+
+            joint.name = "monitor_arm_joint";
+
+            box(
+                g,
+                0.10, 0.092, 0.082,
+                x, 0.46, -0.039,
+                C.charcoal
+            );
+
+            const panel = group(
+                g,
+                x, 0.48, 0.025
+            );
+
+            panel.rotation.y = -s * 0.09;
+
+            monitorPanel(
+                panel,
+                0.718, 0.425, 0.045,
+                s < 0 ? "chart" : "code",
+                {
+                    color: 0x282f37,
+                    border: 0.016
+                }
+            );
+
+            tube(
+                g,
+                [
+                    [x, 0.30, -0.04],
+                    [x, 0.24, -0.12],
+                    [s * 0.15, 0.42, -0.14],
+                    [s * 0.04, 0.25, -0.15],
+                    [s * 0.04, 0.035, -0.17]
+                ],
+                0.006,
+                C.rubber,
+                10, 4
+            );
+        });
+    });
+
+    /* --------------------------------------------------------
+     * 커브드 모니터용 지오메트리.
+     *
+     * 텍스처가 이어지는 단일 곡면.
+     * 화면 가장자리가 +Z 방향으로 휘어짐.
+     * -------------------------------------------------------- */
+
+    function curvedPanelGeometry(w, h, curve, thickness) {
         const key = [
-            "rounded",
-            w, h, d,
-            radius,
-            quality
+            "partB_curved_panel",
+            w, h, curve, thickness
         ].join("|");
 
         return cachedGeo(key, function () {
-            const half = [w / 2, h / 2, d / 2];
+            const p = [];
+            const uv = [];
+            const idx = [];
 
-            const inner = [
-                half[0] - radius,
-                half[1] - radius,
-                half[2] - radius
-            ];
+            const seg = 24;
 
-            const positions = [];
-            const normals = [];
-            const uvs = [];
-            const indices = [];
+            function row(x, y, offset, u, v) {
+                const t = x / (w / 2);
 
-            function cuts(axis) {
-                const a = half[axis];
-                const out = [];
+                const z =
+                    curve * t * t + offset;
 
-                for (let i = 0; i <= quality; i++) {
-                    out.push(-a + radius * i / quality);
-                }
-
-                for (let i = 0; i <= quality; i++) {
-                    out.push(a - radius + radius * i / quality);
-                }
-
-                return out;
+                p.push(x, y, z);
+                uv.push(u, v);
             }
 
-            const faces = [
-                [0,  1, 1, 2],
-                [0, -1, 2, 1],
-                [1,  1, 2, 0],
-                [1, -1, 0, 2],
-                [2,  1, 0, 1],
-                [2, -1, 1, 0]
-            ];
+            /*
+             * 앞면과 뒷면.
+             */
+            for (let face = 0; face < 2; face++) {
+                const offset =
+                    face === 0 ? 0 : -thickness;
 
-            faces.forEach(function (face) {
-                const axis = face[0];
-                const sign = face[1];
-                const u = face[2];
-                const v = face[3];
+                for (let i = 0; i <= seg; i++) {
+                    const u = i / seg;
+                    const x = (u - 0.5) * w;
 
-                const uc = cuts(u);
-                const vc = cuts(v);
-
-                const offset = positions.length / 3;
-                const row = uc.length;
-
-                for (let j = 0; j < vc.length; j++) {
-                    for (let i = 0; i < uc.length; i++) {
-                        const p = [0, 0, 0];
-
-                        p[axis] = half[axis] * sign;
-                        p[u] = uc[i];
-                        p[v] = vc[j];
-
-                        const base = [
-                            clamp(p[0], -inner[0], inner[0]),
-                            clamp(p[1], -inner[1], inner[1]),
-                            clamp(p[2], -inner[2], inner[2])
-                        ];
-
-                        const nx = p[0] - base[0];
-                        const ny = p[1] - base[1];
-                        const nz = p[2] - base[2];
-
-                        const len =
-                            Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
-
-                        const normal = [
-                            nx / len,
-                            ny / len,
-                            nz / len
-                        ];
-
-                        positions.push(
-                            base[0] + normal[0] * radius,
-                            base[1] + normal[1] * radius,
-                            base[2] + normal[2] * radius
-                        );
-
-                        normals.push(
-                            normal[0],
-                            normal[1],
-                            normal[2]
-                        );
-
-                        uvs.push(
-                            (uc[i] + half[u]) / (half[u] * 2),
-                            (vc[j] + half[v]) / (half[v] * 2)
-                        );
-                    }
+                    row(x, -h / 2, offset, u, 0);
+                    row(x, h / 2, offset, u, 1);
                 }
+            }
 
-                for (let j = 0; j < vc.length - 1; j++) {
-                    for (let i = 0; i < uc.length - 1; i++) {
-                        const a = offset + j * row + i;
-                        const b = a + 1;
-                        const c = a + row + 1;
-                        const d0 = a + row;
+            const stride = (seg + 1) * 2;
 
-                        indices.push(a, b, d0, b, c, d0);
-                    }
-                }
-            });
+            for (let i = 0; i < seg; i++) {
+                const a = i * 2;
+                const b = a + 2;
+
+                idx.push(
+                    a, b, a + 1,
+                    b, b + 1, a + 1
+                );
+
+                const aa = a + stride;
+                const bb = b + stride;
+
+                idx.push(
+                    aa, aa + 1, bb,
+                    bb, aa + 1, bb + 1
+                );
+
+                /*
+                 * 상단 및 하단.
+                 */
+                idx.push(
+                    a, aa, b,
+                    b, aa, bb
+                );
+
+                idx.push(
+                    a + 1, b + 1, aa + 1,
+                    b + 1, bb + 1, aa + 1
+                );
+            }
+
+            const l = 0;
+            const r = seg * 2;
+
+            idx.push(
+                l, l + 1, l + stride,
+                l + 1, l + stride + 1, l + stride
+            );
+
+            idx.push(
+                r, r + stride, r + 1,
+                r + 1, r + stride, r + stride + 1
+            );
 
             const geo = new T.BufferGeometry();
 
             geo.setAttribute(
                 "position",
-                new T.Float32BufferAttribute(positions, 3)
-            );
-
-            geo.setAttribute(
-                "normal",
-                new T.Float32BufferAttribute(normals, 3)
+                new T.Float32BufferAttribute(p, 3)
             );
 
             geo.setAttribute(
                 "uv",
-                new T.Float32BufferAttribute(uvs, 2)
+                new T.Float32BufferAttribute(uv, 2)
             );
 
-            geo.setIndex(indices);
+            geo.setIndex(idx);
+
+            geo.computeVertexNormals();
             geo.computeBoundingBox();
             geo.computeBoundingSphere();
 
@@ -719,2313 +1225,41 @@
         });
     }
 
-    /* ========================================================
-     * A-00-05. 기본 메쉬 생성기
-     * ======================================================== */
-
-    function mesh(parent, geometry, material, x, y, z, shadow) {
-        const source =
-            material && material.isMaterial
-                ? material
-                : mat(material === undefined ? C.white : material);
-
-        const m = new T.Mesh(geometry, source.clone());
-
-        m.position.set(x || 0, y || 0, z || 0);
-
-        m.castShadow = shadow === true;
-        m.receiveShadow = true;
-
-        if (m.material.transparent) {
-            m.castShadow = false;
-            m.receiveShadow = false;
-        }
-
-        if (parent) parent.add(m);
-
-        return m;
-    }
-
-    function box(g, w, h, d, x, y, z, m, shadow) {
-        const geo = cachedGeo(
-            ["box", w, h, d].join("|"),
-            function () {
-                return new T.BoxGeometry(w, h, d);
-            }
-        );
-
-        return mesh(g, geo, m, x, y, z, shadow);
-    }
-
-    function rb(g, w, h, d, r, x, y, z, m, shadow, q) {
-        return mesh(
-            g,
-            roundedGeo(w, h, d, r, q || 1),
-            m,
-            x, y, z,
-            shadow
-        );
-    }
-
-    function sphere(g, rx, ry, rz, x, y, z, m, seg, shadow) {
-        seg = seg || 10;
-
-        const geo = cachedGeo(
-            ["sphere", seg].join("|"),
-            function () {
-                return new T.SphereGeometry(
-                    1,
-                    seg,
-                    Math.max(6, Math.floor(seg * 0.65))
-                );
-            }
-        );
-
-        const obj = mesh(g, geo, m, x, y, z, shadow);
-
-        obj.scale.set(rx, ry, rz);
-
-        return obj;
-    }
-
-    function cyl(
-        g,
-        rt, rb0, h,
-        x, y, z,
-        m, seg, shadow, open
-    ) {
-        seg = seg || 12;
-
-        const geo = cachedGeo(
-            [
-                "cyl",
-                rt, rb0, h,
-                seg, !!open
-            ].join("|"),
-            function () {
-                return new T.CylinderGeometry(
-                    rt,
-                    rb0,
-                    h,
-                    seg,
-                    1,
-                    !!open
-                );
-            }
-        );
-
-        return mesh(g, geo, m, x, y, z, shadow);
-    }
-
-    function rod(g, a, b, radius, material, seg, shadow) {
-        const start = Array.isArray(a) ? V.apply(null, a) : a.clone();
-        const end = Array.isArray(b) ? V.apply(null, b) : b.clone();
-
-        const delta = end.clone().sub(start);
-        const length = delta.length();
-
-        if (length < 0.000001) return null;
-
-        const geo = cachedGeo(
-            ["unitRod", seg || 8].join("|"),
-            function () {
-                return new T.CylinderGeometry(
-                    1, 1, 1, seg || 8
-                );
-            }
-        );
-
-        const obj = mesh(g, geo, material, 0, 0, 0, shadow);
-
-        obj.position.copy(start.clone().add(end).multiplyScalar(0.5));
-        obj.scale.set(radius, length, radius);
-
-        obj.quaternion.setFromUnitVectors(
-            V(0, 1, 0),
-            delta.normalize()
-        );
-
-        return obj;
-    }
-
-    function beam(g, a, b, width, depth, material, radius, shadow) {
-        const start = V.apply(null, a);
-        const end = V.apply(null, b);
-
-        const delta = end.clone().sub(start);
-        const length = delta.length();
-
-        if (length < 0.000001) return null;
-
-        const mid = start.clone().add(end).multiplyScalar(0.5);
-
-        const obj = radius
-            ? rb(
-                g,
-                width, length, depth,
-                radius,
-                mid.x, mid.y, mid.z,
-                material,
-                shadow
-            )
-            : box(
-                g,
-                width, length, depth,
-                mid.x, mid.y, mid.z,
-                material,
-                shadow
-            );
-
-        obj.quaternion.setFromUnitVectors(
-            V(0, 1, 0),
-            delta.normalize()
-        );
-
-        return obj;
-    }
-
-    function torus(
-        g,
-        radius, tubeRadius,
-        x, y, z,
-        m,
-        radialSegments,
-        tubularSegments,
-        arc
-    ) {
-        radialSegments = radialSegments || 5;
-        tubularSegments = tubularSegments || 20;
-        arc = arc === undefined ? TAU : arc;
-
-        const geo = cachedGeo(
-            [
-                "torus",
-                radius,
-                tubeRadius,
-                radialSegments,
-                tubularSegments,
-                arc
-            ].join("|"),
-            function () {
-                return new T.TorusGeometry(
-                    radius,
-                    tubeRadius,
-                    radialSegments,
-                    tubularSegments,
-                    arc
-                );
-            }
-        );
-
-        return mesh(g, geo, m, x, y, z, false);
-    }
-
-    function tube(
-        g,
-        points,
-        radius,
-        m,
-        segments,
-        radialSegments,
-        closed,
-        shadow
-    ) {
-        segments = segments || 12;
-        radialSegments = radialSegments || 5;
-
-        const coords = points.map(function (p) {
-            return Array.isArray(p)
-                ? p
-                : [p.x, p.y, p.z];
-        });
-
-        const key = JSON.stringify([
-            "tube",
-            coords,
-            radius,
-            segments,
-            radialSegments,
-            !!closed
-        ]);
-
-        const geo = cachedGeo(key, function () {
-            const curve = new T.CatmullRomCurve3(
-                coords.map(function (p) {
-                    return V(p[0], p[1], p[2]);
-                }),
-                !!closed,
-                "centripetal"
-            );
-
-            return new T.TubeGeometry(
-                curve,
-                segments,
-                radius,
-                radialSegments,
-                !!closed
-            );
-        });
-
-        return mesh(g, geo, m, 0, 0, 0, shadow);
-    }
-
-    function lathe(g, profile, x, y, z, m, seg, shadow) {
-        seg = seg || 24;
-
-        const geo = cachedGeo(
-            JSON.stringify(["lathe", profile, seg]),
-            function () {
-                return new T.LatheGeometry(
-                    profile.map(function (p) {
-                        return new T.Vector2(p[0], p[1]);
-                    }),
-                    seg
-                );
-            }
-        );
-
-        return mesh(g, geo, m, x, y, z, shadow);
-    }
-
-    function plane(g, w, h, x, y, z, material) {
-        const geo = cachedGeo(
-            ["plane", w, h].join("|"),
-            function () {
-                return new T.PlaneGeometry(w, h);
-            }
-        );
-
-        return mesh(g, geo, material, x, y, z, false);
-    }
-
-    function extrude(
-        g,
-        key,
-        shape,
-        depth,
-        bevel,
-        x, y, z,
-        material,
-        shadow
-    ) {
-        const geo = cachedGeo(
-            ["extrude", key, depth, bevel || 0].join("|"),
-            function () {
-                return new T.ExtrudeGeometry(shape, {
-                    depth: depth,
-                    steps: 1,
-                    curveSegments: 5,
-                    bevelEnabled: !!bevel,
-                    bevelThickness: bevel || 0,
-                    bevelSize: bevel || 0,
-                    bevelSegments: 1
-                });
-            }
-        );
-
-        return mesh(g, geo, material, x, y, z, shadow);
-    }
-
-    function label(g, key, lines, w, h, x, y, z, opt) {
-        const tex = labelTexture(key, lines, opt);
-
-        const m = mat(0xffffff, {
-            map: tex,
-            transparent: true,
-            depthWrite: false,
-            shininess: 0,
-            specular: 0x000000
-        });
-
-        return plane(g, w, h, x, y, z, m);
-    }
-
-    function screw(g, x, y, z, radius, color) {
-        radius = radius || 0.013;
-
-        const head = cyl(
-            g,
-            radius, radius, 0.008,
-            x, y, z,
-            metal(color || C.silver),
-            8
-        );
-
-        head.rotation.x = PI / 2;
-
-        box(
-            g,
-            radius * 1.1,
-            0.003,
-            0.002,
-            x, y, z + 0.0045,
-            C.dark
-        );
-
-        return head;
-    }
-
-    function handle(
-        g,
-        x, y, z,
-        width,
-        material,
-        thickness,
-        projection
-    ) {
-        thickness = thickness || 0.016;
-        projection = projection || 0.028;
-
-        box(
-            g,
-            thickness * 1.35,
-            thickness * 1.35,
-            projection,
-            x - width / 2 + thickness,
-            y,
-            z + projection / 2,
-            material
-        );
-
-        box(
-            g,
-            thickness * 1.35,
-            thickness * 1.35,
-            projection,
-            x + width / 2 - thickness,
-            y,
-            z + projection / 2,
-            material
-        );
-
-        rb(
-            g,
-            width,
-            thickness * 1.5,
-            thickness * 1.3,
-            thickness * 0.4,
-            x,
-            y,
-            z + projection,
-            material
-        );
-    }
-
-    function foot(g, x, z, w, d, h, color) {
-        return rb(
-            g,
-            w, h, d,
-            Math.min(h * 0.35, 0.015),
-            x, h / 2, z,
-            matte(color || C.rubber)
-        );
-    }
-
-    function register(id, builder) {
-        BUILDERS[id] = builder;
-    }
-
-    function make(id) {
-        if (
-            typeof id !== "string" ||
-            !Object.prototype.hasOwnProperty.call(BUILDERS, id)
-        ) {
-            return null;
-        }
-
-        const g = new T.Group();
-
-        g.name = id;
-
-        BUILDERS[id](g);
-
-        return g;
-    }
-
-    function triangles(obj) {
-        let count = 0;
-
-        obj.traverse(function (child) {
-            if (!child.isMesh || !child.geometry) return;
-
-            const geo = child.geometry;
-
-            if (geo.index) {
-                count += geo.index.count / 3;
-            } else if (geo.attributes.position) {
-                count += geo.attributes.position.count / 3;
-            }
-        });
-
-        return Math.round(count);
-    }
-
-    /*
-     * 외부에서는 DECO2.make(id)만 사용.
-     * 후속 파트는 __DECO2_UTIL을 통해 공통 기능 재사용.
-     */
-
-    window.DECO2 = {
-        make: make
-    };
-
-    window.__DECO2_UTIL = {
-        T, PI, TAU, C,
-        GEO, MAT, TEX,
-        V, clamp, shade, seeded,
-        group, cachedGeo,
-        mat, matte, metal, plastic, glow, glass,
-        texture, labelTexture,
-        woodTexture, fabricTexture,
-        meshTexture, brushedTexture,
-        wood, fabric, leather, brushed,
-        roundedGeo,
-        mesh, box, rb, sphere, cyl,
-        rod, beam, torus, tube, lathe,
-        plane, extrude, label,
-        screw, handle, foot,
-        register, make, triangles
-    };
-
-    /* ========================================================
-     * A-01. DESKS — 책상 5종
-     * ======================================================== */
-
-    /* --------------------------------------------------------
-     * desk_basic
-     * 회사 지급 책상
-     * 최대 2.50 x 1.00
-     * 상판 윗면 1.02
-     * -------------------------------------------------------- */
-
-    register("desk_basic", function (g) {
-        const top = wood(0xd8cbb3);
-        const edge = plastic(0xc4b69f);
-        const frame = metal(0xa0a8ad);
-        const panel = matte(0xbec5c9);
-
-        rb(
-            g,
-            2.46, 0.10, 0.96,
-            0.034,
-            0, 0.97, 0,
-            top,
-            true,
-            2
-        );
-
-        rb(
-            g,
-            2.40, 0.035, 0.91,
-            0.012,
-            0, 0.915, 0,
-            edge,
-            true
-        );
-
-        [-1, 1].forEach(function (s) {
-            const x = s * 1.06;
-
-            [-0.345, 0.345].forEach(function (z) {
-                rb(
-                    g,
-                    0.095, 0.865, 0.095,
-                    0.018,
-                    x, 0.4625, z,
-                    frame,
-                    true
-                );
-
-                foot(g, x, z, 0.112, 0.112, 0.03);
-            });
-
-            box(
-                g,
-                0.075, 0.095, 0.68,
-                x, 0.79, 0,
-                frame
-            );
-
-            box(
-                g,
-                0.067, 0.055, 0.68,
-                x, 0.25, 0,
-                frame
-            );
-        });
-
-        rb(
-            g,
-            2.04, 0.33, 0.05,
-            0.012,
-            0, 0.685, -0.37,
-            panel,
-            true
-        );
-
-        box(
-            g,
-            1.92, 0.025, 0.025,
-            0, 0.525, -0.335,
-            C.gray
-        );
-
-        rb(
-            g,
-            0.70, 0.045, 0.22,
-            0.014,
-            0, 0.88, -0.29,
-            C.charcoal
-        );
-
-        for (let i = 0; i < 5; i++) {
-            box(
-                g,
-                0.07, 0.005, 0.115,
-                -0.24 + i * 0.12,
-                0.855,
-                -0.29,
-                C.dark
-            );
-        }
-
-        const cablePort = cyl(
-            g,
-            0.055, 0.055, 0.006,
-            0.91, 1.016, -0.30,
-            C.gray,
-            16
-        );
-
-        cablePort.name = "cable_grommet";
-
-        cyl(
-            g,
-            0.036, 0.036, 0.002,
-            0.91, 1.019, -0.30,
-            C.dark,
-            12
-        );
-
-        box(
-            g,
-            0.20, 0.035, 0.003,
-            -0.97, 0.95, 0.478,
-            C.silver
-        );
-
-        label(
-            g,
-            "basic_desk_asset",
-            ["WL OFFICE", "STANDARD"],
-            0.18, 0.033,
-            -0.97, 0.95, 0.480,
-            { fg: "#434b50", size: 28 }
-        );
-
-        [-0.88, 0.88].forEach(function (x) {
-            screw(g, x, 0.795, -0.343, 0.012);
-            screw(g, x, 0.575, -0.343, 0.012);
-        });
-    });
-
-    /* --------------------------------------------------------
-     * desk_wood
-     * 원목 책상
-     * 최대 2.50 x 1.00
-     * 상판 윗면 1.04
-     * -------------------------------------------------------- */
-
-    register("desk_wood", function (g) {
-        const oak = wood(C.oak);
-        const light = wood(C.oakLight);
-        const dark = wood(C.oakDark);
-
-        rb(
-            g,
-            2.46, 0.115, 0.96,
-            0.042,
-            0, 0.9825, 0,
-            light,
-            true,
-            2
-        );
-
-        rb(
-            g,
-            2.26, 0.13, 0.11,
-            0.022,
-            0, 0.86, -0.35,
-            oak,
-            true
-        );
-
-        [-1, 1].forEach(function (s) {
-            [-1, 1].forEach(function (t) {
-                beam(
-                    g,
-                    [s * 1.09, 0.025, t * 0.355],
-                    [s * 1.00, 0.93, t * 0.32],
-                    0.13,
-                    0.13,
-                    dark,
-                    0.022,
-                    true
-                );
-
-                foot(
-                    g,
-                    s * 1.09,
-                    t * 0.355,
-                    0.14, 0.14, 0.025,
-                    0x5e4634
-                );
-            });
-
-            rb(
-                g,
-                0.09, 0.14, 0.68,
-                0.022,
-                s * 1.015, 0.855, 0,
-                oak
-            );
-        });
-
-        const drawerY = 0.823;
-
-        [-0.57, 0.57].forEach(function (x) {
-            rb(
-                g,
-                1.06, 0.17, 0.59,
-                0.025,
-                x, drawerY, 0.105,
-                dark,
-                true
-            );
-
-            rb(
-                g,
-                1.035, 0.145, 0.048,
-                0.018,
-                x, drawerY, 0.425,
-                oak,
-                true
-            );
-
-            rb(
-                g,
-                0.22, 0.024, 0.019,
-                0.008,
-                x, drawerY, 0.455,
-                metal(C.brass)
-            );
-        });
-
-        box(
-            g,
-            1.94, 0.075, 0.10,
-            0, 0.235, -0.34,
-            dark,
-            true
-        );
-
-        [-1, 1].forEach(function (s) {
-            [-0.31, 0.31].forEach(function (z) {
-                cyl(
-                    g,
-                    0.027, 0.027, 0.005,
-                    s * 1.0, 1.0375, z,
-                    wood(0xa77e54),
-                    10
-                );
-            });
-        });
-
-        box(
-            g,
-            2.20, 0.006, 0.008,
-            0, 0.952, 0.481,
-            shade(C.oak, 0.82)
-        );
-    });
-
-    /* --------------------------------------------------------
-     * desk_stand
-     * 전동 스탠딩 데스크
-     * 최대 2.00 x 1.00
-     * 상판 윗면 1.18
-     * -------------------------------------------------------- */
-
-    register("desk_stand", function (g) {
-        const frame = matte(0xe3e5e7);
-        const inner = brushed(0xb9c4ce);
-        const joints = plastic(0xc1c8cd);
-
-        rb(
-            g,
-            1.96, 0.085, 0.96,
-            0.035,
-            0, 1.1375, 0,
-            plastic(0xf4f3ef),
-            true,
-            2
-        );
-
-        [-1, 1].forEach(function (s) {
-            const x = s * 0.77;
-
-            rb(
-                g,
-                0.21, 0.075, 0.90,
-                0.033,
-                x, 0.0575, 0,
-                frame,
-                true
-            );
-
-            [-0.34, 0.34].forEach(function (z) {
-                foot(g, x, z, 0.15, 0.13, 0.020);
-            });
-
-            rb(
-                g,
-                0.18, 0.50, 0.17,
-                0.020,
-                x, 0.34, 0,
-                frame,
-                true
-            );
-
-            rb(
-                g,
-                0.14, 0.38, 0.135,
-                0.014,
-                x, 0.745, 0,
-                inner,
-                true
-            );
-
-            rb(
-                g,
-                0.11, 0.25, 0.105,
-                0.013,
-                x, 0.98, 0,
-                frame
-            );
-
-            rb(
-                g,
-                0.19, 0.035, 0.18,
-                0.008,
-                x, 0.575, 0,
-                joints
-            );
-
-            rb(
-                g,
-                0.15, 0.028, 0.145,
-                0.007,
-                x, 0.915, 0,
-                joints
-            );
-
-            box(
-                g,
-                0.25, 0.055, 0.54,
-                x, 1.07, 0,
-                frame
-            );
-        });
-
-        rb(
-            g,
-            1.55, 0.085, 0.14,
-            0.015,
-            0, 1.05, -0.11,
-            frame,
-            true
-        );
-
-        rb(
-            g,
-            0.30, 0.072, 0.18,
-            0.016,
-            0.66, 1.053, 0.379,
-            plastic(C.charcoal)
-        );
-
-        rb(
-            g,
-            0.105, 0.038, 0.007,
-            0.007,
-            0.585, 1.057, 0.472,
-            C.dark
-        );
-
-        label(
-            g,
-            "standing_desk_height",
-            "118",
-            0.10, 0.039,
-            0.585, 1.057, 0.477,
-            {
-                fg: "#93ffcf",
-                size: 55
-            }
-        );
-
-        const buttonXs = [0.67, 0.713, 0.756];
-        const buttonLabels = ["▲", "▼", "M"];
-
-        buttonXs.forEach(function (x, i) {
-            const btn = cyl(
-                g,
-                0.015, 0.015, 0.008,
-                x, 1.054, 0.474,
-                plastic(C.gray),
-                10
-            );
-
-            btn.rotation.x = PI / 2;
-
-            label(
-                g,
-                "stand_button_" + i,
-                buttonLabels[i],
-                0.026, 0.026,
-                x, 1.054, 0.479,
-                { size: 52 }
-            );
-        });
-
-        rb(
-            g,
-            0.41, 0.10, 0.22,
-            0.015,
-            -0.32, 1.025, -0.29,
-            C.charcoal
-        );
-
-        tube(
-            g,
-            [
-                [-0.50, 1.00, -0.29],
-                [-0.63, 0.93, -0.29],
-                [-0.72, 0.84, -0.15],
-                [-0.77, 0.88, -0.09]
-            ],
-            0.012,
-            C.rubber,
-            8, 4
-        );
-    });
-
-    /* --------------------------------------------------------
-     * desk_rgb
-     * 게이밍 RGB 책상
-     * 최대 2.50 x 1.00
-     * 상판 윗면 1.02
-     * -------------------------------------------------------- */
-
-    register("desk_rgb", function (g) {
-        const frame = metal(0x343b46);
-        const dark = plastic(0x171c23);
-
-        const rgb = [
-            0x5366ff,
-            0x7858ff,
-            0xcf55e8,
-            0xff638e,
-            0xffb267,
-            0x55eac8,
-            0x45cfff,
-            0x5366ff
-        ];
-
-        rb(
-            g,
-            2.46, 0.105, 0.95,
-            0.045,
-            0, 0.9675, 0,
-            mat(0x202630, {
-                shininess: 18,
-                bumpMap: fabricTexture(),
-                bumpScale: 0.002
-            }),
-            true,
-            2
-        );
-
-        rb(
-            g,
-            2.37, 0.050, 0.88,
-            0.018,
-            0, 0.905, 0,
-            dark
-        );
-
-        [-1, 1].forEach(function (s) {
-            const x = s * 1.035;
-
-            rb(
-                g,
-                0.21, 0.095, 0.86,
-                0.035,
-                x, 0.0675, 0,
-                frame,
-                true
-            );
-
-            foot(g, x, -0.33, 0.22, 0.12, 0.020);
-            foot(g, x, 0.33, 0.22, 0.12, 0.020);
-
-            beam(
-                g,
-                [x, 0.12, 0.27],
-                [s * 0.94, 0.89, -0.25],
-                0.17, 0.17,
-                frame,
-                0.026,
-                true
-            );
-
-            beam(
-                g,
-                [x, 0.14, -0.26],
-                [s * 0.94, 0.89, 0.23],
-                0.10, 0.11,
-                dark,
-                0.018
-            );
-
-            rb(
-                g,
-                0.08, 0.33, 0.065,
-                0.018,
-                s * 1.14, 0.44, 0.06,
-                C.black
-            ).rotation.x = -0.57;
-
-            const legLight = rb(
-                g,
-                0.021, 0.28, 0.012,
-                0.005,
-                s * 1.182, 0.44, 0.06,
-                glow(s === -1 ? C.cyan : 0xb66dff)
-            );
-
-            legLight.rotation.x = -0.57;
-
-            box(
-                g,
-                0.28, 0.07, 0.62,
-                s * 0.99, 0.88, 0,
-                frame
-            );
-        });
-
-        box(
-            g,
-            1.95, 0.12, 0.095,
-            0, 0.81, -0.30,
-            frame,
-            true
-        );
-
-        for (let i = 0; i < 8; i++) {
-            const x = -1.05 + i * 0.30;
-
-            box(
-                g,
-                0.294, 0.023, 0.007,
-                x, 0.937, 0.477,
-                glow(rgb[i], 0.95)
-            );
-        }
-
-        [-1, 1].forEach(function (s) {
-            for (let i = 0; i < 3; i++) {
-                box(
-                    g,
-                    0.007, 0.023, 0.27,
-                    s * 1.23,
-                    0.937,
-                    -0.28 + i * 0.28,
-                    glow(rgb[s === -1 ? i : i + 4], 0.8)
-                );
-            }
-        });
-
-        box(
-            g,
-            0.29, 0.13, 0.18,
-            -0.72, 0.82, 0.20,
-            dark
-        );
-
-        box(
-            g,
-            0.25, 0.095, 0.005,
-            -0.72, 0.82, 0.292,
-            C.charcoal
-        );
-
-        [-0.06, 0.06].forEach(function (dx) {
-            box(
-                g,
-                0.045, 0.018, 0.006,
-                -0.72 + dx,
-                0.84,
-                0.296,
-                C.dark
-            );
-
-            box(
-                g,
-                0.028, 0.005, 0.002,
-                -0.72 + dx,
-                0.84,
-                0.300,
-                C.blue
-            );
-        });
-
-        box(
-            g,
-            0.10, 0.008, 0.005,
-            -0.72, 0.79, 0.296,
-            glow(0x58e4f5)
-        );
-
-        label(
-            g,
-            "rgb_desk_brand",
-            "W-LINK",
-            0.18, 0.035,
-            0.82, 0.987, 0.477,
-            {
-                fg: "#d4e4ff",
-                size: 45
-            }
-        );
-
-        const port = cyl(
-            g,
-            0.055, 0.055, 0.005,
-            0.88, 1.017, -0.31,
-            C.charcoal,
-            12
-        );
-
-        port.name = "cable_port";
-
-        cyl(
-            g,
-            0.035, 0.035, 0.002,
-            0.88, 1.019, -0.31,
-            C.dark,
-            10
-        );
-    });
-
-    /* --------------------------------------------------------
-     * desk_ceo
-     * 마호가니 대표이사 책상
-     * 최대 3.00 x 1.50
-     * 상판 윗면 1.08
-     *
-     * 소품 배치 계약상 장식도 상판 높이를 넘기지 않음.
-     * -------------------------------------------------------- */
-
-    register("desk_ceo", function (g) {
-        const body = wood(C.mahogany);
-        const panel = wood(0x7f4432);
-        const trim = wood(C.mahoganyLight);
-        const brass = metal(C.brass);
-
-        rb(
-            g,
-            2.96, 0.135, 1.46,
-            0.052,
-            0, 1.0125, 0,
-            trim,
-            true,
-            2
-        );
-
-        rb(
-            g,
-            2.82, 0.050, 1.32,
-            0.018,
-            0, 0.92, 0,
-            body,
-            true
-        );
-
-        [-1, 1].forEach(function (s) {
-            const x = s * 1.055;
-
-            rb(
-                g,
-                0.72, 0.83, 1.18,
-                0.040,
-                x, 0.475, -0.025,
-                body,
-                true
-            );
-
-            rb(
-                g,
-                0.79, 0.08, 1.25,
-                0.025,
-                x, 0.04, -0.025,
-                panel,
-                true
-            );
-
-            for (let i = 0; i < 3; i++) {
-                const y = 0.215 + i * 0.245;
-
-                rb(
-                    g,
-                    0.64, 0.215, 0.055,
-                    0.023,
-                    x, y, 0.584,
-                    panel,
-                    true
-                );
-
-                box(
-                    g,
-                    0.57, 0.009, 0.006,
-                    x, y + 0.083, 0.613,
-                    trim
-                );
-
-                box(
-                    g,
-                    0.57, 0.009, 0.006,
-                    x, y - 0.083, 0.613,
-                    shade(C.mahogany, 0.8)
-                );
-
-                handle(
-                    g,
-                    x, y, 0.612,
-                    0.23,
-                    brass,
-                    0.018,
-                    0.037
-                );
-            }
-
-            [-1, 1].forEach(function (k) {
-                box(
-                    g,
-                    0.017, 0.72, 0.025,
-                    x + k * 0.315,
-                    0.46,
-                    -0.628,
-                    trim
-                );
-            });
-
-            box(
-                g,
-                0.57, 0.015, 0.018,
-                x, 0.80, -0.633,
-                trim
-            );
-
-            box(
-                g,
-                0.57, 0.015, 0.018,
-                x, 0.12, -0.633,
-                trim
-            );
-        });
-
-        rb(
-            g,
-            1.55, 0.68, 0.105,
-            0.026,
-            0, 0.54, -0.57,
-            body,
-            true
-        );
-
-        rb(
-            g,
-            1.37, 0.49, 0.025,
-            0.014,
-            0, 0.54, -0.635,
-            panel
-        );
-
-        [-0.58, 0.58].forEach(function (x) {
-            box(
-                g,
-                0.020, 0.42, 0.007,
-                x, 0.54, -0.651,
-                trim
-            );
-        });
-
-        [0.335, 0.745].forEach(function (y) {
-            box(
-                g,
-                1.18, 0.020, 0.007,
-                0, y, -0.651,
-                trim
-            );
-        });
-
-        rb(
-            g,
-            1.18, 0.14, 0.55,
-            0.020,
-            0, 0.855, 0.24,
-            body
-        );
-
-        rb(
-            g,
-            1.13, 0.112, 0.035,
-            0.014,
-            0, 0.855, 0.53,
-            panel
-        );
-
-        handle(
-            g,
-            0, 0.855, 0.548,
-            0.27,
-            brass,
-            0.018,
-            0.026
-        );
-
-        /*
-         * 가죽 데스크 패드.
-         * 윗면 1.08 유지.
-         */
-        rb(
-            g,
-            1.31, 0.004, 0.77,
-            0.0015,
-            0, 1.078, 0.08,
-            leather(0x33443c)
-        );
-
-        [-0.625, 0.625].forEach(function (x) {
-            box(
-                g,
-                0.004, 0.002, 0.70,
-                x, 1.079, 0.08,
-                0xb3a37e
-            );
-        });
-
-        [-0.268, 0.428].forEach(function (z) {
-            box(
-                g,
-                1.25, 0.002, 0.004,
-                0, 1.079, z,
-                0xb3a37e
-            );
-        });
-    });
-
-    /* ========================================================
-     * A-02. CHAIRS — 의자 4종
-     * ======================================================== */
-
-    /* --------------------------------------------------------
-     * 공통 사무용 의자 하부
-     * 모든 바퀴 및 지지대는 0.50 x 0.50 내부.
-     * -------------------------------------------------------- */
-
-    function officeChairBase(g, color, metallic) {
-        const baseMat = metallic
-            ? metal(color)
-            : plastic(color);
-
-        cyl(
-            g,
-            0.069, 0.085, 0.075,
-            0, 0.1175, 0,
-            baseMat,
-            12
-        );
-
-        for (let i = 0; i < 5; i++) {
-            const a = i * TAU / 5;
-
-            const spoke = group(g);
-
-            spoke.rotation.y = a;
-
-            beam(
-                spoke,
-                [0, 0.115, 0.025],
-                [0, 0.085, 0.184],
-                0.045,
-                0.043,
-                baseMat,
-                0.009
-            );
-
-            cyl(
-                spoke,
-                0.018, 0.018, 0.045,
-                0, 0.065, 0.183,
-                metal(C.gray),
-                8
-            );
-
-            /*
-             * 이중 캐스터 바퀴.
-             * 바닥 접점 y=0.
-             */
-            [-0.017, 0.017].forEach(function (x) {
-                const wheel = cyl(
-                    spoke,
-                    0.032, 0.032, 0.021,
-                    x, 0.032, 0.184,
-                    C.rubber,
-                    10
-                );
-
-                wheel.rotation.z = PI / 2;
-            });
-        }
-
-        cyl(
-            g,
-            0.045, 0.054, 0.265,
-            0, 0.2425, 0,
-            plastic(C.charcoal),
-            12
-        );
-
-        cyl(
-            g,
-            0.027, 0.027, 0.225,
-            0, 0.4125, 0,
-            metal(C.chrome),
-            12
-        );
-
-        rb(
-            g,
-            0.23, 0.08, 0.23,
-            0.02,
-            0, 0.515, 0,
-            C.dark
-        );
-    }
-
-    function chairArm(g, s, color, seatY, topY) {
-        const x = s * 0.211;
-
-        beam(
-            g,
-            [s * 0.155, seatY - 0.08, 0.045],
-            [x, topY - 0.025, 0.055],
-            0.037, 0.042,
-            plastic(C.charcoal),
-            0.009
-        );
-
-        rb(
-            g,
-            0.065, 0.05, 0.263,
-            0.020,
-            x, topY, 0.018,
-            plastic(color)
-        );
-    }
-
-    function chairLever(g) {
-        rod(
-            g,
-            [0.075, 0.52, 0.025],
-            [0.203, 0.48, 0.025],
-            0.009,
-            metal(C.gray),
-            6
-        );
-
-        rb(
-            g,
-            0.065, 0.027, 0.036,
-            0.009,
-            0.207, 0.48, 0.025,
-            plastic(C.black)
-        );
-    }
-
-    /* --------------------------------------------------------
-     * chair_basic
-     * 회사 의자
-     * 최대 0.50 x 0.50
-     * 방석 윗면 0.62 / 높이 1.18
-     * -------------------------------------------------------- */
-
-    register("chair_basic", function (g) {
-        officeChairBase(g, C.charcoal, false);
-
-        const upholstery = fabric(0x40556d);
-
-        rb(
-            g,
-            0.435, 0.075, 0.414,
-            0.027,
-            0, 0.548, 0.012,
-            plastic(C.charcoal),
-            true
-        );
-
-        rb(
-            g,
-            0.426, 0.092, 0.414,
-            0.040,
-            0, 0.574, 0.022,
-            upholstery,
-            true,
-            2
-        );
-
-        beam(
-            g,
-            [0, 0.51, -0.12],
-            [0, 0.83, -0.186],
-            0.105,
-            0.045,
-            plastic(C.charcoal),
-            0.013
-        );
-
-        rb(
-            g,
-            0.424, 0.495, 0.083,
-            0.039,
-            0, 0.9325, -0.200,
-            plastic(C.charcoal),
-            true,
-            2
-        );
-
-        rb(
-            g,
-            0.389, 0.445, 0.082,
-            0.039,
-            0, 0.934, -0.151,
-            upholstery,
-            true
-        );
-
-        rb(
-            g,
-            0.315, 0.115, 0.045,
-            0.021,
-            0, 0.785, -0.107,
-            fabric(0x465f7a)
-        );
-
-        [-1, 1].forEach(function (s) {
-            chairArm(g, s, C.charcoal, 0.62, 0.785);
-        });
-
-        rb(
-            g,
-            0.19, 0.065, 0.013,
-            0.008,
-            0, 0.91, -0.242,
-            C.gray
-        );
-
-        chairLever(g);
-    });
-
-    /* --------------------------------------------------------
-     * chair_game
-     * 게이밍 의자
-     * 최대 0.50 x 0.50
-     * 방석 윗면 0.62 / 높이 1.55
-     * -------------------------------------------------------- */
-
-    register("chair_game", function (g) {
-        officeChairBase(g, 0x24262d, false);
-
-        const black = leather(0x222630);
-        const red = leather(0xb73745);
-        const darkRed = leather(0x802633);
-
-        rb(
-            g,
-            0.435, 0.11, 0.415,
-            0.040,
-            0, 0.565, 0.015,
-            black,
-            true,
-            2
-        );
-
-        [-1, 1].forEach(function (s) {
-            rb(
-                g,
-                0.075, 0.075, 0.405,
-                0.025,
-                s * 0.182,
-                0.5825,
-                0.015,
-                red
-            );
-
-            box(
-                g,
-                0.009, 0.006, 0.33,
-                s * 0.143,
-                0.616,
-                0.02,
-                C.red
-            );
-        });
-
-        beam(
-            g,
-            [0, 0.50, -0.13],
-            [0, 0.89, -0.18],
-            0.125, 0.065,
-            C.charcoal,
-            0.015
-        );
-
-        rb(
-            g,
-            0.390, 0.935, 0.095,
-            0.044,
-            0, 1.0825, -0.192,
-            black,
-            true,
-            2
-        );
-
-        rb(
-            g,
-            0.225, 0.71, 0.058,
-            0.027,
-            0, 1.035, -0.125,
-            leather(0x2d333e)
-        );
-
-        [-1, 1].forEach(function (s) {
-            const bolster = rb(
-                g,
-                0.085, 0.65, 0.115,
-                0.036,
-                s * 0.166,
-                1.065,
-                -0.125,
-                red,
-                true
-            );
-
-            bolster.rotation.z = s * 0.025;
-
-            rb(
-                g,
-                0.067, 0.30, 0.055,
-                0.024,
-                s * 0.163,
-                1.35,
-                -0.125,
-                darkRed
-            );
-
-            /*
-             * 肩部赛车椅风格开孔。
-             * 深色凹槽与包边表现，不进行 CSG。
-             */
-            rb(
-                g,
-                0.076, 0.105, 0.014,
-                0.016,
-                s * 0.086,
-                1.295,
-                -0.092,
-                plastic(0x777d89)
-            );
-
-            rb(
-                g,
-                0.055, 0.082, 0.009,
-                0.013,
-                s * 0.086,
-                1.295,
-                -0.083,
-                C.dark
-            );
-        });
-
-        rb(
-            g,
-            0.255, 0.112, 0.09,
-            0.035,
-            0, 1.411, -0.103,
-            leather(0x353944)
-        );
-
-        label(
-            g,
-            "game_chair_headrest",
-            "W-RACING",
-            0.19, 0.045,
-            0, 1.416, -0.056,
-            {
-                fg: "#f1e5e7",
-                size: 43
-            }
-        );
-
-        rb(
-            g,
-            0.27, 0.145, 0.107,
-            0.040,
-            0, 0.801, -0.099,
-            black,
-            true
-        );
-
-        box(
-            g,
-            0.19, 0.009, 0.005,
-            0, 0.812, -0.044,
-            C.red
-        );
-
-        [-1, 1].forEach(function (s) {
-            chairArm(g, s, C.black, 0.62, 0.825);
-        });
-
-        rb(
-            g,
-            0.14, 0.06, 0.013,
-            0.012,
-            0, 1.31, -0.241,
-            C.red
-        );
-
-        chairLever(g);
-    });
-
-    /* --------------------------------------------------------
-     * chair_ergo
-     * 인체공학 메쉬 의자
-     * 최대 0.50 x 0.50
-     * 방석 윗면 0.62 / 높이 1.49
-     * -------------------------------------------------------- */
-
-    register("chair_ergo", function (g) {
-        officeChairBase(g, C.silver, true);
-
-        const frame = plastic(0xbec6ca);
-        const dark = plastic(0x353e45);
-
-        const meshFabric = mat(0x444c52, {
-            bumpMap: meshTexture(),
-            bumpScale: 0.006,
-            shininess: 8,
-            specular: 0x171717
-        });
-
-        rb(
-            g,
-            0.44, 0.079, 0.42,
-            0.031,
-            0, 0.553, 0.01,
-            frame,
-            true
-        );
-
-        rb(
-            g,
-            0.414, 0.082, 0.389,
-            0.038,
-            0, 0.579, 0.026,
-            fabric(0x484f55),
-            true,
-            2
-        );
-
-        /*
-         * 프레임 안쪽에 메쉬 패널을 배치.
-         * 전체 투명 재질 대신 범프 패턴 사용.
-         */
-        rb(
-            g,
-            0.432, 0.685, 0.066,
-            0.031,
-            0, 1.0325, -0.207,
-            frame,
-            true
-        );
-
-        rb(
-            g,
-            0.364, 0.61, 0.047,
-            0.021,
-            0, 1.038, -0.166,
-            meshFabric,
-            true
-        );
-
-        [-1, 1].forEach(function (s) {
-            tube(
-                g,
-                [
-                    [s * 0.12, 0.68, -0.158],
-                    [s * 0.19, 0.84, -0.19],
-                    [s * 0.191, 1.15, -0.19],
-                    [s * 0.145, 1.34, -0.187]
-                ],
-                0.021,
-                frame,
-                10,
-                5
-            );
-        });
-
-        beam(
-            g,
-            [0, 0.51, -0.135],
-            [0, 0.94, -0.212],
-            0.115, 0.052,
-            frame,
-            0.018
-        );
-
-        rb(
-            g,
-            0.25, 0.15, 0.095,
-            0.032,
-            0, 0.807, -0.123,
-            dark
-        );
-
-        rb(
-            g,
-            0.225, 0.105, 0.037,
-            0.016,
-            0, 0.815, -0.062,
-            meshFabric
-        );
-
-        [-1, 1].forEach(function (s) {
-            box(
-                g,
-                0.035, 0.155, 0.045,
-                s * 0.089, 1.332, -0.17,
-                frame
-            );
-        });
-
-        rb(
-            g,
-            0.315, 0.145, 0.095,
-            0.039,
-            0, 1.4175, -0.164,
-            frame,
-            true
-        );
-
-        rb(
-            g,
-            0.279, 0.112, 0.042,
-            0.020,
-            0, 1.417, -0.101,
-            meshFabric
-        );
-
-        [-1, 1].forEach(function (s) {
-            chairArm(g, s, 0x454d55, 0.62, 0.835);
-
-            box(
-                g,
-                0.036, 0.025, 0.026,
-                s * 0.191,
-                0.705,
-                0.065,
-                C.gray
-            );
-        });
-
-        rb(
-            g,
-            0.12, 0.18, 0.009,
-            0.004,
-            0, 0.90, -0.245,
-            C.charcoal
-        );
-
-        chairLever(g);
-    });
-
-    /* --------------------------------------------------------
-     * chair_massage
-     * 안마의자
-     * 최대 1.00 x 1.00
-     * 방석 윗면 0.70 / 높이 1.57
-     * -------------------------------------------------------- */
-
-    register("chair_massage", function (g) {
-        const shell = plastic(0xe7e1d8);
-        const dark = leather(0x493c36);
-        const cushion = leather(0x776154);
-        const piping = leather(0x9d8574);
-
-        rb(
-            g,
-            0.83, 0.18, 0.87,
-            0.068,
-            0, 0.09, -0.015,
-            plastic(0x333333),
-            true,
-            2
-        );
-
-        rb(
-            g,
-            0.91, 0.46, 0.92,
-            0.115,
-            0, 0.33, -0.015,
-            shell,
-            true,
-            2
-        );
-
-        rb(
-            g,
-            0.58, 0.22, 0.57,
-            0.085,
-            0, 0.59, 0.045,
-            cushion,
-            true,
-            2
-        );
-
-        rb(
-            g,
-            0.76, 0.995, 0.235,
-            0.112,
-            0, 1.0725, -0.345,
-            shell,
-            true,
-            2
-        );
-
-        rb(
-            g,
-            0.61, 0.84, 0.19,
-            0.085,
-            0, 1.08, -0.205,
-            dark,
-            true,
-            2
-        );
-
-        rb(
-            g,
-            0.42, 0.185, 0.145,
-            0.06,
-            0, 1.402, -0.103,
-            cushion,
-            true
-        );
-
-        for (let i = 0; i < 3; i++) {
-            rb(
-                g,
-                0.435, 0.158, 0.10,
-                0.045,
-                0,
-                0.84 + i * 0.169,
-                -0.107,
-                cushion
-            );
-        }
-
-        [-1, 1].forEach(function (s) {
-            rb(
-                g,
-                0.205, 0.48, 0.81,
-                0.075,
-                s * 0.38,
-                0.735,
-                0,
-                shell,
-                true
-            );
-
-            rb(
-                g,
-                0.165, 0.18, 0.68,
-                0.055,
-                s * 0.379,
-                0.925,
-                0.013,
-                dark
-            );
-
-            rb(
-                g,
-                0.075, 0.16, 0.49,
-                0.030,
-                s * 0.282,
-                0.882,
-                0.022,
-                cushion
-            );
-        });
-
-        /*
-         * 발 및 종아리 마사지부.
-         * 전체 깊이 1m 이내.
-         */
-        rb(
-            g,
-            0.62, 0.42, 0.24,
-            0.075,
-            0, 0.31, 0.365,
-            shell,
-            true
-        );
-
-        [-0.155, 0.155].forEach(function (x) {
-            rb(
-                g,
-                0.245, 0.325, 0.065,
-                0.028,
-                x, 0.31, 0.473,
-                dark
-            );
-
-            rb(
-                g,
-                0.175, 0.13, 0.024,
-                0.009,
-                x, 0.27, 0.494,
-                cushion
-            );
-        });
-
-        /*
-         * 오른쪽 팔걸이 리모컨.
-         */
-        const remote = group(g, 0.375, 1.03, 0.19);
-
-        remote.rotation.x = -0.20;
-
-        rb(
-            remote,
-            0.104, 0.028, 0.20,
-            0.012,
-            0, 0, 0,
-            plastic(0x24292d)
-        );
-
-        const screen = plane(
-            remote,
-            0.074, 0.065,
-            0, 0.015, -0.049,
-            mat(0xffffff, {
-                map: labelTexture(
-                    "massage_display",
-                    ["RELAX", "15:00"],
-                    {
-                        fg: "#baffd8",
-                        bg: "#263b35",
-                        size: 33
-                    }
-                )
-            })
-        );
-
-        screen.rotation.x = -PI / 2;
-
-        for (let i = 0; i < 3; i++) {
-            cyl(
-                remote,
-                0.011, 0.011, 0.006,
-                -0.028 + i * 0.028,
-                0.017,
-                0.035,
-                plastic(C.gray),
-                8
-            );
-        }
-
-        cyl(
-            remote,
-            0.014, 0.014, 0.006,
-            0, 0.017, 0.071,
-            glow(0x59db9e, 0.35),
-            10
-        );
-
-        /*
-         * 측면 장식 몰딩 및 상태 표시등.
-         */
-        [-1, 1].forEach(function (s) {
-            box(
-                g,
-                0.012, 0.035, 0.45,
-                s * 0.476,
-                0.75,
-                -0.02,
-                piping
-            );
-
-            box(
-                g,
-                0.006, 0.025, 0.22,
-                s * 0.485,
-                0.61,
-                0.02,
-                glow(0x77d8bd, 0.35)
-            );
-        });
-    });
-
-    /* ========================================================
-     * A-03. SOFA / BEAN BAG
-     * ======================================================== */
-
-    /* --------------------------------------------------------
-     * sofa2
-     * 2인용 패브릭 소파
-     * 최대 2.00 x 1.00
-     * 방석 윗면 0.50 / 높이 1.07
-     * -------------------------------------------------------- */
-
-    register("sofa2", function (g) {
-        const main = fabric(0x688777);
-        const light = fabric(0x789785);
-        const shadeMat = fabric(0x506f60);
-        const piping = matte(0x92ac9b);
-
-        [-0.78, 0.78].forEach(function (x) {
-            [-0.335, 0.335].forEach(function (z) {
-                rb(
-                    g,
-                    0.145, 0.13, 0.145,
-                    0.028,
-                    x, 0.065, z,
-                    wood(C.walnut),
-                    true
-                );
-            });
-        });
-
-        rb(
-            g,
-            1.94, 0.29, 0.90,
-            0.085,
-            0, 0.255, 0,
-            main,
-            true,
-            2
-        );
-
-        rb(
-            g,
-            1.93, 0.68, 0.235,
-            0.082,
-            0, 0.73, -0.37,
-            main,
-            true,
-            2
-        );
-
-        [-1, 1].forEach(function (s) {
-            rb(
-                g,
-                0.245, 0.54, 0.88,
-                0.096,
-                s * 0.855,
-                0.49,
-                0.006,
-                main,
-                true,
-                2
-            );
-
-            rb(
-                g,
-                0.235, 0.105, 0.78,
-                0.045,
-                s * 0.855,
-                0.715,
-                0.025,
-                light
-            );
-        });
-
-        [-0.363, 0.363].forEach(function (x) {
-            rb(
-                g,
-                0.705, 0.16, 0.67,
-                0.061,
-                x, 0.42, 0.116,
-                light,
-                true,
-                2
-            );
-
-            const back = rb(
-                g,
-                0.72, 0.48, 0.22,
-                0.085,
-                x, 0.745, -0.235,
-                light,
-                true,
-                2
-            );
-
-            back.rotation.x = -0.07;
-
-            box(
-                g,
-                0.55, 0.008, 0.010,
-                x, 0.42, 0.452,
-                piping
-            );
-        });
-
-        box(
-            g,
-            1.39, 0.055, 0.014,
-            0, 0.303, 0.455,
-            shadeMat
-        );
-
-        /*
-         * 쿠션은 좌석이 아닌 등받이 양쪽에 배치.
-         * 기본 착석 높이와 간섭을 최소화.
-         */
-        const pillowA = rb(
-            g,
-            0.245, 0.25, 0.13,
-            0.053,
-            -0.59, 0.77, -0.104,
-            fabric(0xe0b987)
-        );
-
-        pillowA.rotation.z = 0.19;
-
-        const pillowB = rb(
-            g,
-            0.245, 0.25, 0.13,
-            0.053,
-            0.59, 0.77, -0.104,
-            fabric(0xe6ddc8)
-        );
-
-        pillowB.rotation.z = -0.16;
-
-        box(
-            g,
-            1.55, 0.008, 0.008,
-            0, 0.35, -0.453,
-            piping
-        );
-    });
-
-    /* --------------------------------------------------------
-     * bean_s
-     * 미니 빈백
-     * 최대 1.00 x 1.00
-     * 중앙 방석 높이 0.38 / 후면 최고점 0.81
-     *
-     * 단순 구체 대신 비대칭 봉제 쿠션 메쉬.
-     * -------------------------------------------------------- */
-
-    function beanGeometry() {
+    function curvedScreenGeometry(w, h, curve, fullW) {
         return cachedGeo(
-            "deco2_beanbag_sculpted",
+            [
+                "partB_curved_screen",
+                w, h, curve, fullW
+            ].join("|"),
             function () {
                 const pos = [];
                 const uv = [];
                 const idx = [];
 
-                const seg = 32;
+                const seg = 24;
 
-                /*
-                 * radius, 기본 높이, 후면 상승량
-                 * 아래에서 위쪽 중앙으로 이어지는 프로파일.
-                 */
-                const rings = [
-                    [0.000, 0.000, 0.000],
-                    [0.265, 0.000, 0.000],
-                    [0.397, 0.065, 0.000],
-                    [0.467, 0.165, 0.032],
-                    [0.468, 0.285, 0.180],
-                    [0.400, 0.355, 0.375],
-                    [0.300, 0.375, 0.435],
-                    [0.205, 0.379, 0.245],
-                    [0.100, 0.380, 0.052],
-                    [0.000, 0.380, 0.000]
-                ];
+                for (let i = 0; i <= seg; i++) {
+                    const t = i / seg;
+                    const x = (t - 0.5) * w;
 
-                for (let j = 0; j < rings.length; j++) {
-                    const ring = rings[j];
+                    const z =
+                        curve *
+                        Math.pow(x / (fullW / 2), 2);
 
-                    for (let i = 0; i <= seg; i++) {
-                        const a = i * TAU / seg;
+                    pos.push(x, -h / 2, z);
+                    pos.push(x, h / 2, z);
 
-                        const rear = Math.pow(
-                            Math.max(0, -Math.sin(a)),
-                            2.3
-                        );
-
-                        const wrinkle =
-                            1 +
-                            Math.sin(a * 5 + j * 0.21) * 0.018 +
-                            Math.sin(a * 9 - j * 0.37) * 0.009;
-
-                        const r = ring[0] * wrinkle;
-
-                        const x = Math.cos(a) * r;
-                        const z = Math.sin(a) * r * 0.96;
-                        const y = ring[1] + ring[2] * rear;
-
-                        pos.push(x, y, z);
-
-                        uv.push(
-                            i / seg,
-                            j / (rings.length - 1)
-                        );
-                    }
+                    uv.push(t, 0, t, 1);
                 }
 
-                const row = seg + 1;
+                for (let i = 0; i < seg; i++) {
+                    const a = i * 2;
+                    const b = a + 2;
 
-                for (let j = 0; j < rings.length - 1; j++) {
-                    for (let i = 0; i < seg; i++) {
-                        const a = j * row + i;
-                        const b = a + row;
-                        const c = b + 1;
-                        const d = a + 1;
-
-                        if (j !== 0) {
-                            idx.push(a, b, d);
-                        }
-
-                        if (j !== rings.length - 2) {
-                            idx.push(b, c, d);
-                        }
-                    }
+                    idx.push(
+                        a, b, a + 1,
+                        b, b + 1, a + 1
+                    );
                 }
 
                 const geo = new T.BufferGeometry();
@@ -3042,38 +1276,6 @@
 
                 geo.setIndex(idx);
                 geo.computeVertexNormals();
-
-                /*
-                 * UV 경계 양쪽 노멀 연결.
-                 */
-                const normals = geo.attributes.normal;
-
-                for (let j = 0; j < rings.length; j++) {
-                    const a = j * row;
-                    const b = a + seg;
-
-                    const n = V(
-                        normals.getX(a) + normals.getX(b),
-                        normals.getY(a) + normals.getY(b),
-                        normals.getZ(a) + normals.getZ(b)
-                    ).normalize();
-
-                    normals.setXYZ(a, n.x, n.y, n.z);
-                    normals.setXYZ(b, n.x, n.y, n.z);
-                }
-
-                for (let i = 0; i <= seg; i++) {
-                    normals.setXYZ(i, 0, -1, 0);
-
-                    normals.setXYZ(
-                        (rings.length - 1) * row + i,
-                        0, 1, 0
-                    );
-                }
-
-                normals.needsUpdate = true;
-
-                geo.computeBoundingBox();
                 geo.computeBoundingSphere();
 
                 return geo;
@@ -3081,1112 +1283,4296 @@
         );
     }
 
-    register("bean_s", function (g) {
-        mesh(
-            g,
-            beanGeometry(),
-            fabric(0xe0a65d),
-            0, 0, 0,
-            true
-        );
+    /* --------------------------------------------------------
+     * mon_curve — 49인치 커브드 모니터
+     * 최대 2.00 x 0.50
+     * 높이 0.74
+     * -------------------------------------------------------- */
 
-        /*
-         * 좌우 봉제선.
-         */
+    register("mon_curve", function (g) {
+        const body = plastic(0x20252d);
+        const support = metal(0x505d69);
+
         [-1, 1].forEach(function (s) {
-            tube(
+            beam(
                 g,
-                [
-                    [s * 0.34, 0.075, 0.20],
-                    [s * 0.452, 0.182, 0.08],
-                    [s * 0.45, 0.32, -0.12],
-                    [s * 0.33, 0.485, -0.23],
-                    [s * 0.18, 0.72, -0.25],
-                    [s * 0.02, 0.805, -0.287]
-                ],
-                0.0035,
-                matte(0xb78149),
-                14, 4
+                [0, 0.036, -0.10],
+                [s * 0.38, 0.025, 0.19],
+                0.065, 0.038,
+                support,
+                0.012,
+                true
+            );
+
+            foot(
+                g,
+                s * 0.35, 0.17,
+                0.09, 0.07, 0.009
             );
         });
 
-        /*
-         * 바닥 봉제선.
-         */
-        const seam = torus(
-            g,
-            0.337, 0.004,
-            0, 0.035, 0,
-            matte(0xb78149),
-            4, 28
-        );
-
-        seam.rotation.x = -PI / 2;
-        seam.scale.set(1, 0.96, 1);
-
-        /*
-         * 뒷면 손잡이 및 지퍼 탭.
-         */
         rb(
             g,
-            0.13, 0.034, 0.036,
-            0.010,
-            0, 0.645, -0.397,
-            fabric(0xb87f45)
+            0.15, 0.38, 0.11,
+            0.023,
+            0, 0.226, -0.11,
+            support,
+            true
+        );
+
+        rb(
+            g,
+            0.21, 0.11, 0.07,
+            0.016,
+            0, 0.44, -0.08,
+            body
+        );
+
+        mesh(
+            g,
+            curvedPanelGeometry(
+                1.94, 0.50,
+                0.15, 0.052
+            ),
+            body,
+            0, 0.49, -0.027,
+            true
+        );
+
+        mesh(
+            g,
+            curvedScreenGeometry(
+                1.895, 0.445,
+                0.15, 1.94
+            ),
+            displayMaterial(
+                displayTexture("gaming"),
+                0.24
+            ),
+            0, 0.496, -0.024,
+            false
+        );
+
+        /*
+         * 곡면 프레임의 상하 테두리.
+         */
+        [-1, 1].forEach(function (s) {
+            const points = [];
+
+            for (let i = 0; i <= 16; i++) {
+                const t = i / 16 * 2 - 1;
+
+                points.push([
+                    t * 0.965,
+                    0.49 + s * 0.247,
+                    -0.029 + 0.15 * t * t
+                ]);
+            }
+
+            tube(
+                g, points,
+                0.006,
+                plastic(0x333b47),
+                24, 4
+            );
+        });
+
+        rb(
+            g,
+            0.43, 0.23, 0.045,
+            0.020,
+            0, 0.47, -0.083,
+            body
+        );
+
+        /*
+         * 후면 RGB 링.
+         */
+        const ring = torus(
+            g,
+            0.091, 0.008,
+            0, 0.47, -0.108,
+            glow(0x7b8cff, 0.65),
+            5, 24
+        );
+
+        ring.rotation.y = PI;
+
+        for (let i = 0; i < 4; i++) {
+            box(
+                g,
+                0.23, 0.006, 0.003,
+                0,
+                0.536 - i * 0.015,
+                -0.109,
+                C.dark
+            );
+        }
+
+        label(
+            g,
+            "curve_monitor_logo",
+            "W-LINK ULTRA",
+            0.25, 0.018,
+            0, 0.254, -0.02,
+            {
+                fg: "#a3aebc",
+                size: 38
+            }
         );
 
         box(
             g,
-            0.023, 0.055, 0.007,
-            0, 0.14, -0.443,
-            C.brass
+            0.038, 0.006, 0.008,
+            0.69, 0.249, 0.052,
+            glow(C.cyan, 0.65)
         );
     });
 
     /* ========================================================
-     * A-04. STORAGE FURNITURE
+     * B-02. KEYBOARD / LAPTOP
      * ======================================================== */
 
-    /* --------------------------------------------------------
-     * cabinet
-     * 3단 서랍장
-     * 최대 1.00 x 0.50
-     * 상판 윗면 0.78
+    /*
+     * 키보드 글자와 RGB 조명을 텍스처로 처리.
+     * 키캡 자체는 입체 메쉬.
      *
-     * 요청서의 기존 높이 0.98보다
-     * 실제 소품 배치 높이 계약 0.78을 우선.
+     * 개별 키에 텍스처를 붙이지 않아
+     * 과도한 재질 및 메쉬 생성을 방지.
+     */
+
+    function keyboardTexture(mode) {
+        return texture(
+            "partB_keyboard_" + mode,
+            512, 256,
+            function (ctx, w, h) {
+                const isLaptop = mode === "laptop";
+
+                ctx.fillStyle =
+                    isLaptop
+                        ? "#2b3038"
+                        : "#1a2029";
+
+                ctx.fillRect(0, 0, w, h);
+
+                const rows = [
+                    ["ESC", "1", "2", "3", "4", "5", "6",
+                     "7", "8", "9", "0", "-", "+", "DEL"],
+
+                    ["TAB", "Q", "W", "E", "R", "T", "Y",
+                     "U", "I", "O", "P", "[", "]", "\\"],
+
+                    ["CAP", "A", "S", "D", "F", "G", "H",
+                     "J", "K", "L", ";", "'", "ENTER"],
+
+                    ["SHIFT", "Z", "X", "C", "V", "B", "N",
+                     "M", ",", ".", "/", "SHIFT"],
+
+                    ["CTRL", "FN", "ALT", "SPACE",
+                     "ALT", "MENU", "CTRL"]
+                ];
+
+                const palette = [
+                    "#6687d9",
+                    "#6d9bcd",
+                    "#77c9ba",
+                    "#9fc487",
+                    "#d5b274",
+                    "#ce8c91",
+                    "#b58bc9"
+                ];
+
+                rows.forEach(function (keys, j) {
+                    const unitH = 43;
+                    const y = 11 + j * 48;
+
+                    const weights = keys.map(function (key) {
+                        if (key === "SPACE") return 6;
+                        if (key === "SHIFT") return 1.9;
+                        if (key === "ENTER") return 1.8;
+
+                        if (
+                            key === "CTRL" ||
+                            key === "TAB" ||
+                            key === "CAP"
+                        ) {
+                            return 1.35;
+                        }
+
+                        return 1;
+                    });
+
+                    const sum = weights.reduce(
+                        function (a, b) {
+                            return a + b;
+                        },
+                        0
+                    );
+
+                    const unit = (w - 22) / sum;
+
+                    let x = 11;
+
+                    keys.forEach(function (key, i) {
+                        const kw = weights[i] * unit - 4;
+
+                        if (!isLaptop) {
+                            ctx.fillStyle =
+                                palette[
+                                    Math.floor(i / 2) %
+                                    palette.length
+                                ];
+
+                            roundRect(
+                                ctx,
+                                x - 1, y - 1,
+                                kw + 2, unitH + 2,
+                                5
+                            );
+
+                            ctx.fill();
+                        }
+
+                        ctx.fillStyle =
+                            isLaptop
+                                ? "#353d46"
+                                : "#333b47";
+
+                        roundRect(
+                            ctx,
+                            x, y, kw, unitH, 4
+                        );
+
+                        ctx.fill();
+
+                        ctx.fillStyle =
+                            "rgba(255,255,255,0.07)";
+
+                        ctx.fillRect(
+                            x + 4,
+                            y + 3,
+                            kw - 8,
+                            2
+                        );
+
+                        text(
+                            ctx,
+                            key === "SPACE" ? "" : key,
+                            x + kw / 2,
+                            y + unitH / 2,
+                            key.length > 2 ? 10 : 17,
+                            "#e8edf2"
+                        );
+
+                        x += weights[i] * unit;
+                    });
+                });
+            },
+            { srgb: true }
+        );
+    }
+
+    function keyboardSurface(
+        g,
+        w, d,
+        x, y, z,
+        mode
+    ) {
+        return horizontalPlane(
+            g,
+            w, d,
+            x, y, z,
+            imageMaterial(
+                keyboardTexture(mode)
+            )
+        );
+    }
+
+    /* --------------------------------------------------------
+     * kbd_mech — 기계식 키보드
+     * 최대 1.00 x 0.50
+     * 높이 0.06
      * -------------------------------------------------------- */
 
-    register("cabinet", function (g) {
-        const body = wood(0xb5a28c);
-        const fronts = wood(0xd1c3af);
-        const top = wood(0xe1d1ba);
-        const metalMat = metal(0x9b9b97);
+    register("kbd_mech", function (g) {
+        const base = plastic(0x282e38);
 
-        [-0.36, 0.36].forEach(function (x) {
-            [-0.15, 0.15].forEach(function (z) {
-                foot(g, x, z, 0.10, 0.095, 0.045);
+        rb(
+            g,
+            0.95, 0.025, 0.35,
+            0.011,
+            0, 0.0175, 0.005,
+            base,
+            true
+        );
+
+        /*
+         * 바닥 미끄럼 방지 패드.
+         */
+        [-1, 1].forEach(function (s) {
+            [-1, 1].forEach(function (t) {
+                box(
+                    g,
+                    0.10, 0.005, 0.055,
+                    s * 0.37,
+                    0.0025,
+                    t * 0.117,
+                    C.rubber
+                );
             });
         });
 
-        rb(
-            g,
-            0.93, 0.685, 0.438,
-            0.026,
-            0, 0.3875, -0.017,
-            body,
-            true,
-            2
-        );
+        /*
+         * RGB 하단 발광 스트립.
+         */
+        const palette = [
+            0x6788e9,
+            0x7c93e4,
+            0x73d5ca,
+            0xb0d68c,
+            0xe9be81,
+            0xdd829b,
+            0xb68cde
+        ];
 
-        rb(
-            g,
-            0.98, 0.06, 0.49,
-            0.022,
-            0, 0.75, 0,
-            top,
-            true,
-            2
-        );
-
-        box(
-            g,
-            0.87, 0.615, 0.024,
-            0, 0.385, 0.201,
-            C.dark
-        );
-
-        for (let i = 0; i < 3; i++) {
-            const y = 0.175 + i * 0.207;
-
-            rb(
+        for (let i = 0; i < 7; i++) {
+            box(
                 g,
-                0.85, 0.19, 0.039,
-                0.014,
-                0, y, 0.207,
-                fronts,
-                true
-            );
-
-            handle(
-                g,
-                0, y + 0.015, 0.2265,
-                0.25,
-                metalMat,
-                0.013,
-                0.014
+                0.128, 0.008, 0.004,
+                -0.384 + i * 0.128,
+                0.022, 0.181,
+                glow(palette[i], 0.7)
             );
         }
 
-        cyl(
-            g,
-            0.019, 0.019, 0.006,
-            0.343, 0.619, 0.229,
-            metal(C.silver),
-            12
-        ).rotation.x = PI / 2;
+        const rowWeights = [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1.35,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1.35,1,1,1,1,1,1,1,1,1,1,1,1.8],
+            [1.9,1,1,1,1,1,1,1,1,1,1,1.9],
+            [1.35,1,1,6,1,1,1.35]
+        ];
 
-        box(
-            g,
-            0.004, 0.016, 0.003,
-            0.343, 0.619, 0.233,
-            C.dark
-        );
+        const kw = 0.90;
+        const kd = 0.302;
 
-        [-0.36, 0.36].forEach(function (x) {
-            screw(g, x, 0.12, -0.237, 0.009);
-            screw(g, x, 0.67, -0.237, 0.009);
+        rowWeights.forEach(function (weights, row) {
+            const total = weights.reduce(
+                function (a, b) {
+                    return a + b;
+                },
+                0
+            );
+
+            let xx =
+                -kw / 2 + kw * 11 / 512;
+
+            const unit =
+                kw * (490 / 512) / total;
+
+            const zz =
+                -kd / 2 +
+                kd * (32.5 + row * 48) / 256;
+
+            weights.forEach(function (v) {
+                const width =
+                    unit * v - kw * 4 / 512;
+
+                /*
+                 * 키캡은 모서리 라운드 대신
+                 * 저폴리 박스를 사용하여 예산 절약.
+                 */
+                box(
+                    g,
+                    width,
+                    0.020,
+                    kd * 43 / 256,
+                    xx + width / 2,
+                    0.043,
+                    zz,
+                    plastic(0x353e49)
+                );
+
+                xx += unit * v;
+            });
         });
 
-        box(
+        keyboardSurface(
             g,
-            0.77, 0.018, 0.006,
-            0, 0.075, -0.239,
-            C.oakDark
+            kw, kd,
+            0, 0.0535, 0,
+            "mechanical"
+        );
+
+        cyl(
+            g,
+            0.018, 0.018, 0.008,
+            0.439, 0.055, -0.152,
+            metal(0x9ba6b0),
+            12
+        );
+
+        /*
+         * 케이블 단자.
+         */
+        rb(
+            g,
+            0.042, 0.018, 0.045,
+            0.005,
+            0, 0.018, -0.185,
+            C.charcoal
+        );
+
+        tube(
+            g,
+            [
+                [0, 0.017, -0.203],
+                [0, 0.014, -0.224],
+                [0.025, 0.009, -0.24]
+            ],
+            0.005,
+            C.rubber,
+            5, 4
         );
     });
 
     /* --------------------------------------------------------
-     * shelf
-     * 원목 책장
-     * 최대 1.50 x 0.50
-     * 상판 윗면 1.84
+     * laptop — 노트북
+     * 최대 1.00 x 0.50
+     * 높이 약 0.33
      * -------------------------------------------------------- */
 
-    function shelfBook(
-        g,
-        x, y, z,
-        w, h, d,
-        color,
-        lean,
-        band
-    ) {
-        const book = group(g, x, y, z);
-
-        book.rotation.z = lean || 0;
-
-        const coverMat = matte(color);
-        const paperMat = matte(0xede2c8);
-
-        box(
-            book,
-            w - 0.016,
-            h - 0.022,
-            d - 0.025,
-            0, h / 2, -0.007,
-            paperMat
-        );
-
-        box(
-            book,
-            0.009, h, d,
-            -w / 2 + 0.0045,
-            h / 2,
-            0,
-            coverMat
-        );
-
-        box(
-            book,
-            0.009, h, d,
-            w / 2 - 0.0045,
-            h / 2,
-            0,
-            coverMat
-        );
-
-        box(
-            book,
-            w, h, 0.022,
-            0, h / 2, d / 2 - 0.011,
-            coverMat
-        );
-
-        box(
-            book,
-            w * 0.72, 0.012, 0.003,
-            0, h * 0.79, d / 2 + 0.0015,
-            band || C.gold
-        );
-
-        box(
-            book,
-            w * 0.63, 0.006, 0.003,
-            0, h * 0.21, d / 2 + 0.0015,
-            band || C.gold
-        );
-
-        return book;
-    }
-
-    register("shelf", function (g) {
-        const side = wood(C.oak);
-        const top = wood(C.oakLight);
-        const back = wood(0xa67a53);
+    register("laptop", function (g) {
+        const shell = brushed(0xb4bfc7);
+        const dark = plastic(0x30363e);
 
         rb(
             g,
-            1.46, 0.085, 0.48,
-            0.022,
-            0, 0.0425, 0,
-            side,
-            true
+            0.77, 0.032, 0.37,
+            0.014,
+            0, 0.021, 0.057,
+            shell,
+            true,
+            2
         );
+
+        [-1, 1].forEach(function (s) {
+            box(
+                g,
+                0.11, 0.006, 0.065,
+                s * 0.29,
+                0.003, 0.17,
+                C.rubber
+            );
+        });
+
+        rb(
+            g,
+            0.70, 0.008, 0.205,
+            0.003,
+            0, 0.041, 0.008,
+            dark
+        );
+
+        keyboardSurface(
+            g,
+            0.677, 0.187,
+            0, 0.046, 0.008,
+            "laptop"
+        );
+
+        /*
+         * 트랙패드와 손목 받침.
+         */
+        rb(
+            g,
+            0.235, 0.004, 0.096,
+            0.0015,
+            0, 0.04, 0.179,
+            plastic(0x89969f)
+        );
+
+        rb(
+            g,
+            0.225, 0.003, 0.087,
+            0.001,
+            0, 0.042, 0.179,
+            shell
+        );
+
+        [-1, 1].forEach(function (s) {
+            const hinge = cyl(
+                g,
+                0.018, 0.018, 0.15,
+                s * 0.245,
+                0.041, -0.124,
+                metal(0x7a8792),
+                10
+            );
+
+            hinge.rotation.z = PI / 2;
+        });
+
+        const lid = group(
+            g,
+            0, 0.041, -0.124
+        );
+
+        lid.rotation.x = -0.27;
+
+        rb(
+            lid,
+            0.765, 0.30, 0.025,
+            0.011,
+            0, 0.15, 0,
+            shell,
+            true,
+            2
+        );
+
+        box(
+            lid,
+            0.741, 0.281, 0.005,
+            0, 0.15, 0.014,
+            C.black
+        );
+
+        plane(
+            lid,
+            0.714, 0.248,
+            0, 0.147, 0.018,
+            displayMaterial(
+                displayTexture("laptop"),
+                0.22
+            )
+        );
+
+        disk(
+            lid,
+            0.0045, 0.002,
+            0, 0.285, 0.018,
+            plastic(0x536678),
+            8
+        );
+
+        disk(
+            lid,
+            0.034, 0.004,
+            0, 0.15, -0.014,
+            metal(0xe1e7ec),
+            16
+        );
+
+        const rearLogo = label(
+            lid,
+            "laptop_rear_logo",
+            "W",
+            0.048, 0.048,
+            0, 0.15, -0.017,
+            {
+                fg: "#77858f",
+                size: 80
+            }
+        );
+
+        rearLogo.rotation.y = PI;
+
+        /*
+         * USB / 충전 / 오디오 단자.
+         */
+        [-1, 1].forEach(function (s) {
+            for (let i = 0; i < 3; i++) {
+                box(
+                    g,
+                    0.004, 0.009,
+                    i === 0 ? 0.035 : 0.025,
+                    s * 0.386,
+                    0.020,
+                    -0.058 + i * 0.052,
+                    C.dark
+                );
+            }
+        });
+
+        box(
+            g,
+            0.026, 0.003, 0.004,
+            0.28, 0.025, 0.243,
+            glow(0xa5e7c5, 0.45)
+        );
+    });
+
+    /* ========================================================
+     * B-03. ELECTRONICS
+     * ======================================================== */
+
+    /* --------------------------------------------------------
+     * tv_retro — 레트로 TV
+     * 최대 1.00 x 0.50
+     * 높이 0.75
+     * -------------------------------------------------------- */
+
+    register("tv_retro", function (g) {
+        const woodMat = wood(0xa17b55);
+        const ivory = plastic(0xd8c9af);
+        const dark = plastic(0x48443d);
 
         [-1, 1].forEach(function (s) {
             rb(
                 g,
-                0.075, 1.70, 0.475,
-                0.019,
-                s * 0.6875,
-                0.935,
-                0,
-                side,
-                true
-            );
-        });
-
-        box(
-            g,
-            1.30, 1.71, 0.035,
-            0, 0.94, -0.219,
-            back,
-            true
-        );
-
-        const levels = [0.15, 0.575, 1.00, 1.425];
-
-        levels.forEach(function (y) {
-            box(
-                g,
-                1.31, 0.062, 0.445,
-                0, y, 0.004,
-                top,
-                true
-            );
-
-            rb(
-                g,
-                1.31, 0.035, 0.023,
-                0.007,
-                0, y - 0.004, 0.225,
-                side
+                0.11, 0.085, 0.25,
+                0.020,
+                s * 0.30,
+                0.0425, -0.01,
+                wood(C.walnut)
             );
         });
 
         rb(
             g,
-            1.49, 0.075, 0.495,
-            0.024,
-            0, 1.8025, 0,
-            top,
+            0.94, 0.49, 0.44,
+            0.079,
+            0, 0.33, -0.015,
+            woodMat,
             true,
             2
         );
 
-        const bookColors = [
-            0x486b70,
-            0xc0a574,
-            0x925b54,
-            0x72815d,
-            0x415877,
-            0xb47b48,
-            0x756b85,
-            0x526b60
-        ];
+        rb(
+            g,
+            0.89, 0.445, 0.065,
+            0.043,
+            0, 0.33, 0.185,
+            ivory,
+            true
+        );
 
-        const rnd = seeded(31102);
+        rb(
+            g,
+            0.635, 0.387, 0.027,
+            0.013,
+            -0.105, 0.333, 0.224,
+            dark
+        );
 
-        /*
-         * 두 개 층에 책을 배치하고 나머지에는 수납함.
-         */
-        [0.606, 1.031].forEach(function (baseY, row) {
-            let x = -0.60;
+        rb(
+            g,
+            0.575, 0.328, 0.027,
+            0.013,
+            -0.105, 0.333, 0.235,
+            plastic(0x748991)
+        );
 
-            const count = row === 0 ? 8 : 6;
-
-            for (let i = 0; i < count; i++) {
-                const w = 0.082 + rnd() * 0.048;
-                const h = 0.235 + rnd() * 0.105;
-                const d = 0.22 + rnd() * 0.045;
-
-                shelfBook(
-                    g,
-                    x + w / 2,
-                    baseY,
-                    0.072,
-                    w, h, d,
-                    bookColors[(i + row * 3) % bookColors.length],
-                    0,
-                    i % 3 === 0 ? C.silver : C.gold
-                );
-
-                x += w + 0.014;
-            }
-        });
+        plane(
+            g,
+            0.553, 0.305,
+            -0.105, 0.333, 0.250,
+            displayMaterial(
+                displayTexture("retro"),
+                0.23
+            )
+        );
 
         /*
-         * 하단 패브릭 수납함.
+         * 회전식 채널 및 음량 다이얼.
          */
-        [-0.325, 0.325].forEach(function (x) {
-            rb(
+        [0.438, 0.331].forEach(function (y, i) {
+            disk(
                 g,
-                0.565, 0.31, 0.37,
-                0.025,
-                x, 0.336, 0.025,
-                fabric(0xb3a692),
-                true
+                i === 0 ? 0.048 : 0.037,
+                0.021,
+                0.321, y, 0.227,
+                metal(0xb8aa91),
+                14
             );
 
-            rb(
+            disk(
                 g,
-                0.579, 0.045, 0.382,
-                0.015,
-                x, 0.49, 0.025,
-                fabric(0xc1b4a0)
-            );
-
-            box(
-                g,
-                0.17, 0.045, 0.005,
-                x, 0.389, 0.213,
-                C.charcoal
+                i === 0 ? 0.034 : 0.026,
+                0.018,
+                0.321, y, 0.243,
+                dark,
+                12
             );
 
             box(
                 g,
-                0.132, 0.024, 0.005,
-                x, 0.389, 0.217,
-                0x786c5d
-            );
-        });
-
-        /*
-         * 상단 파일 보관함.
-         */
-        const fileColors = [
-            0xe3dbc9,
-            0x627d72,
-            0x52677f
-        ];
-
-        for (let i = 0; i < 3; i++) {
-            const x = -0.505 + i * 0.145;
-
-            box(
-                g,
-                0.132, 0.265, 0.31,
-                x, 1.5885, 0.04,
-                fileColors[i]
-            );
-
-            box(
-                g,
-                0.085, 0.09, 0.004,
-                x, 1.641, 0.198,
+                0.006, 0.027, 0.005,
+                0.321, y + 0.008, 0.254,
                 C.ivory
             );
+        });
 
-            for (let j = 0; j < 3; j++) {
-                box(
-                    g,
-                    0.059, 0.005, 0.002,
-                    x,
-                    1.66 - j * 0.018,
-                    0.201,
-                    C.gray
-                );
-            }
-
-            cyl(
+        for (let i = 0; i < 6; i++) {
+            box(
                 g,
-                0.023, 0.023, 0.007,
-                x, 1.515, 0.199,
-                C.dark,
-                10
-            ).rotation.x = PI / 2;
+                0.115, 0.007, 0.004,
+                0.321,
+                0.253 - i * 0.015,
+                0.220,
+                C.dark
+            );
+        }
+
+        for (let i = 0; i < 7; i++) {
+            box(
+                g,
+                0.45, 0.012, 0.004,
+                0, 0.18 + i * 0.036, -0.237,
+                C.dark
+            );
         }
 
         /*
-         * 상단 작은 원목 정리함.
+         * V자 안테나.
          */
+        cyl(
+            g,
+            0.044, 0.058, 0.026,
+            0, 0.588, -0.045,
+            dark,
+            12
+        );
+
+        [-1, 1].forEach(function (s) {
+            rod(
+                g,
+                [s * 0.014, 0.59, -0.045],
+                [s * 0.205, 0.737, -0.055],
+                0.0055,
+                metal(C.chrome),
+                6
+            );
+
+            sphere(
+                g,
+                0.012, 0.012, 0.012,
+                s * 0.205,
+                0.737, -0.055,
+                metal(C.silver),
+                6
+            );
+        });
+    });
+
+    /* --------------------------------------------------------
+     * 스피커 공통 드라이버.
+     *
+     * 평면 원판 대신 오목한 콘 형태.
+     * LatheGeometry로 스피커 진동판 구현.
+     * -------------------------------------------------------- */
+
+    function speakerDriver(
+        g, r,
+        x, y, z,
+        color, highlight
+    ) {
+        disk(
+            g,
+            r * 1.10, 0.012,
+            x, y, z,
+            plastic(0x292d32),
+            20
+        );
+
+        const cone = lathe(
+            g,
+            [
+                [0, 0.008],
+                [r * 0.25, 0.004],
+                [r * 0.40, -0.010],
+                [r * 0.80, 0.012],
+                [r * 0.91, 0.021],
+                [r, 0.012]
+            ],
+            x, y, z + 0.004,
+            matte(color),
+            18
+        );
+
+        cone.rotation.x = PI / 2;
+
+        torus(
+            g,
+            r * 0.93,
+            r * 0.075,
+            x, y, z + 0.018,
+            C.rubber,
+            4, 18
+        );
+
+        sphere(
+            g,
+            r * 0.27,
+            r * 0.27,
+            r * 0.13,
+            x, y, z + 0.022,
+            plastic(highlight || 0x414a54),
+            8
+        );
+    }
+
+    /* --------------------------------------------------------
+     * speaker — 데스크 스피커
+     * 최대 0.50 x 0.50
+     * 높이 0.30
+     * -------------------------------------------------------- */
+
+    register("speaker", function (g) {
+        const shell = wood(0x977456);
+
         rb(
             g,
-            0.56, 0.19, 0.34,
-            0.024,
-            0.30, 1.551, 0.025,
-            wood(0xbf9466)
+            0.24, 0.28, 0.226,
+            0.028,
+            0, 0.16, -0.012,
+            shell,
+            true,
+            2
+        );
+
+        rb(
+            g,
+            0.225, 0.265, 0.021,
+            0.008,
+            0, 0.16, 0.109,
+            plastic(0x333a3d)
+        );
+
+        speakerDriver(
+            g,
+            0.069,
+            0, 0.116, 0.121,
+            0x666e70,
+            0x9ba7aa
+        );
+
+        speakerDriver(
+            g,
+            0.035,
+            0, 0.231, 0.121,
+            0x545e64,
+            0xb8c0c3
+        );
+
+        [-1, 1].forEach(function (s) {
+            foot(
+                g,
+                s * 0.072,
+                0, 0.063, 0.17, 0.02
+            );
+        });
+
+        disk(
+            g,
+            0.011, 0.008,
+            0.075, 0.046, 0.125,
+            metal(C.silver),
+            10
+        );
+
+        disk(
+            g,
+            0.004, 0.003,
+            -0.072, 0.046, 0.125,
+            glow(0x85d9b4, 0.6),
+            6
         );
 
         box(
             g,
-            0.46, 0.018, 0.006,
-            0.30, 1.606, 0.198,
-            C.oakDark
+            0.060, 0.041, 0.004,
+            0, 0.07, -0.127,
+            C.dark
         );
 
-        box(
+        tube(
             g,
-            0.135, 0.026, 0.009,
-            0.30, 1.548, 0.202,
-            metal(C.brass)
+            [
+                [0, 0.063, -0.129],
+                [0.01, 0.03, -0.16],
+                [0.06, 0.008, -0.20]
+            ],
+            0.005,
+            C.rubber,
+            6, 4
         );
     });
 
     /* --------------------------------------------------------
-     * minifridge
-     * 미니 냉장고
+     * speaker_big — 대형 스피커
      * 최대 0.50 x 0.50
-     * 상판 윗면 0.84
-     *
-     * 기존 높이보다 소품 배치 높이를 우선.
+     * 높이 1.06
      * -------------------------------------------------------- */
 
-    register("minifridge", function (g) {
-        const cream = plastic(0xd5e1dd);
-        const door = plastic(0xdde9e5);
-        const chrome = metal(C.chrome);
+    register("speaker_big", function (g) {
+        const shell = wood(0x51473f);
+        const panel = plastic(0x282e35);
 
-        [-0.16, 0.16].forEach(function (x) {
-            [-0.16, 0.16].forEach(function (z) {
-                foot(g, x, z, 0.068, 0.068, 0.025);
+        rb(
+            g,
+            0.48, 0.055, 0.48,
+            0.015,
+            0, 0.0275, 0,
+            plastic(C.dark),
+            true
+        );
+
+        rb(
+            g,
+            0.445, 1.005, 0.412,
+            0.036,
+            0, 0.5575, -0.02,
+            shell,
+            true,
+            2
+        );
+
+        rb(
+            g,
+            0.418, 0.96, 0.025,
+            0.010,
+            0, 0.5575, 0.194,
+            panel,
+            true
+        );
+
+        speakerDriver(
+            g,
+            0.159,
+            0, 0.28, 0.212,
+            0x737e85,
+            0x5c6671
+        );
+
+        speakerDriver(
+            g,
+            0.133,
+            0, 0.62, 0.212,
+            0x69747b,
+            0x8f9da3
+        );
+
+        speakerDriver(
+            g,
+            0.066,
+            0, 0.883, 0.212,
+            0x424a53,
+            C.silver
+        );
+
+        [-1, 1].forEach(function (s) {
+            box(
+                g,
+                0.008, 0.76, 0.005,
+                s * 0.204,
+                0.552, 0.208,
+                metal(0x7d8a91)
+            );
+        });
+
+        label(
+            g,
+            "big_speaker_logo",
+            "W-AUDIO",
+            0.19, 0.035,
+            0, 0.99, 0.21,
+            {
+                fg: "#cbd6dc",
+                size: 40
+            }
+        );
+
+        disk(
+            g,
+            0.035, 0.005,
+            0, 0.107, 0.209,
+            C.dark,
+            14
+        );
+
+        rb(
+            g,
+            0.23, 0.19, 0.012,
+            0.006,
+            0, 0.23, -0.232,
+            C.charcoal
+        );
+
+        [-1, 1].forEach(function (s) {
+            disk(
+                g,
+                0.018, 0.014,
+                s * 0.058,
+                0.24, -0.241,
+                plastic(
+                    s < 0
+                        ? C.red
+                        : C.black
+                ),
+                10
+            );
+        });
+
+        for (let i = 0; i < 5; i++) {
+            box(
+                g,
+                0.18, 0.009, 0.004,
+                0,
+                0.76 + i * 0.035,
+                -0.228,
+                C.dark
+            );
+        }
+    });
+
+    /* --------------------------------------------------------
+     * pc_game — 게이밍 PC 본체
+     * 최대 0.50 x 0.50
+     * 높이 0.57
+     *
+     * 투명 측면 패널과 실제 내부 부품.
+     * -------------------------------------------------------- */
+
+    function pcFan(g, x, y, z, r, color) {
+        const base = group(
+            g, x, y, z
+        );
+
+        disk(
+            base,
+            r * 1.04, 0.016,
+            0, 0, 0,
+            C.charcoal,
+            16
+        );
+
+        torus(
+            base,
+            r * 0.86, 0.005,
+            0, 0, 0.011,
+            glow(color, 0.72),
+            4, 18
+        );
+
+        /*
+         * 개별 팬 날개는 저폴리 박스.
+         */
+        const fan = group(
+            base, 0, 0, 0.014
+        );
+
+        for (let i = 0; i < 7; i++) {
+            const a = i * TAU / 7;
+
+            const blade = box(
+                fan,
+                r * 0.23,
+                r * 0.54,
+                0.004,
+                Math.sin(a) * r * 0.30,
+                Math.cos(a) * r * 0.30,
+                0,
+                plastic(0x778a9a)
+            );
+
+            blade.rotation.z = -a - 0.45;
+        }
+
+        disk(
+            fan,
+            r * 0.22, 0.010,
+            0, 0, 0.004,
+            C.dark,
+            10
+        );
+
+        return base;
+    }
+
+    register("pc_game", function (g) {
+        const frame = plastic(0x292f38);
+        const edge = metal(0x424e59);
+
+        [-1, 1].forEach(function (s) {
+            [-1, 1].forEach(function (t) {
+                foot(
+                    g,
+                    s * 0.127,
+                    t * 0.171,
+                    0.065, 0.075, 0.027
+                );
             });
         });
 
         rb(
             g,
-            0.466, 0.815, 0.431,
-            0.052,
-            0, 0.4325, -0.026,
-            cream,
-            true,
-            2
+            0.365, 0.035, 0.46,
+            0.012,
+            0, 0.0445, 0,
+            frame,
+            true
         );
 
         rb(
             g,
-            0.435, 0.747, 0.025,
-            0.009,
-            0, 0.433, 0.191,
-            matte(0x8b9793)
-        );
-
-        rb(
-            g,
-            0.458, 0.75, 0.055,
-            0.024,
-            0, 0.434, 0.207,
-            door,
-            true,
-            2
-        );
-
-        /*
-         * 크롬 손잡이.
-         */
-        rb(
-            g,
-            0.22, 0.040, 0.024,
-            0.011,
-            -0.062, 0.696, 0.239,
-            chrome
+            0.365, 0.032, 0.46,
+            0.012,
+            0, 0.554, 0,
+            frame,
+            true
         );
 
         box(
             g,
-            0.18, 0.012, 0.008,
-            -0.062, 0.684, 0.246,
-            C.gray
+            0.025, 0.494, 0.46,
+            0.17, 0.291, 0,
+            frame,
+            true
         );
 
-        label(
+        box(
             g,
-            "minifridge_brand",
-            "COOL.",
-            0.12, 0.045,
-            0.123, 0.748, 0.2355,
-            {
-                fg: "#566762",
-                size: 47
-            }
+            0.34, 0.494, 0.022,
+            0, 0.291, -0.219,
+            frame,
+            true
         );
 
         /*
-         * 작은 자석과 메모.
-         * 외부 이미지 없이 직접 그린 레이아웃.
+         * 케이스 프레임 모서리.
          */
-        const note = group(g, 0.07, 0.53, 0.237);
+        [-1, 1].forEach(function (s) {
+            [-1, 1].forEach(function (t) {
+                box(
+                    g,
+                    0.027, 0.495, 0.028,
+                    s * 0.166,
+                    0.29,
+                    t * 0.215,
+                    edge
+                );
+            });
+        });
 
-        note.rotation.z = -0.075;
-
+        /*
+         * 내부 메인보드.
+         */
         box(
-            note,
-            0.12, 0.115, 0.003,
+            g,
+            0.012, 0.375, 0.342,
+            0.145, 0.326, -0.008,
+            matte(0x38544c)
+        );
+
+        const cooler = group(
+            g,
+            0.10, 0.39, -0.075
+        );
+
+        cooler.rotation.y = -PI / 2;
+
+        pcFan(
+            cooler,
             0, 0, 0,
-            0xffe9a3
+            0.058,
+            0x82dcd7
         );
 
-        label(
-            note,
-            "fridge_note",
-            ["MY LUNCH", "DO NOT EAT!"],
-            0.108, 0.08,
-            0, -0.006, 0.002,
+        /*
+         * 메모리 모듈 2개.
+         */
+        for (let i = 0; i < 2; i++) {
+            const z = 0.015 + i * 0.028;
+
+            box(
+                g,
+                0.058, 0.14, 0.016,
+                0.11, 0.395, z,
+                plastic(0x687683)
+            );
+
+            box(
+                g,
+                0.007, 0.13, 0.014,
+                0.077, 0.395, z,
+                glow(
+                    i === 0
+                        ? 0xa87fe9
+                        : 0x77b9f2,
+                    0.7
+                )
+            );
+        }
+
+        /*
+         * 그래픽카드.
+         */
+        rb(
+            g,
+            0.25, 0.078, 0.28,
+            0.013,
+            -0.015, 0.205, -0.025,
+            frame
+        );
+
+        box(
+            g,
+            0.008, 0.013, 0.22,
+            -0.144, 0.225, -0.025,
+            glow(0x8acfd9, 0.5)
+        );
+
+        const gpuLogo = label(
+            g,
+            "pc_gpu_logo",
+            "W-GRAPHICS",
+            0.19, 0.032,
+            -0.141, 0.205, -0.025,
             {
-                fg: "#695e47",
-                size: 27
+                fg: "#c5d9e3",
+                size: 36
             }
         );
+
+        gpuLogo.rotation.y = -PI / 2;
+
+        /*
+         * 파워 서플라이.
+         */
+        rb(
+            g,
+            0.31, 0.083, 0.31,
+            0.009,
+            0, 0.102, -0.055,
+            plastic(0x3c444c)
+        );
+
+        /*
+         * 전면 RGB 팬 3개.
+         */
+        [0.135, 0.29, 0.445].forEach(
+            function (y, i) {
+                pcFan(
+                    g,
+                    0, y, 0.201,
+                    0.069,
+                    [
+                        0x6cd3e8,
+                        0x8e87e9,
+                        0xe292c9
+                    ][i]
+                );
+            }
+        );
+
+        const frontGlass = box(
+            g,
+            0.338, 0.492, 0.006,
+            0, 0.29, 0.228,
+            glass(0xc3d9ee, 0.10)
+        );
+
+        frontGlass.renderOrder = 3;
+
+        const sideGlass = box(
+            g,
+            0.007, 0.492, 0.411,
+            -0.18, 0.291, -0.003,
+            glass(0xc4dbe7, 0.13)
+        );
+
+        sideGlass.renderOrder = 3;
+
+        /*
+         * 상단 USB 및 전원 버튼.
+         */
+        for (let i = 0; i < 3; i++) {
+            box(
+                g,
+                0.037, 0.003, 0.016,
+                -0.075 + i * 0.052,
+                0.569,
+                0.16,
+                C.dark
+            );
+        }
 
         cyl(
-            note,
-            0.019, 0.019, 0.006,
-            0, 0.052, 0.006,
-            plastic(C.red),
-            12
-        ).rotation.x = PI / 2;
-
-        box(
             g,
-            0.033, 0.012, 0.006,
-            0.15, 0.12, 0.238,
-            glow(0x75dda0, 0.4)
-        );
-
-        /*
-         * 후면 컴프레서 환기구.
-         */
-        box(
-            g,
-            0.365, 0.225, 0.012,
-            0, 0.175, -0.245,
-            matte(0x545b5a)
+            0.015, 0.015, 0.003,
+            0.122, 0.5685, 0.16,
+            glow(0x81dbed, 0.5),
+            10
         );
 
         for (let i = 0; i < 7; i++) {
             box(
                 g,
-                0.31, 0.009, 0.004,
-                0, 0.09 + i * 0.027, -0.253 + 0.005,
+                0.24, 0.002, 0.012,
+                0, 0.569,
+                -0.15 + i * 0.027,
                 C.dark
             );
         }
-
-        [-0.125, 0.125].forEach(function (x) {
-            const rearScrew = screw(
-                null,
-                0, 0, 0,
-                0.009,
-                C.gray
-            );
-
-            rearScrew.rotation.x = -PI / 2;
-            rearScrew.position.set(x, 0.265, -0.246);
-
-            g.add(rearScrew);
-        });
     });
 
     /* ========================================================
-     * A-05. FLOOR ACCESSORIES
+     * B-04. DRINKS / FOOD
      * ======================================================== */
 
     /* --------------------------------------------------------
-     * coat
-     * 스탠드 옷걸이
+     * mug — 사내 머그컵
      * 최대 0.50 x 0.50
-     * 높이 1.85
+     * 높이 0.12
      * -------------------------------------------------------- */
 
-    register("coat", function (g) {
-        const poleMat = wood(0xa7784d);
-        const hookMat = metal(0xc1a477);
-        const baseMat = wood(0x866044);
+    register("mug", function (g) {
+        const ceramic = plastic(0xe7dfd0);
 
         lathe(
             g,
             [
-                [0.000, 0.000],
-                [0.180, 0.000],
-                [0.224, 0.008],
-                [0.235, 0.021],
-                [0.235, 0.047],
-                [0.216, 0.062],
-                [0.152, 0.075],
-                [0.080, 0.079],
-                [0.000, 0.079]
+                [0, 0],
+                [0.049, 0],
+                [0.056, 0.006],
+                [0.058, 0.018],
+                [0.061, 0.105],
+                [0.060, 0.117],
+                [0.054, 0.120],
+                [0.049, 0.115],
+                [0.051, 0.018],
+                [0, 0.018]
             ],
             0, 0, 0,
-            baseMat,
+            ceramic,
             24,
             true
         );
 
+        /*
+         * 실제로 구멍이 있는 손잡이.
+         */
+        tube(
+            g,
+            [
+                [0.055, 0.098, 0],
+                [0.085, 0.106, 0],
+                [0.104, 0.078, 0],
+                [0.099, 0.044, 0],
+                [0.059, 0.031, 0]
+            ],
+            0.010,
+            ceramic,
+            14, 6
+        );
+
+        /*
+         * 커피 표면.
+         */
         cyl(
             g,
-            0.040, 0.058, 1.58,
-            0, 0.86, 0,
-            poleMat,
-            14,
+            0.051, 0.051, 0.004,
+            0, 0.103, 0,
+            mat(0x65412a, {
+                shininess: 52
+            }),
+            20
+        );
+
+        const coffeeRim = torus(
+            g,
+            0.045, 0.0025,
+            0, 0.106, 0,
+            plastic(0xb68c5e),
+            4, 20
+        );
+
+        coffeeRim.rotation.x = -PI / 2;
+
+        label(
+            g,
+            "office_mug_logo",
+            ["WOLLOO", "COFFEE CLUB"],
+            0.078, 0.051,
+            0, 0.062, 0.0615,
+            {
+                fg: "#4f7b66",
+                size: 30
+            }
+        );
+    });
+
+    /* --------------------------------------------------------
+     * iced — 아이스 아메리카노
+     * 최대 0.50 x 0.50
+     * 높이 0.31
+     * -------------------------------------------------------- */
+
+    register("iced", function (g) {
+        const cupMat = glass(0xe3f1ef, 0.20);
+
+        const coffee = lathe(
+            g,
+            [
+                [0, 0.012],
+                [0.052, 0.012],
+                [0.062, 0.045],
+                [0.076, 0.18],
+                [0, 0.18]
+            ],
+            0, 0, 0,
+            mat(0x69432c, {
+                transparent: true,
+                opacity: 0.89,
+                shininess: 44
+            }),
+            20
+        );
+
+        coffee.renderOrder = 1;
+
+        const cup = lathe(
+            g,
+            [
+                [0, 0],
+                [0.055, 0],
+                [0.061, 0.008],
+                [0.084, 0.216],
+                [0.082, 0.224],
+                [0.077, 0.224],
+                [0.055, 0.009],
+                [0, 0.009]
+            ],
+            0, 0, 0,
+            cupMat,
+            24
+        );
+
+        cup.renderOrder = 3;
+
+        const rnd = seeded(5271);
+
+        /*
+         * 반투명 라운드 얼음.
+         */
+        for (let i = 0; i < 5; i++) {
+            const a = i * TAU / 5;
+
+            const ice = rb(
+                g,
+                0.038, 0.034, 0.038,
+                0.009,
+                Math.cos(a) * 0.038,
+                0.177 + rnd() * 0.012,
+                Math.sin(a) * 0.038,
+                glass(0xe0ece9, 0.55)
+            );
+
+            ice.rotation.set(
+                rnd() * 0.45,
+                rnd() * TAU,
+                rnd() * 0.45
+            );
+
+            ice.renderOrder = 2;
+        }
+
+        /*
+         * 플라스틱 뚜껑.
+         */
+        const lid = lathe(
+            g,
+            [
+                [0, 0],
+                [0.085, 0],
+                [0.086, 0.010],
+                [0.079, 0.019],
+                [0.058, 0.021],
+                [0, 0.021]
+            ],
+            0, 0.218, 0,
+            glass(0xe4f3ef, 0.48),
+            24
+        );
+
+        lid.renderOrder = 4;
+
+        cyl(
+            g,
+            0.007, 0.007, 0.147,
+            0.025, 0.2365, -0.01,
+            plastic(0x426b57),
+            10
+        );
+
+        /*
+         * 컵 슬리브.
+         */
+        lathe(
+            g,
+            [
+                [0.065, 0.072],
+                [0.074, 0.131],
+                [0.071, 0.131],
+                [0.062, 0.072]
+            ],
+            0, 0, 0,
+            fabric(0xc0a17c),
+            20
+        );
+
+        label(
+            g,
+            "iced_coffee_logo",
+            ["W", "COFFEE"],
+            0.064, 0.048,
+            0, 0.102, 0.074,
+            {
+                fg: "#456a55",
+                size: 44
+            }
+        );
+    });
+
+    /* --------------------------------------------------------
+     * ramen — 컵라면
+     * 최대 0.50 x 0.50
+     * 높이 0.16
+     * -------------------------------------------------------- */
+
+    register("ramen", function (g) {
+        const cupMat = matte(0xc64e41);
+
+        lathe(
+            g,
+            [
+                [0, 0],
+                [0.071, 0],
+                [0.075, 0.010],
+                [0.106, 0.145],
+                [0.109, 0.151],
+                [0.104, 0.154],
+                [0.098, 0.148],
+                [0.070, 0.012],
+                [0, 0.012]
+            ],
+            0, 0, 0,
+            cupMat,
+            24,
             true
         );
 
-        cyl(
+        const ring = torus(
             g,
-            0.059, 0.070, 0.075,
-            0, 0.117, 0,
-            hookMat,
+            0.103, 0.004,
+            0, 0.15, 0,
+            plastic(0xefe4cb),
+            4, 24
+        );
+
+        ring.rotation.x = -PI / 2;
+
+        /*
+         * 용기 하단 배색.
+         */
+        lathe(
+            g,
+            [
+                [0.075, 0.011],
+                [0.083, 0.044]
+            ],
+            0, 0, 0,
+            matte(0xe5ba67),
+            24
+        );
+
+        const noodleTexture = texture(
+            "partB_ramen_noodles",
+            256, 256,
+            function (ctx, w, h) {
+                const rnd = seeded(4611);
+
+                ctx.fillStyle = "#c27743";
+                ctx.fillRect(0, 0, w, h);
+
+                ctx.lineCap = "round";
+
+                for (let i = 0; i < 75; i++) {
+                    const x = rnd() * w;
+                    const y = rnd() * h;
+
+                    ctx.strokeStyle =
+                        i % 2
+                            ? "#e5bf74"
+                            : "#f0d18c";
+
+                    ctx.lineWidth = 4;
+
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+
+                    ctx.bezierCurveTo(
+                        x + 30, y - 18,
+                        x - 25, y - 28,
+                        x + 8, y - 46
+                    );
+
+                    ctx.stroke();
+                }
+
+                for (let i = 0; i < 24; i++) {
+                    ctx.fillStyle =
+                        i % 2
+                            ? "#679454"
+                            : "#b84d36";
+
+                    ctx.fillRect(
+                        rnd() * w,
+                        rnd() * h,
+                        6 + rnd() * 7,
+                        4 + rnd() * 5
+                    );
+                }
+            },
+            { srgb: true }
+        );
+
+        const soup = mesh(
+            g,
+            cachedGeo(
+                "partB_ramen_soup_circle",
+                function () {
+                    return new T.CircleGeometry(0.097, 28);
+                }
+            ),
+            imageMaterial(noodleTexture),
+            0, 0.138, 0,
+            false
+        );
+
+        soup.rotation.x = -PI / 2;
+
+        /*
+         * 반쯤 개봉된 뚜껑.
+         */
+        const lidShape = new T.Shape();
+
+        lidShape.moveTo(-0.104, 0);
+        lidShape.absarc(
+            0, 0, 0.104,
+            PI, TAU,
+            false
+        );
+
+        lidShape.lineTo(-0.104, 0);
+
+        const lid = extrude(
+            g,
+            "partB_ramen_half_lid",
+            lidShape,
+            0.003, 0,
+            0, 0.155, 0,
+            plastic(0xe9d5a9)
+        );
+
+        lid.rotation.x = -PI / 2;
+
+        label(
+            g,
+            "ramen_brand",
+            ["월루라면", "매콤한 맛"],
+            0.128, 0.083,
+            0, 0.088, 0.097,
+            {
+                fg: "#fff4d6",
+                size: 40
+            }
+        );
+    });
+
+    /* --------------------------------------------------------
+     * cake — 조각 케이크
+     * 최대 0.50 x 0.50
+     * 높이 0.13
+     * -------------------------------------------------------- */
+
+    register("cake", function (g) {
+        /*
+         * 도자기 접시.
+         */
+        lathe(
+            g,
+            [
+                [0, 0],
+                [0.102, 0],
+                [0.138, 0.008],
+                [0.151, 0.018],
+                [0.146, 0.023],
+                [0.126, 0.014],
+                [0, 0.011]
+            ],
+            0, 0, 0,
+            plastic(0xf0ebe1),
+            24,
+            true
+        );
+
+        const shape = new T.Shape();
+
+        shape.moveTo(0, 0.085);
+        shape.lineTo(-0.073, -0.065);
+
+        shape.quadraticCurveTo(
+            0, -0.105,
+            0.073, -0.065
+        );
+
+        shape.lineTo(0, 0.085);
+        shape.closePath();
+
+        const layers = [
+            [0.015, 0.021, 0xd7ae77],
+            [0.036, 0.011, 0xf4e2c7],
+            [0.047, 0.020, 0xd7ae77],
+            [0.067, 0.009, 0xe2a3a1],
+            [0.076, 0.017, 0xf1e5d1]
+        ];
+
+        layers.forEach(function (a, i) {
+            const layer = extrude(
+                g,
+                "partB_cake_layer_" + i,
+                shape,
+                a[1],
+                0.002,
+                0, a[0], 0,
+                matte(a[2]),
+                true
+            );
+
+            layer.rotation.x = -PI / 2;
+        });
+
+        /*
+         * 생크림 장식.
+         */
+        lathe(
+            g,
+            [
+                [0, 0],
+                [0.018, 0],
+                [0.022, 0.006],
+                [0.014, 0.010],
+                [0.017, 0.016],
+                [0.009, 0.020],
+                [0, 0.028]
+            ],
+            -0.032, 0.093, 0.035,
+            matte(0xfff3d9),
             12
         );
 
-        cyl(
+        /*
+         * 딸기.
+         */
+        const berry = lathe(
             g,
-            0.049, 0.049, 0.035,
-            0, 1.09, 0,
-            hookMat,
+            [
+                [0, 0],
+                [0.007, 0.004],
+                [0.014, 0.016],
+                [0.018, 0.027],
+                [0.015, 0.034],
+                [0, 0.035]
+            ],
+            0.025, 0.094, 0.045,
+            plastic(0xd95854),
             12
         );
 
-        cyl(
+        berry.rotation.z = -0.12;
+
+        for (let i = 0; i < 5; i++) {
+            const a = i * TAU / 5;
+
+            const l = sphere(
+                g,
+                0.004, 0.0025, 0.010,
+                0.025 + Math.sin(a) * 0.006,
+                0.128,
+                0.045 + Math.cos(a) * 0.006,
+                matte(0x648347),
+                6
+            );
+
+            l.rotation.y = a;
+        }
+    });
+
+    /* ========================================================
+     * B-05. OFFICE ACCESSORIES / LIGHTS
+     * ======================================================== */
+
+    /* --------------------------------------------------------
+     * calendar — 탁상 달력
+     * 최대 0.50 x 0.50
+     * 높이 0.19
+     * -------------------------------------------------------- */
+
+    register("calendar", function (g) {
+        const stand = matte(0xb8a58a);
+
+        const rear = rb(
             g,
-            0.054, 0.054, 0.040,
-            0, 1.57, 0,
-            hookMat,
-            12
+            0.29, 0.175, 0.009,
+            0.003,
+            0, 0.087, -0.035,
+            stand
         );
 
-        sphere(
+        rear.rotation.x = 0.33;
+
+        rb(
             g,
-            0.067, 0.067, 0.067,
-            0, 1.783, 0,
-            poleMat,
-            12,
+            0.29, 0.012, 0.135,
+            0.004,
+            0, 0.006, 0,
+            stand
+        );
+
+        const front = group(
+            g,
+            0, 0.086, 0.031
+        );
+
+        front.rotation.x = -0.30;
+
+        rb(
+            front,
+            0.285, 0.173, 0.012,
+            0.004,
+            0, 0, 0,
+            matte(0xf3eee1),
+            true
+        );
+
+        const tex = texture(
+            "partB_calendar_page",
+            512, 256,
+            function (ctx, w, h) {
+                ctx.fillStyle = "#f7f3e8";
+                ctx.fillRect(0, 0, w, h);
+
+                ctx.fillStyle = "#5b806c";
+                ctx.fillRect(0, 0, w, 57);
+
+                text(
+                    ctx,
+                    "DECEMBER",
+                    17, 27,
+                    25, "#ffffff",
+                    "bold", "left"
+                );
+
+                text(
+                    ctx,
+                    "12",
+                    463, 29,
+                    44, "#ffffff"
+                );
+
+                const days = [
+                    "SUN", "MON", "TUE",
+                    "WED", "THU", "FRI", "SAT"
+                ];
+
+                days.forEach(function (s, i) {
+                    text(
+                        ctx,
+                        s,
+                        45 + i * 70,
+                        75, 13,
+                        i === 0
+                            ? "#b7534b"
+                            : "#66756d"
+                    );
+                });
+
+                for (let day = 1; day <= 31; day++) {
+                    const index = day + 1;
+
+                    const col = index % 7;
+                    const row = Math.floor(index / 7);
+
+                    const x = 45 + col * 70;
+                    const y = 102 + row * 30;
+
+                    if (day === 25) {
+                        ctx.fillStyle = "#dbe7d3";
+                        ctx.beginPath();
+                        ctx.arc(x, y, 13, 0, TAU);
+                        ctx.fill();
+                    }
+
+                    text(
+                        ctx,
+                        day,
+                        x, y, 17,
+                        col === 0
+                            ? "#bd655a"
+                            : col === 6
+                                ? "#6b90b1"
+                                : "#59645e"
+                    );
+                }
+            },
+            { srgb: true }
+        );
+
+        plane(
+            front,
+            0.264, 0.151,
+            0, -0.003, 0.007,
+            imageMaterial(tex)
+        );
+
+        for (let i = 0; i < 7; i++) {
+            const ring = torus(
+                front,
+                0.010, 0.002,
+                -0.108 + i * 0.036,
+                0.079, -0.002,
+                metal(C.silver),
+                4, 12
+            );
+
+            ring.rotation.y = PI / 2;
+        }
+    });
+
+    /* --------------------------------------------------------
+     * nameplate — 자개 명패
+     * 최대 0.50 x 0.50
+     * 높이 0.08
+     * -------------------------------------------------------- */
+
+    register("nameplate", function (g) {
+        const base = wood(0x493a32);
+
+        rb(
+            g,
+            0.45, 0.026, 0.13,
+            0.010,
+            0, 0.013, 0,
+            base,
+            true
+        );
+
+        const plate = rb(
+            g,
+            0.423, 0.056, 0.026,
+            0.007,
+            0, 0.05, -0.008,
+            plastic(0x252e36)
+        );
+
+        plate.rotation.x = -0.14;
+
+        const pearl = texture(
+            "partB_mother_of_pearl",
+            512, 128,
+            function (ctx, w, h) {
+                const rnd = seeded(14213);
+
+                ctx.fillStyle = "#263037";
+                ctx.fillRect(0, 0, w, h);
+
+                const colors = [
+                    "#9fbdac",
+                    "#a4a9cf",
+                    "#d3cfaf",
+                    "#89b1b3",
+                    "#c6aabd"
+                ];
+
+                for (let i = 0; i < 85; i++) {
+                    const x = rnd() * w;
+                    const y = rnd() * h;
+
+                    if (
+                        x > 50 && x < w - 50 &&
+                        y > 24 && y < h - 24
+                    ) {
+                        continue;
+                    }
+
+                    ctx.fillStyle =
+                        colors[i % colors.length];
+
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x + 8 + rnd() * 15, y - 4);
+                    ctx.lineTo(x + 11, y + 8);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                ctx.strokeStyle = "#d6c18d";
+                ctx.lineWidth = 2;
+                ctx.strokeRect(8, 8, w - 16, h - 16);
+
+                text(
+                    ctx,
+                    "월루 컴퍼니",
+                    256, 49,
+                    38, "#e4debb"
+                );
+
+                text(
+                    ctx,
+                    "OFFICE MEMBER",
+                    256, 94,
+                    20, "#d6c7a8"
+                );
+            },
+            { srgb: true }
+        );
+
+        const face = plane(
+            g,
+            0.401, 0.047,
+            0, 0.050, 0.006,
+            imageMaterial(pearl)
+        );
+
+        face.rotation.x = -0.14;
+    });
+
+    /* --------------------------------------------------------
+     * lamp_desk — 스탠드 조명
+     * 최대 0.50 x 0.50
+     * 높이 약 0.44
+     * -------------------------------------------------------- */
+
+    register("lamp_desk", function (g) {
+        const green = plastic(0x648978);
+        const gold = metal(0xb39a72);
+
+        lathe(
+            g,
+            [
+                [0, 0],
+                [0.093, 0],
+                [0.116, 0.008],
+                [0.118, 0.021],
+                [0.097, 0.037],
+                [0.03, 0.041],
+                [0, 0.041]
+            ],
+            0, 0, 0,
+            green,
+            20,
             true
         );
 
         rod(
             g,
-            [0, 1.63, 0],
-            [0, 1.757, 0],
-            0.036,
-            poleMat,
+            [0, 0.035, -0.018],
+            [0, 0.21, -0.074],
+            0.012,
+            gold,
+            8,
+            true
+        );
+
+        sideDisk(
+            g,
+            0.023, 0.031,
+            0, 0.21, -0.074,
+            gold,
+            12
+        );
+
+        [-1, 1].forEach(function (s) {
+            rod(
+                g,
+                [s * 0.016, 0.21, -0.074],
+                [s * 0.016, 0.378, 0.055],
+                0.008,
+                green,
+                8
+            );
+        });
+
+        sideDisk(
+            g,
+            0.021, 0.038,
+            0, 0.378, 0.055,
+            gold,
+            12
+        );
+
+        const head = group(
+            g,
+            0, 0.354, 0.105
+        );
+
+        head.rotation.x = -0.45;
+
+        lathe(
+            head,
+            [
+                [0.108, -0.038],
+                [0.105, -0.026],
+                [0.065, 0.051],
+                [0.043, 0.072],
+                [0.021, 0.075],
+                [0.019, 0.065],
+                [0.052, 0.044],
+                [0.095, -0.027],
+                [0.099, -0.038]
+            ],
+            0, 0, 0,
+            mat(0x648978, {
+                side: T.DoubleSide,
+                shininess: 36
+            }),
+            24,
+            true
+        );
+
+        sphere(
+            head,
+            0.030, 0.037, 0.030,
+            0, -0.006, 0,
+            glow(0xffe1ab, 0.8),
             10
         );
 
         /*
-         * 상단 4방향 갈고리.
+         * 받침의 전원 버튼.
          */
-        for (let i = 0; i < 4; i++) {
-            const hook = group(g, 0, 0, 0);
+        cyl(
+            g,
+            0.012, 0.012, 0.008,
+            0.055, 0.031, 0.05,
+            metal(C.brass),
+            10
+        );
 
-            hook.rotation.y = i * PI / 2 + PI / 4;
-
-            tube(
-                hook,
-                [
-                    [0, 1.575, 0.032],
-                    [0, 1.555, 0.100],
-                    [0, 1.565, 0.167],
-                    [0, 1.615, 0.205],
-                    [0, 1.685, 0.205]
-                ],
-                0.018,
-                hookMat,
-                10, 5
-            );
-
-            sphere(
-                hook,
-                0.028, 0.028, 0.028,
-                0, 1.685, 0.205,
-                poleMat,
-                8
-            );
-        }
-
-        /*
-         * 가방 및 우산용 하단 갈고리.
-         */
-        for (let i = 0; i < 3; i++) {
-            const hook = group(g);
-
-            hook.rotation.y = i * TAU / 3;
-
-            tube(
-                hook,
-                [
-                    [0, 1.095, 0.045],
-                    [0, 1.060, 0.115],
-                    [0, 1.080, 0.153],
-                    [0, 1.135, 0.158]
-                ],
-                0.015,
-                hookMat,
-                8, 4
-            );
-
-            sphere(
-                hook,
-                0.022, 0.022, 0.022,
-                0, 1.135, 0.158,
-                poleMat,
-                8
-            );
-        }
+        tube(
+            g,
+            [
+                [0, 0.018, -0.105],
+                [0, 0.012, -0.15],
+                [0.04, 0.008, -0.20],
+                [0.09, 0.008, -0.23]
+            ],
+            0.0045,
+            C.rubber,
+            8, 4
+        );
     });
 
     /* --------------------------------------------------------
-     * trash
-     * 사무실 휴지통
+     * lamp_mood — 무드등
      * 최대 0.50 x 0.50
-     * 높이 0.49
-     *
-     * 내부가 실제로 비어 있는 Lathe 메쉬.
+     * 높이 0.23
      * -------------------------------------------------------- */
 
-    register("trash", function (g) {
-        const outer = brushed(0xa6b0b6);
-        const inner = matte(0x4a5055);
+    register("lamp_mood", function (g) {
+        const base = wood(0xb38d61);
 
         lathe(
             g,
             [
-                [0.000, 0.000],
-                [0.155, 0.000],
-                [0.178, 0.010],
-                [0.185, 0.028],
-                [0.220, 0.440],
-                [0.228, 0.460],
-                [0.228, 0.477],
-                [0.218, 0.486],
-                [0.200, 0.486],
-                [0.194, 0.472],
-                [0.194, 0.449],
-                [0.158, 0.050],
-                [0.145, 0.037],
-                [0.000, 0.037]
+                [0, 0],
+                [0.105, 0],
+                [0.122, 0.009],
+                [0.122, 0.025],
+                [0.110, 0.041],
+                [0.076, 0.045],
+                [0, 0.045]
             ],
             0, 0, 0,
-            outer,
+            base,
             24,
             true
         );
 
         /*
-         * 내부 라이너.
+         * 달 표면의 절차적 범프 맵.
+         */
+        const moonTex = texture(
+            "partB_moon_bump",
+            256, 128,
+            function (ctx, w, h) {
+                const rnd = seeded(45211);
+
+                ctx.fillStyle = "#9a9a9a";
+                ctx.fillRect(0, 0, w, h);
+
+                for (let i = 0; i < 85; i++) {
+                    const x = rnd() * w;
+                    const y = rnd() * h;
+                    const r = 2 + rnd() * 11;
+
+                    const grad = ctx.createRadialGradient(
+                        x, y, 0,
+                        x, y, r
+                    );
+
+                    grad.addColorStop(0, "#555555");
+                    grad.addColorStop(0.65, "#858585");
+                    grad.addColorStop(0.88, "#bdbdbd");
+                    grad.addColorStop(1, "#999999");
+
+                    ctx.fillStyle = grad;
+
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, TAU);
+                    ctx.fill();
+                }
+            }
+        );
+
+        sphere(
+            g,
+            0.094, 0.094, 0.094,
+            0, 0.136, 0,
+            mat(0xffe0a2, {
+                emissive: 0xc88d4c,
+                emissiveIntensity: 0.43,
+                bumpMap: moonTex,
+                bumpScale: 0.005,
+                shininess: 8
+            }),
+            18,
+            true
+        );
+
+        /*
+         * 금속 크래들.
+         */
+        [-1, 1].forEach(function (s) {
+            rod(
+                g,
+                [s * 0.09, 0.035, 0.04],
+                [s * 0.065, 0.078, 0.04],
+                0.007,
+                metal(C.brass),
+                6
+            );
+        });
+
+        disk(
+            g,
+            0.012, 0.007,
+            0, 0.022, 0.116,
+            metal(C.brass),
+            10
+        );
+
+        disk(
+            g,
+            0.003, 0.002,
+            0.031, 0.021, 0.117,
+            glow(0x88d5b0, 0.5),
+            6
+        );
+    });
+
+    /* ========================================================
+     * B-06. FIGURES / DECORATIONS
+     * ======================================================== */
+
+    /* --------------------------------------------------------
+     * figure — 로봇 피규어
+     * 최대 0.50 x 0.50
+     * 높이 약 0.33
+     * -------------------------------------------------------- */
+
+    register("figure", function (g) {
+        const armor = plastic(0xe4e7e0);
+        const blue = plastic(0x557eb2);
+        const red = plastic(0xc65755);
+        const joints = plastic(0x434b56);
+
+        cyl(
+            g,
+            0.108, 0.115, 0.018,
+            0, 0.009, 0,
+            plastic(0x39434a),
+            20,
+            true
+        );
+
+        [-1, 1].forEach(function (s) {
+            rb(
+                g,
+                0.057, 0.037, 0.075,
+                0.012,
+                s * 0.038,
+                0.0365, 0.015,
+                blue
+            );
+
+            rb(
+                g,
+                0.046, 0.081, 0.045,
+                0.013,
+                s * 0.038,
+                0.084, 0,
+                armor
+            );
+
+            box(
+                g,
+                0.026, 0.018, 0.008,
+                s * 0.038,
+                0.081, 0.027,
+                red
+            );
+        });
+
+        rb(
+            g,
+            0.115, 0.039, 0.078,
+            0.012,
+            0, 0.137, 0,
+            joints
+        );
+
+        rb(
+            g,
+            0.137, 0.093, 0.085,
+            0.024,
+            0, 0.191, 0,
+            armor,
+            true
+        );
+
+        rb(
+            g,
+            0.105, 0.047, 0.015,
+            0.006,
+            0, 0.203, 0.043,
+            blue
+        );
+
+        disk(
+            g,
+            0.014, 0.007,
+            0, 0.203, 0.054,
+            glow(0x83dce8, 0.7),
+            10
+        );
+
+        [-1, 1].forEach(function (s) {
+            rb(
+                g,
+                0.044, 0.049, 0.050,
+                0.013,
+                s * 0.085,
+                0.211, 0,
+                blue
+            );
+
+            rb(
+                g,
+                0.034, 0.077, 0.039,
+                0.011,
+                s * 0.093,
+                0.161, 0.005,
+                armor
+            );
+
+            rb(
+                g,
+                0.031, 0.032, 0.033,
+                0.009,
+                s * 0.093,
+                0.116, 0.007,
+                joints
+            );
+        });
+
+        rb(
+            g,
+            0.094, 0.081, 0.084,
+            0.025,
+            0, 0.28, 0,
+            armor,
+            true
+        );
+
+        rb(
+            g,
+            0.079, 0.028, 0.012,
+            0.005,
+            0, 0.285, 0.042,
+            plastic(0x304450)
+        );
+
+        [-1, 1].forEach(function (s) {
+            box(
+                g,
+                0.021, 0.009, 0.004,
+                s * 0.019,
+                0.285, 0.05,
+                glow(0x98e9ef, 0.6)
+            );
+
+            sideDisk(
+                g,
+                0.018, 0.014,
+                s * 0.048,
+                0.28, 0,
+                blue,
+                10
+            );
+        });
+
+        box(
+            g,
+            0.021, 0.015, 0.020,
+            0, 0.327, 0,
+            red
+        );
+    });
+
+    /* --------------------------------------------------------
+     * duck — 러버덕
+     * 최대 0.50 x 0.50
+     * 높이 약 0.18
+     * -------------------------------------------------------- */
+
+    register("duck", function (g) {
+        const yellow = plastic(0xefc74d);
+        const wing = plastic(0xe2b641);
+        const orange = plastic(0xe58a3d);
+
+        /*
+         * 바닥이 납작한 오리 몸통.
+         */
+        sphere(
+            g,
+            0.077, 0.053, 0.105,
+            0, 0.053, -0.019,
+            yellow,
+            12,
+            true
+        );
+
+        ellipse(
+            g,
+            0.052, 0.053, 0.059,
+            0, 0.127, 0.038,
+            yellow,
+            0, 0, 12,
+            true
+        );
+
+        ellipse(
+            g,
+            0.039, 0.035, 0.053,
+            0, 0.082, -0.092,
+            yellow,
+            0, 0.38, 8
+        );
+
+        [-1, 1].forEach(function (s) {
+            ellipse(
+                g,
+                0.018, 0.029, 0.059,
+                s * 0.065,
+                0.057, -0.015,
+                wing,
+                s * 0.14, 0.12, 8
+            );
+
+            sphere(
+                g,
+                0.008, 0.011, 0.005,
+                s * 0.030,
+                0.141, 0.078,
+                C.dark,
+                8
+            );
+
+            sphere(
+                g,
+                0.0025, 0.003, 0.002,
+                s * 0.030 - 0.002,
+                0.144, 0.082,
+                C.white,
+                6
+            );
+        });
+
+        sphere(
+            g,
+            0.036, 0.015, 0.032,
+            0, 0.114, 0.092,
+            orange,
+            10
+        );
+
+        sphere(
+            g,
+            0.028, 0.008, 0.026,
+            0, 0.104, 0.094,
+            plastic(0xd87933),
+            8
+        );
+    });
+
+    /* --------------------------------------------------------
+     * books — 자기계발서 더미
+     * 최대 0.50 x 0.50
+     * 높이 0.21
+     * -------------------------------------------------------- */
+
+    function stackedBook(
+        g,
+        w, d, h,
+        x, y, z,
+        color, angle,
+        titleText,
+        spineText
+    ) {
+        const book = group(
+            g, x, y, z
+        );
+
+        book.rotation.y = angle;
+
+        const cover = matte(color);
+
+        box(
+            book,
+            w - 0.014,
+            h - 0.012,
+            d - 0.010,
+            0, h / 2, 0,
+            matte(0xe9dfca)
+        );
+
+        [0.004, h - 0.004].forEach(function (yy) {
+            rb(
+                book,
+                w, 0.008, d,
+                0.0025,
+                0, yy, 0,
+                cover
+            );
+        });
+
+        rb(
+            book,
+            w, h, 0.015,
+            0.006,
+            0, h / 2, d / 2 - 0.007,
+            cover
+        );
+
+        /*
+         * 페이지 단면.
+         */
+        const lines = texture(
+            "partB_book_page_edges",
+            128, 64,
+            function (ctx, ww, hh) {
+                ctx.fillStyle = "#e7dbc3";
+                ctx.fillRect(0, 0, ww, hh);
+
+                for (let i = 2; i < hh; i += 3) {
+                    ctx.fillStyle = "#c7bca8";
+                    ctx.fillRect(0, i, ww, 1);
+                }
+            }
+        );
+
+        [-1, 1].forEach(function (s) {
+            const edge = plane(
+                book,
+                d - 0.024,
+                h - 0.014,
+                s * (w / 2 - 0.006),
+                h / 2, 0,
+                imageMaterial(lines)
+            );
+
+            edge.rotation.y = s * PI / 2;
+        });
+
+        label(
+            book,
+            "book_spine_" + spineText,
+            spineText,
+            w * 0.80,
+            h * 0.60,
+            0, h / 2, d / 2 + 0.002,
+            {
+                fg: "#f3e7ce",
+                size: 35
+            }
+        );
+
+        topLabel(
+            book,
+            "book_cover_" + titleText,
+            [titleText, "WOLLOO BOOKS"],
+            w * 0.83,
+            d * 0.80,
+            0, h + 0.001, 0,
+            {
+                fg: "#f4e6c9",
+                size: 34,
+                border: "#d2c4a0"
+            }
+        );
+    }
+
+    register("books", function (g) {
+        stackedBook(
+            g,
+            0.35, 0.245, 0.069,
+            0, 0, 0,
+            0x627d6e,
+            -0.09,
+            "일하는 마음",
+            "일하는 마음"
+        );
+
+        stackedBook(
+            g,
+            0.315, 0.224, 0.065,
+            -0.011, 0.069, 0.01,
+            0x687f9d,
+            0.095,
+            "시간의 기술",
+            "시간의 기술"
+        );
+
+        stackedBook(
+            g,
+            0.30, 0.215, 0.075,
+            0.016, 0.134, -0.014,
+            0xa66656,
+            -0.16,
+            "칼퇴의 정석",
+            "칼퇴의 정석"
+        );
+    });
+
+    /* --------------------------------------------------------
+     * trophy_s — 미니 트로피
+     * 최대 0.50 x 0.50
+     * 높이 0.20
+     * -------------------------------------------------------- */
+
+    register("trophy_s", function (g) {
+        const gold = metal(0xd6ad53);
+
+        rb(
+            g,
+            0.13, 0.036, 0.115,
+            0.008,
+            0, 0.018, 0,
+            wood(0x64503e),
+            true
+        );
+
+        rb(
+            g,
+            0.107, 0.012, 0.094,
+            0.004,
+            0, 0.042, 0,
+            wood(0x896c48)
+        );
+
+        lathe(
+            g,
+            [
+                [0, 0],
+                [0.044, 0],
+                [0.048, 0.006],
+                [0.030, 0.015],
+                [0.018, 0.038],
+                [0.024, 0.046],
+                [0.014, 0.056],
+                [0, 0.056]
+            ],
+            0, 0.048, 0,
+            gold,
+            16
+        );
+
+        /*
+         * 실제 안쪽이 파인 컵.
          */
         lathe(
             g,
             [
-                [0.000, 0.045],
-                [0.142, 0.045],
-                [0.151, 0.062],
-                [0.189, 0.444]
+                [0, 0],
+                [0.022, 0.004],
+                [0.040, 0.024],
+                [0.053, 0.060],
+                [0.058, 0.087],
+                [0.057, 0.096],
+                [0.049, 0.096],
+                [0.047, 0.082],
+                [0.036, 0.045],
+                [0.018, 0.016],
+                [0, 0.016]
             ],
-            0, 0, 0,
-            mat(0x45494f, {
-                side: T.DoubleSide,
-                shininess: 6,
-                specular: 0x111111
-            }),
-            20
+            0, 0.104, 0,
+            gold,
+            24,
+            true
         );
 
-        const rim = torus(
-            g,
-            0.213, 0.010,
-            0, 0.480, 0,
-            plastic(C.charcoal),
-            5, 24
-        );
-
-        rim.rotation.x = -PI / 2;
-
-        const bottomRing = torus(
-            g,
-            0.174, 0.008,
-            0, 0.012, 0,
-            C.rubber,
-            4, 20
-        );
-
-        bottomRing.rotation.x = -PI / 2;
-
-        /*
-         * 세로 패널 이음매.
-         */
-        for (let i = 0; i < 12; i++) {
-            const a = i * TAU / 12;
-            const seam = group(g);
-
-            seam.rotation.y = a;
-
-            rod(
-                seam,
-                [0, 0.071, 0.191],
-                [0, 0.427, 0.223],
-                0.0018,
-                0x818b91,
-                4
+        [-1, 1].forEach(function (s) {
+            tube(
+                g,
+                [
+                    [s * 0.046, 0.18, 0],
+                    [s * 0.081, 0.179, 0],
+                    [s * 0.087, 0.153, 0],
+                    [s * 0.063, 0.132, 0],
+                    [s * 0.031, 0.127, 0]
+                ],
+                0.0065,
+                gold,
+                12, 5
             );
-        }
+        });
 
         box(
             g,
-            0.145, 0.075, 0.008,
-            0, 0.31, 0.212,
-            inner
+            0.091, 0.023, 0.003,
+            0, 0.020, 0.058,
+            gold
         );
 
         label(
             g,
-            "trash_label",
-            ["GENERAL", "WASTE"],
-            0.13, 0.065,
-            0, 0.31, 0.217,
+            "trophy_plate",
+            "BEST EMPLOYEE",
+            0.087, 0.021,
+            0, 0.020, 0.060,
             {
-                fg: "#e1e6e7",
-                size: 31
+                fg: "#554229",
+                size: 27
             }
         );
     });
 
     /* --------------------------------------------------------
-     * rug_s
-     * 타원형 러그
-     * 최대 2.00 x 1.50
-     * 높이 0.03
-     *
-     * 원형 지오메트리를 비균등 스케일.
-     * 직물 범프 및 직조 테두리.
+     * lego — 조립 블록
+     * 최대 0.50 x 0.50
+     * 높이 0.17
      * -------------------------------------------------------- */
 
-    function rugRing(
+    function toyBrick(
         g,
-        innerRadius,
-        outerRadius,
-        y,
-        material
+        x, y, z,
+        nx, nz,
+        color,
+        angle
     ) {
-        const geo = cachedGeo(
-            [
-                "rug_ring",
-                innerRadius,
-                outerRadius
-            ].join("|"),
-            function () {
-                return new T.RingGeometry(
-                    innerRadius,
-                    outerRadius,
-                    48,
-                    1
+        const b = group(g, x, y, z);
+
+        b.rotation.y = angle || 0;
+
+        const unit = 0.055;
+        const h = 0.033;
+
+        const w = nx * unit - 0.003;
+        const d = nz * unit - 0.003;
+
+        rb(
+            b,
+            w, h, d,
+            0.004,
+            0, h / 2, 0,
+            plastic(color)
+        );
+
+        for (let i = 0; i < nx; i++) {
+            for (let j = 0; j < nz; j++) {
+                cyl(
+                    b,
+                    0.016, 0.016, 0.010,
+                    (i - (nx - 1) / 2) * unit,
+                    h + 0.005,
+                    (j - (nz - 1) / 2) * unit,
+                    plastic(color),
+                    8
                 );
+            }
+        }
+
+        return b;
+    }
+
+    register("lego", function (g) {
+        /*
+         * 미니 블록 집.
+         */
+        rb(
+            g,
+            0.30, 0.012, 0.25,
+            0.004,
+            0, 0.006, 0,
+            plastic(0x739b68)
+        );
+
+        toyBrick(
+            g,
+            -0.055, 0.012, -0.028,
+            2, 2,
+            0xe6bd5e
+        );
+
+        toyBrick(
+            g,
+            0.055, 0.012, -0.028,
+            2, 2,
+            0xe6bd5e
+        );
+
+        toyBrick(
+            g,
+            -0.0825, 0.045, -0.028,
+            1, 2,
+            0xe6bd5e
+        );
+
+        toyBrick(
+            g,
+            0.0825, 0.045, -0.028,
+            1, 2,
+            0xe6bd5e
+        );
+
+        toyBrick(
+            g,
+            0, 0.078, -0.028,
+            4, 2,
+            0xdcae51
+        );
+
+        /*
+         * 빨간 지붕.
+         */
+        const roof = poly(
+            g,
+            "toy_house_roof",
+            [
+                [-0.122, 0],
+                [0, 0.056],
+                [0.122, 0]
+            ],
+            0.128,
+            0, 0.111, -0.092,
+            plastic(0xc85450),
+            0.002
+        );
+
+        roof.name = "toy_roof";
+
+        box(
+            g,
+            0.049, 0.061, 0.008,
+            -0.045,
+            0.052, 0.031,
+            plastic(0x5e8cac)
+        );
+
+        box(
+            g,
+            0.040, 0.036, 0.007,
+            0.043,
+            0.063, 0.031,
+            plastic(0x8fc6d5)
+        );
+
+        /*
+         * 조립하지 않은 블록.
+         */
+        toyBrick(
+            g,
+            -0.098, 0.012, 0.083,
+            1, 1,
+            0x5b89bf,
+            0.17
+        );
+
+        toyBrick(
+            g,
+            0.081, 0.012, 0.082,
+            1, 1,
+            0xe2a15d,
+            -0.23
+        );
+    });
+
+    /* ========================================================
+     * B-07. MINI PLANTS / FISHBOWL
+     * ======================================================== */
+
+    function miniPot(
+        g,
+        r, h,
+        color,
+        saucer
+    ) {
+        lathe(
+            g,
+            [
+                [0, 0],
+                [r * 0.70, 0],
+                [r * 0.76, h * 0.08],
+                [r * 0.90, h * 0.83],
+                [r, h * 0.90],
+                [r, h],
+                [r * 0.88, h],
+                [r * 0.85, h * 0.85],
+                [r * 0.67, h * 0.10],
+                [0, h * 0.10]
+            ],
+            0, 0, 0,
+            plastic(color),
+            20,
+            true
+        );
+
+        cyl(
+            g,
+            r * 0.84,
+            r * 0.81,
+            h * 0.06,
+            0, h * 0.89, 0,
+            matte(0x6a503b),
+            16
+        );
+
+        if (saucer) {
+            lathe(
+                g,
+                [
+                    [0, 0],
+                    [r * 0.78, 0],
+                    [r * 1.08, 0.006],
+                    [r * 1.12, 0.014],
+                    [r, 0.017],
+                    [r * 0.78, 0.006],
+                    [0, 0.006]
+                ],
+                0, 0, 0,
+                plastic(shade(color, 0.90)),
+                20
+            );
+        }
+
+        return h * 0.92;
+    }
+
+    /* --------------------------------------------------------
+     * cactus — 미니 선인장
+     * 최대 0.50 x 0.50
+     * 높이 0.27
+     * -------------------------------------------------------- */
+
+    function cactusGeo() {
+        return cachedGeo(
+            "partB_cactus_ribbed",
+            function () {
+                const pos = [];
+                const uv = [];
+                const idx = [];
+
+                const rings = 10;
+                const seg = 24;
+
+                for (let j = 0; j <= rings; j++) {
+                    const t = j / rings;
+
+                    const radius =
+                        Math.pow(
+                            Math.sin(PI * t),
+                            0.55
+                        );
+
+                    for (let i = 0; i <= seg; i++) {
+                        const a = i * TAU / seg;
+
+                        const rib =
+                            0.90 +
+                            Math.cos(a * 8) * 0.10;
+
+                        const rr =
+                            Math.max(0.0001, radius * rib);
+
+                        pos.push(
+                            Math.cos(a) * rr,
+                            t,
+                            Math.sin(a) * rr
+                        );
+
+                        uv.push(i / seg, t);
+                    }
+                }
+
+                const stride = seg + 1;
+
+                for (let j = 0; j < rings; j++) {
+                    for (let i = 0; i < seg; i++) {
+                        const a = j * stride + i;
+                        const b = a + 1;
+                        const c = a + stride;
+                        const d = c + 1;
+
+                        idx.push(
+                            a, c, b,
+                            b, c, d
+                        );
+                    }
+                }
+
+                const geo = new T.BufferGeometry();
+
+                geo.setAttribute(
+                    "position",
+                    new T.Float32BufferAttribute(pos, 3)
+                );
+
+                geo.setAttribute(
+                    "uv",
+                    new T.Float32BufferAttribute(uv, 2)
+                );
+
+                geo.setIndex(idx);
+
+                geo.computeVertexNormals();
+                geo.computeBoundingSphere();
+
+                return geo;
+            }
+        );
+    }
+
+    register("cactus", function (g) {
+        const baseY = miniPot(
+            g,
+            0.077, 0.085,
+            0xc58767,
+            true
+        );
+
+        const cactusMat = matte(0x679456);
+
+        const main = mesh(
+            g,
+            cactusGeo(),
+            cactusMat,
+            0, baseY - 0.008, 0,
+            true
+        );
+
+        main.scale.set(
+            0.044, 0.165, 0.044
+        );
+
+        const arms = [
+            [-0.032, 0.128, 0.005, 0.045],
+            [0.034, 0.146, -0.006, -0.39]
+        ];
+
+        arms.forEach(function (p, i) {
+            const arm = mesh(
+                g,
+                cactusGeo(),
+                matte(
+                    i === 0
+                        ? 0x719e5d
+                        : 0x5d884d
+                ),
+                p[0], p[1], p[2],
+                false
+            );
+
+            arm.scale.set(
+                0.026, 0.076, 0.026
+            );
+
+            arm.rotation.z = p[3];
+        });
+
+        /*
+         * 작고 둥근 가시 표현.
+         */
+        for (let j = 0; j < 4; j++) {
+            const t = 0.22 + j * 0.17;
+
+            for (let i = 0; i < 8; i++) {
+                const a = i * TAU / 8;
+
+                const r =
+                    0.044 *
+                    Math.pow(
+                        Math.sin(PI * t),
+                        0.55
+                    );
+
+                rod(
+                    g,
+                    [
+                        Math.cos(a) * r,
+                        baseY - 0.008 + t * 0.165,
+                        Math.sin(a) * r
+                    ],
+                    [
+                        Math.cos(a) * (r + 0.004),
+                        baseY - 0.004 + t * 0.165,
+                        Math.sin(a) * (r + 0.004)
+                    ],
+                    0.0008,
+                    matte(0xe3d2a2),
+                    3
+                );
+            }
+        }
+
+        /*
+         * 작은 꽃.
+         */
+        for (let i = 0; i < 5; i++) {
+            const p = group(
+                g, 0, 0.242, 0
+            );
+
+            p.rotation.y = i * TAU / 5;
+
+            sphere(
+                p,
+                0.008, 0.012, 0.005,
+                0.011, 0.010, 0,
+                matte(0xe6a5ae),
+                6
+            ).rotation.z = -0.62;
+        }
+
+        sphere(
+            g,
+            0.007, 0.007, 0.007,
+            0, 0.254, 0,
+            matte(0xf1d076),
+            6
+        );
+    });
+
+    /* --------------------------------------------------------
+     * bonsai — 100년 된 분재
+     * 최대 0.50 x 0.50
+     * 높이 약 0.27
+     * -------------------------------------------------------- */
+
+    register("bonsai", function (g) {
+        const potMat = plastic(0x637e77);
+
+        rb(
+            g,
+            0.29, 0.051, 0.19,
+            0.015,
+            0, 0.0295, 0,
+            potMat,
+            true
+        );
+
+        rb(
+            g,
+            0.306, 0.014, 0.204,
+            0.005,
+            0, 0.059, 0,
+            potMat
+        );
+
+        rb(
+            g,
+            0.27, 0.006, 0.17,
+            0.002,
+            0, 0.067, 0,
+            matte(0x65513d)
+        );
+
+        [-1, 1].forEach(function (s) {
+            box(
+                g,
+                0.065, 0.005, 0.13,
+                s * 0.095,
+                0.0025, 0,
+                potMat
+            );
+        });
+
+        const bark = wood(0x826044);
+
+        /*
+         * 굽은 원줄기.
+         */
+        tube(
+            g,
+            [
+                [0, 0.067, 0],
+                [-0.018, 0.105, 0],
+                [0.019, 0.145, -0.006],
+                [0.005, 0.192, -0.01],
+                [0.035, 0.235, -0.018]
+            ],
+            0.013,
+            bark,
+            14, 7,
+            false,
+            true
+        );
+
+        const branches = [
+            [
+                [0.005, 0.122, 0],
+                [-0.047, 0.15, 0.016],
+                [-0.099, 0.158, 0.024]
+            ],
+            [
+                [0.014, 0.160, -0.006],
+                [0.063, 0.184, 0.008],
+                [0.108, 0.19, 0.014]
+            ],
+            [
+                [0.010, 0.193, -0.01],
+                [-0.034, 0.211, -0.045],
+                [-0.060, 0.223, -0.052]
+            ]
+        ];
+
+        branches.forEach(function (p) {
+            tube(
+                g, p,
+                0.006,
+                bark,
+                8, 5
+            );
+        });
+
+        /*
+         * 소나무 잎의 작은 송이 질감.
+         */
+        const leafBump = texture(
+            "partB_bonsai_needles",
+            128, 128,
+            function (ctx, w, h) {
+                const rnd = seeded(64273);
+
+                ctx.fillStyle = "#888888";
+                ctx.fillRect(0, 0, w, h);
+
+                ctx.lineWidth = 1;
+
+                for (let i = 0; i < 600; i++) {
+                    const x = rnd() * w;
+                    const y = rnd() * h;
+                    const a = rnd() * TAU;
+
+                    ctx.strokeStyle =
+                        i % 2
+                            ? "#b5b5b5"
+                            : "#626262";
+
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+
+                    ctx.lineTo(
+                        x + Math.cos(a) * 6,
+                        y + Math.sin(a) * 6
+                    );
+
+                    ctx.stroke();
+                }
             }
         );
 
-        const m = mesh(
+        const green = [
+            0x426b47,
+            0x557f4d,
+            0x64894f
+        ];
+
+        const foliage = [
+            [-0.103, 0.177, 0.022, 0.071, 0.023, 0.046],
+            [-0.068, 0.185, 0.027, 0.052, 0.023, 0.042],
+            [0.10, 0.210, 0.014, 0.072, 0.023, 0.048],
+            [0.064, 0.216, 0.008, 0.052, 0.022, 0.041],
+            [-0.060, 0.239, -0.044, 0.059, 0.022, 0.045],
+            [0.019, 0.247, -0.017, 0.068, 0.023, 0.050],
+            [0.054, 0.245, -0.015, 0.046, 0.020, 0.035]
+        ];
+
+        foliage.forEach(function (p, i) {
+            sphere(
+                g,
+                p[3], p[4], p[5],
+                p[0], p[1], p[2],
+                mat(green[i % 3], {
+                    bumpMap: leafBump,
+                    bumpScale: 0.003,
+                    shininess: 3
+                }),
+                8,
+                i === 5
+            );
+        });
+
+        /*
+         * 화분 표면 이끼와 돌.
+         */
+        sphere(
             g,
-            geo,
-            material,
-            0, y, 0,
+            0.055, 0.011, 0.038,
+            0.073, 0.071, -0.015,
+            matte(0x87936a),
+            8
+        );
+
+        sphere(
+            g,
+            0.032, 0.018, 0.027,
+            -0.083, 0.072, -0.031,
+            matte(0x9a9d8d),
+            6
+        );
+    });
+
+    /* --------------------------------------------------------
+     * succulent — 다육이
+     * 최대 0.50 x 0.50
+     * 높이 0.13
+     * -------------------------------------------------------- */
+
+    register("succulent", function (g) {
+        const baseY = miniPot(
+            g,
+            0.064, 0.058,
+            0xe4ded0,
             false
         );
 
-        m.rotation.x = -PI / 2;
-        m.scale.set(0.99, 0.74, 1);
-
-        return m;
-    }
-
-    register("rug_s", function (g) {
-        const base = cyl(
-            g,
-            0.974, 0.970, 0.017,
-            0, 0.0085, 0,
-            matte(0x655d52),
-            48
-        );
-
-        base.scale.z = 0.748;
-
-        const body = cyl(
-            g,
-            0.985, 0.974, 0.011,
-            0, 0.0205, 0,
-            fabric(0xc8b89b),
-            48
-        );
-
-        body.scale.z = 0.747;
-
-        const binding = torus(
-            g,
-            0.981,
-            0.010,
-            0, 0.020, 0,
-            fabric(0x9a886b),
-            4, 48
-        );
-
-        binding.rotation.x = -PI / 2;
+        const palette = [
+            0x80aa91,
+            0x91b49b,
+            0xa6c4a6,
+            0x709b85
+        ];
 
         /*
-         * XY 원을 XZ 바닥으로 회전하므로
-         * 로컬 Y축을 0.746으로 축소.
+         * 다육이 특유의 통통한 로제트 잎.
          */
-        binding.scale.set(1, 0.746, 1);
+        const rings = [
+            [7, 0.024, 0.033, 0.012, 0.017, 0.73],
+            [6, 0.017, 0.026, 0.011, 0.015, 0.47],
+            [4, 0.009, 0.020, 0.009, 0.013, 0.22]
+        ];
 
-        rugRing(
+        rings.forEach(function (a, row) {
+            for (let i = 0; i < a[0]; i++) {
+                const pivot = group(
+                    g,
+                    0,
+                    baseY + 0.009 + row * 0.012,
+                    0
+                );
+
+                pivot.rotation.y =
+                    i * TAU / a[0] +
+                    row * 0.35;
+
+                const leaf = sphere(
+                    pivot,
+                    a[3], a[4], a[2],
+                    0,
+                    0.008 + row * 0.003,
+                    a[1],
+                    plastic(
+                        palette[
+                            (i + row) %
+                            palette.length
+                        ]
+                    ),
+                    8
+                );
+
+                leaf.rotation.x = -a[5];
+            }
+        });
+
+        sphere(
             g,
-            0.918, 0.965,
-            0.0266,
-            fabric(0x9a896f)
+            0.011, 0.022, 0.012,
+            0, 0.105, 0,
+            plastic(0xb1cba9),
+            8
         );
 
-        rugRing(
+        const rnd = seeded(5621);
+
+        for (let i = 0; i < 6; i++) {
+            const a = rnd() * TAU;
+            const r = 0.041 + rnd() * 0.009;
+
+            sphere(
+                g,
+                0.007, 0.004, 0.006,
+                Math.cos(a) * r,
+                baseY,
+                Math.sin(a) * r,
+                matte(
+                    i % 2
+                        ? 0xd8c5a5
+                        : 0x9d9b8c
+                ),
+                6
+            );
+        }
+    });
+
+    /* --------------------------------------------------------
+     * fishbowl — 금붕어 어항
+     * 최대 0.50 x 0.50
+     * 높이 0.14
+     *
+     * PART C가 뒤에 배치되면 해당 모델이 최종 적용됨.
+     * PART B 단독으로도 모든 top 소품을 사용할 수 있도록
+     * 여기에도 완전한 모델을 등록.
+     * -------------------------------------------------------- */
+
+    register("fishbowl", function (g) {
+        const bowl = lathe(
             g,
-            0.895, 0.907,
-            0.0269,
-            fabric(0xede0c7)
+            [
+                [0, 0],
+                [0.077, 0],
+                [0.127, 0.012],
+                [0.158, 0.045],
+                [0.161, 0.077],
+                [0.139, 0.117],
+                [0.117, 0.136],
+                [0.116, 0.140],
+                [0.107, 0.140],
+                [0.107, 0.133],
+                [0.130, 0.113],
+                [0.151, 0.077],
+                [0.148, 0.045],
+                [0.118, 0.015],
+                [0, 0.012]
+            ],
+            0, 0, 0,
+            glass(0xd1eff2, 0.22),
+            24
         );
 
-        rugRing(
+        bowl.renderOrder = 3;
+
+        const water = lathe(
             g,
-            0.817, 0.844,
-            0.0272,
-            fabric(0xafa083)
+            [
+                [0, 0.013],
+                [0.118, 0.013],
+                [0.143, 0.045],
+                [0.149, 0.077],
+                [0.140, 0.100],
+                [0, 0.100]
+            ],
+            0, 0, 0,
+            glass(0x91d1d8, 0.15),
+            20
         );
 
-        rugRing(
+        water.renderOrder = 2;
+
+        cyl(
             g,
-            0.791, 0.799,
-            0.0275,
-            fabric(0xe1d2b6)
+            0.119, 0.090, 0.012,
+            0, 0.018, 0,
+            matte(0xc7b18d),
+            16
         );
+
+        for (let i = 0; i < 7; i++) {
+            const a = i * TAU / 7;
+
+            sphere(
+                g,
+                0.013, 0.007, 0.011,
+                Math.cos(a) * 0.087,
+                0.025,
+                Math.sin(a) * 0.087,
+                matte(
+                    [
+                        0xe1d4bd,
+                        0x9eaa9d,
+                        0xbc9b72
+                    ][i % 3]
+                ),
+                6
+            );
+        }
 
         /*
-         * 미세한 중앙 직조 패턴.
-         * 주요 색상은 material.color로 유지.
+         * 작은 수초.
          */
-        const pattern = texture(
-            "rug_center_weave",
+        for (let i = 0; i < 4; i++) {
+            const a = i * TAU / 4;
+
+            tube(
+                g,
+                [
+                    [-0.067, 0.025, -0.035],
+                    [
+                        -0.067 + Math.cos(a) * 0.01,
+                        0.052,
+                        -0.035 + Math.sin(a) * 0.01
+                    ],
+                    [
+                        -0.067 + Math.cos(a) * 0.025,
+                        0.087 + i * 0.005,
+                        -0.035 + Math.sin(a) * 0.025
+                    ]
+                ],
+                0.0035,
+                matte(0x699c72),
+                7, 4
+            );
+        }
+
+        /*
+         * 금붕어의 기본 진행 방향 +X.
+         */
+        const fish = group(
+            g,
+            0.022, 0.073, 0.015
+        );
+
+        fish.userData.fish = 0.75;
+
+        sphere(
+            fish,
+            0.033, 0.020, 0.014,
+            0, 0, 0,
+            plastic(0xe7a04b),
+            10
+        );
+
+        poly(
+            fish,
+            "fishbowl_goldfish_tail",
+            [
+                [-0.026, 0],
+                [-0.053, 0.021],
+                [-0.046, 0],
+                [-0.053, -0.021]
+            ],
+            0.003,
+            0, 0, -0.0015,
+            matte(0xdd8640),
+            0.001
+        );
+
+        poly(
+            fish,
+            "fishbowl_goldfish_fin",
+            [
+                [-0.016, 0.013],
+                [-0.008, 0.030],
+                [0.012, 0.016]
+            ],
+            0.003,
+            0, 0, -0.0015,
+            matte(0xeeb15b)
+        );
+
+        [-1, 1].forEach(function (s) {
+            sphere(
+                fish,
+                0.005, 0.005, 0.003,
+                0.018, 0.004,
+                s * 0.012,
+                C.white,
+                6
+            );
+
+            sphere(
+                fish,
+                0.003, 0.003, 0.002,
+                0.020, 0.004,
+                s * 0.014,
+                C.dark,
+                6
+            );
+        });
+    });
+
+    /* ========================================================
+     * B-08. PREMIUM ACCESSORIES
+     * ======================================================== */
+
+    /* --------------------------------------------------------
+     * watch — 명품 시계
+     * 최대 0.50 x 0.50
+     * 높이 0.04
+     *
+     * 책상 위에 펼쳐 놓은 금속 손목시계.
+     * -------------------------------------------------------- */
+
+    register("watch", function (g) {
+        const silver = brushed(0xb8c1c8);
+        const gold = metal(0xc7a269);
+
+        /*
+         * 메탈 브레이슬릿.
+         */
+        [-1, 1].forEach(function (s) {
+            for (let i = 0; i < 5; i++) {
+                const z = s * (0.048 + i * 0.026);
+
+                box(
+                    g,
+                    0.061, 0.011, 0.024,
+                    0, 0.0055, z,
+                    silver
+                );
+
+                box(
+                    g,
+                    0.025, 0.012, 0.021,
+                    0, 0.007, z,
+                    gold
+                );
+            }
+        });
+
+        rb(
+            g,
+            0.065, 0.014, 0.041,
+            0.004,
+            0, 0.009, -0.174,
+            silver
+        );
+
+        cyl(
+            g,
+            0.053, 0.051, 0.027,
+            0, 0.0165, 0,
+            silver,
+            24,
+            true
+        );
+
+        const bezel = torus(
+            g,
+            0.046, 0.005,
+            0, 0.032, 0,
+            gold,
+            5, 24
+        );
+
+        bezel.rotation.x = -PI / 2;
+
+        const dial = texture(
+            "partB_watch_dial",
             256, 256,
             function (ctx, w, h) {
                 ctx.clearRect(0, 0, w, h);
 
-                ctx.save();
+                const grad = ctx.createRadialGradient(
+                    110, 100, 5,
+                    128, 128, 128
+                );
 
-                ctx.translate(w / 2, h / 2);
+                grad.addColorStop(0, "#526c65");
+                grad.addColorStop(1, "#203d37");
+
+                ctx.fillStyle = grad;
 
                 ctx.beginPath();
-                ctx.ellipse(0, 0, 126, 126, 0, 0, TAU);
-                ctx.clip();
+                ctx.arc(128, 128, 126, 0, TAU);
+                ctx.fill();
 
-                ctx.strokeStyle = "rgba(104,92,72,0.13)";
-                ctx.lineWidth = 1.8;
-
-                for (let i = -150; i < 160; i += 18) {
-                    ctx.beginPath();
-                    ctx.moveTo(i - 150, -150);
-                    ctx.lineTo(i + 150, 150);
-                    ctx.stroke();
-
-                    ctx.beginPath();
-                    ctx.moveTo(i + 150, -150);
-                    ctx.lineTo(i - 150, 150);
-                    ctx.stroke();
-                }
-
-                ctx.strokeStyle = "rgba(120,102,78,0.29)";
-                ctx.lineWidth = 2;
-
-                for (let i = 0; i < 8; i++) {
+                for (let i = 0; i < 12; i++) {
                     ctx.save();
-                    ctx.rotate(i * TAU / 8);
 
-                    ctx.beginPath();
-                    ctx.moveTo(0, -18);
-                    ctx.quadraticCurveTo(-28, -48, 0, -90);
-                    ctx.quadraticCurveTo(28, -48, 0, -18);
-                    ctx.stroke();
+                    ctx.translate(128, 128);
+                    ctx.rotate(i * TAU / 12);
+
+                    ctx.fillStyle = "#dec38b";
+
+                    ctx.fillRect(
+                        -3,
+                        -108,
+                        6,
+                        i % 3 === 0 ? 22 : 15
+                    );
 
                     ctx.restore();
                 }
 
+                text(
+                    ctx,
+                    "WOLLOO",
+                    128, 70,
+                    19, "#e1ca98"
+                );
+
+                text(
+                    ctx,
+                    "AUTOMATIC",
+                    128, 183,
+                    12, "#b2b9a6"
+                );
+
+                /*
+                 * 날짜 표시창.
+                 */
+                ctx.fillStyle = "#ebe4cd";
+                ctx.fillRect(177, 115, 29, 23);
+
+                text(
+                    ctx,
+                    "11",
+                    191, 127,
+                    16, "#4b534a"
+                );
+
+                ctx.lineCap = "round";
+
+                ctx.strokeStyle = "#e1d2a8";
+                ctx.lineWidth = 8;
+
                 ctx.beginPath();
-                ctx.arc(0, 0, 18, 0, TAU);
+                ctx.moveTo(128, 128);
+                ctx.lineTo(85, 100);
                 ctx.stroke();
 
-                ctx.restore();
+                ctx.lineWidth = 5;
+
+                ctx.beginPath();
+                ctx.moveTo(128, 128);
+                ctx.lineTo(192, 87);
+                ctx.stroke();
+
+                ctx.strokeStyle = "#e1ac76";
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+                ctx.moveTo(128, 128);
+                ctx.lineTo(107, 213);
+                ctx.stroke();
             },
             { srgb: true }
         );
 
-        const detail = plane(
+        const face = mesh(
             g,
-            1.53, 1.145,
-            0, 0.0279, 0,
-            mat(0xffffff, {
-                map: pattern,
-                transparent: true,
-                depthWrite: false,
-                shininess: 0,
-                specular: 0x000000
-            })
+            cachedGeo(
+                "partB_watch_face",
+                function () {
+                    return new T.CircleGeometry(
+                        0.0435, 32
+                    );
+                }
+            ),
+            imageMaterial(dial),
+            0, 0.033, 0,
+            false
         );
 
-        detail.rotation.x = -PI / 2;
-        detail.renderOrder = 1;
-        detail.receiveShadow = false;
+        face.rotation.x = -PI / 2;
+
+        sideDisk(
+            g,
+            0.010, 0.014,
+            0.056, 0.017, 0,
+            gold,
+            12
+        );
+    });
+
+    /* --------------------------------------------------------
+     * gamepad — 게임패드
+     * 최대 0.50 x 0.50
+     * 높이 0.06
+     * -------------------------------------------------------- */
+
+    register("gamepad", function (g) {
+        const shell = plastic(0xe3e5e1);
+        const dark = plastic(0x333c47);
+
+        /*
+         * 일체형 둥근 컨트롤러 실루엣.
+         */
+        const shape = new T.Shape();
+
+        shape.moveTo(-0.130, -0.065);
+
+        shape.quadraticCurveTo(
+            -0.165, -0.075,
+            -0.181, -0.035
+        );
+
+        shape.lineTo(-0.202, 0.059);
+
+        shape.quadraticCurveTo(
+            -0.205, 0.104,
+            -0.162, 0.113
+        );
+
+        shape.quadraticCurveTo(
+            -0.115, 0.118,
+            -0.075, 0.063
+        );
+
+        shape.lineTo(0.075, 0.063);
+
+        shape.quadraticCurveTo(
+            0.115, 0.118,
+            0.162, 0.113
+        );
+
+        shape.quadraticCurveTo(
+            0.205, 0.104,
+            0.202, 0.059
+        );
+
+        shape.lineTo(0.181, -0.035);
+
+        shape.quadraticCurveTo(
+            0.165, -0.075,
+            0.130, -0.065
+        );
+
+        shape.closePath();
+
+        const body = extrude(
+            g,
+            "partB_gamepad_body",
+            shape,
+            0.030,
+            0.009,
+            0, 0.009, 0,
+            shell,
+            true
+        );
+
+        body.rotation.x = -PI / 2;
+
+        /*
+         * 중앙 검은 패널.
+         */
+        rb(
+            g,
+            0.125, 0.006, 0.065,
+            0.0025,
+            0, 0.044, 0.027,
+            dark
+        );
+
+        /*
+         * 아날로그 스틱 2개.
+         */
+        [-1, 1].forEach(function (s) {
+            cyl(
+                g,
+                0.027, 0.027, 0.005,
+                s * 0.061,
+                0.0445, -0.032,
+                dark,
+                14
+            );
+
+            cyl(
+                g,
+                0.012, 0.014, 0.008,
+                s * 0.061,
+                0.051, -0.032,
+                C.rubber,
+                10
+            );
+
+            cyl(
+                g,
+                0.021, 0.019, 0.006,
+                s * 0.061,
+                0.057, -0.032,
+                plastic(0x4b5562),
+                14
+            );
+        });
+
+        /*
+         * 십자 방향키.
+         */
+        box(
+            g,
+            0.051, 0.008, 0.019,
+            -0.127, 0.048, 0.032,
+            dark
+        );
+
+        box(
+            g,
+            0.019, 0.008, 0.051,
+            -0.127, 0.0485, 0.032,
+            dark
+        );
+
+        /*
+         * ABXY 버튼.
+         */
+        const buttons = [
+            [0, -0.024, 0x78b38b, "A"],
+            [0.024, 0, 0xd97979, "B"],
+            [-0.024, 0, 0x799cce, "X"],
+            [0, 0.024, 0xd6b873, "Y"]
+        ];
+
+        buttons.forEach(function (a, i) {
+            cyl(
+                g,
+                0.012, 0.012, 0.008,
+                0.127 + a[0],
+                0.049,
+                0.031 + a[1],
+                plastic(a[2]),
+                10
+            );
+
+            topLabel(
+                g,
+                "gamepad_key_" + i,
+                a[3],
+                0.020, 0.020,
+                0.127 + a[0],
+                0.0535,
+                0.031 + a[1],
+                {
+                    fg: "#eef1ea",
+                    size: 75
+                }
+            );
+        });
+
+        /*
+         * 상단 트리거.
+         */
+        [-1, 1].forEach(function (s) {
+            rb(
+                g,
+                0.078, 0.016, 0.022,
+                0.007,
+                s * 0.118,
+                0.031, -0.075,
+                dark
+            );
+        });
+
+        box(
+            g,
+            0.048, 0.003, 0.006,
+            0, 0.048, 0.069,
+            glow(0x82c7e5, 0.65)
+        );
+
+        box(
+            g,
+            0.021, 0.009, 0.005,
+            0, 0.023, -0.072,
+            C.dark
+        );
+    });
+
+    /* --------------------------------------------------------
+     * headphone — 노이즈캔슬링 헤드폰
+     * 최대 0.50 x 0.50
+     * 높이 약 0.19
+     *
+     * 책상에 세워 둔 치비 스타일 오버이어 헤드폰.
+     * -------------------------------------------------------- */
+
+    register("headphone", function (g) {
+        const shell = plastic(0x424e5d);
+        const cushion = leather(0x2b3037);
+        const metalMat = metal(0x9aa8b5);
+
+        /*
+         * 실제 곡선형 헤드밴드.
+         */
+        const points = [];
+
+        for (let i = 0; i <= 14; i++) {
+            const a =
+                0.05 + i / 14 * (PI - 0.1);
+
+            points.push([
+                Math.cos(a) * 0.103,
+                0.065 + Math.sin(a) * 0.110,
+                -0.005
+            ]);
+        }
+
+        tube(
+            g, points,
+            0.015,
+            shell,
+            20, 6,
+            false,
+            true
+        );
+
+        /*
+         * 헤드밴드 안쪽 쿠션.
+         */
+        const inner = [];
+
+        for (let i = 0; i <= 10; i++) {
+            const a =
+                PI * 0.22 +
+                i / 10 * PI * 0.56;
+
+            inner.push([
+                Math.cos(a) * 0.091,
+                0.065 + Math.sin(a) * 0.097,
+                -0.004
+            ]);
+        }
+
+        tube(
+            g, inner,
+            0.012,
+            cushion,
+            14, 6
+        );
+
+        [-1, 1].forEach(function (s) {
+            rb(
+                g,
+                0.021, 0.052, 0.026,
+                0.006,
+                s * 0.103,
+                0.079, -0.005,
+                metalMat
+            );
+
+            /*
+             * 타원형 이어컵.
+             */
+            const ear = group(
+                g,
+                s * 0.105,
+                0.042, 0
+            );
+
+            ear.rotation.z = s * 0.08;
+
+            sphere(
+                ear,
+                0.030, 0.041, 0.043,
+                0, 0, 0,
+                shell,
+                10,
+                true
+            );
+
+            const rim = torus(
+                ear,
+                0.034, 0.005,
+                s * 0.022, 0, 0,
+                metalMat,
+                4, 18
+            );
+
+            rim.rotation.y = PI / 2;
+
+            const pad = torus(
+                ear,
+                0.030, 0.011,
+                -s * 0.025, 0, 0,
+                cushion,
+                6, 20
+            );
+
+            pad.rotation.y = PI / 2;
+
+            sideDisk(
+                ear,
+                0.025, 0.006,
+                -s * 0.024,
+                0, 0,
+                C.dark,
+                16
+            );
+
+            sideDisk(
+                ear,
+                0.020, 0.004,
+                s * 0.029,
+                0, 0,
+                shell,
+                14
+            );
+        });
+
+        /*
+         * 전원 / 볼륨 / 충전 포트.
+         */
+        for (let i = 0; i < 3; i++) {
+            rb(
+                g,
+                0.009, 0.010, 0.006,
+                0.002,
+                0.129,
+                0.021 + i * 0.014,
+                0.021,
+                C.dark
+            );
+        }
+
+        box(
+            g,
+            0.009, 0.003, 0.013,
+            0.11, 0.006, 0.018,
+            C.black
+        );
+
+        sphere(
+            g,
+            0.003, 0.003, 0.003,
+            0.132, 0.061, 0.018,
+            glow(0x8fd9b4, 0.5),
+            6
+        );
     });
 
     /* ========================================================
-     * PART A 종료
+     * PART B 종료
      *
-     * 등록 완료:
+     * 등록 완료 ID — 총 29개
      *
-     * desk_basic
-     * desk_wood
-     * desk_stand
-     * desk_rgb
-     * desk_ceo
+     * [모니터 3종]
+     * mon_basic
+     * mon_dual
+     * mon_curve
      *
-     * chair_basic
-     * chair_game
-     * chair_ergo
-     * chair_massage
+     * [키보드 / 노트북 2종]
+     * kbd_mech
+     * laptop
      *
-     * sofa2
-     * bean_s
+     * [전자기기 4종]
+     * tv_retro
+     * speaker
+     * speaker_big
+     * pc_game
      *
-     * cabinet
-     * shelf
-     * minifridge
+     * [음료 및 음식 4종]
+     * mug
+     * iced
+     * ramen
+     * cake
      *
-     * coat
-     * trash
-     * rug_s
+     * [사무용 소품 및 조명 4종]
+     * calendar
+     * nameplate
+     * lamp_desk
+     * lamp_mood
      *
-     * 총 17개
+     * [피규어 및 장식품 5종]
+     * figure
+     * duck
+     * books
+     * trophy_s
+     * lego
      *
-     * 사용 예:
+     * [식물 및 어항 4종]
+     * cactus
+     * bonsai
+     * succulent
+     * fishbowl
      *
-     * const model = window.DECO2.make("desk_basic");
-     * scene.add(model);
+     * [프리미엄 액세서리 3종]
+     * watch
+     * gamepad
+     * headphone
      *
-     * 삼각형 수 확인:
+     * ========================================================
+     * 사용 예시:
      *
-     * console.log(
-     *     window.__DECO2_UTIL.triangles(model)
-     * );
+     * const desk = window.DECO2.make("desk_basic");
+     * const monitor = window.DECO2.make("mon_curve");
+     * const keyboard = window.DECO2.make("kbd_mech");
+     * const coffee = window.DECO2.make("iced");
      *
-     * 캐시된 geometry와 texture는 공유 리소스이므로
-     * 개별 가구 제거 시 함께 dispose하지 말 것.
-     * 개별 material은 dispose 가능.
+     * monitor.position.set(0, 1.02, -0.18);
+     * keyboard.position.set(0, 1.02, 0.19);
+     * coffee.position.set(1.0, 1.02, 0.18);
      *
-     * 다음 파트 B:
-     * 전자기기 / 모니터 / PC / 키보드 / 노트북 /
-     * 스피커 / TV / 게임기 / 책상 위 소품
+     * desk.add(monitor, keyboard, coffee);
+     * scene.add(desk);
+     *
+     * ========================================================
+     * 현재 작업 상태
+     *
+     * PART A — 완료 (가구 17종 및 공통 유틸)
+     * PART B — 완료 (전자기기 및 소품 29종)
+     * PART C — 이전 메시지에서 제공 (33종)
+     *
+     * fishbowl 중복 등록 1개 제외:
+     * A + B + C = 고유 ID 78종
+     *
+     * 최종 코드 배치 순서:
+     *
+     * PART A
+     * PART B
+     * PART C
+     * PART D
+     *
+     * 다음 PART D — RIDE2 탈것 22종
+     *
+     * rd_robovac
+     * rd_chair
+     * rd_skate
+     * rd_scooter
+     * rd_turtle
+     * rd_cart
+     * rd_bike
+     * rd_wheelchair
+     * rd_duck
+     * rd_panda
+     * rd_camel
+     * rd_horse
+     * rd_cat
+     * rd_moto
+     * rd_dino
+     * rd_hover
+     * rd_cloud
+     * rd_broom
+     * rd_unicorn
+     * rd_carpet
+     * rd_car
+     * rd_ufo
+     *
+     * rd_human / rd_piggy 제작 제외.
+     *
+     * "다음" 입력 시 PART D 진행.
      * ======================================================== */
 
 })();
