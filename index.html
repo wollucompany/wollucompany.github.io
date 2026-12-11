@@ -87361,7 +87361,7 @@ const DCAT={furniture:'🪑 가구',device:'💻 전자기기',small:'🧸 소�
 const fpOf=(id,ro)=>{const D=DECO[id];if(!D)return{w:1,d:1};if(D.k==='wall')return{w:D.w,d:1};return ro&1?{w:D.d,d:D.w}:{w:D.w,d:D.d}};
 const TEXC=new Map();
 function picTex(key,w,h,draw){if(TEXC.has(key))return TEXC.get(key);const t=canvasTex(w,h,draw);TEXC.set(key,t);return t}
-function makeDeco(id){if(window.DECO2&&!window.DECO2OFF){try{const g2=DECO2.make(id);if(g2)return g2}catch(e){console.warn('DECO2',id,e)}}return makeDecoOld(id)}
+function makeDeco(id){if(window.DECO2&&!window.DECO2OFF){try{const g2=DECO2.make(id);if(g2){if(!window.NOMERGE)decoMerge(g2);return g2}}catch(e){console.warn('DECO2',id,e)}}return makeDecoOld(id)}
 function makeDecoOld(id){const g=new THREE.Group();
   const B=(w,h,d,c,x,y,z,o)=>{const m=box(w,h,d,c,x,y,z,o);g.add(m);return m},C=(rt,rb,h,c,x,y,z,s=14)=>{const m=cyl(rt,rb,h,c,x,y,z,s);g.add(m);return m},Sp=(r,c,x,y,z)=>{const m=sph(r,c,x,y,z);g.add(m);return m};
   const E=c=>({emissive:new THREE.Color(c)});
@@ -88936,12 +88936,54 @@ function avBatch(g,skip){const walk=n=>{if(skip.has(n)||isAnimU(n.userData))retu
   for(const B of by.values())if(B.length>=2){mergeInto(B,n);for(const o of B){n.remove(o);o.geometry.dispose()}}
   for(const c of[...n.children])if(!c.isMesh||c.children.length)walk(c)};g.updateMatrixWorld(true);walk(g);return g}
 /* 시작할 때 고정된 건물 전체를 16m 타일 단위로 합침 (구역 표시 · 화면 밖 생략은 그대로) */
-function batchStatic(scene,areaObjs,skip){const by=new Map(),v=new THREE.Vector3();scene.updateMatrixWorld(true);
-  for(const e of areaObjs){if(skip.has(e.o))continue;e.o.traverse(o=>{if(!batchEligible(o,null))return;o.getWorldPosition(v);const k=e.a+'|'+Math.floor(v.x/16)+','+Math.floor(v.z/16)+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+o.material.side;if(!by.has(k))by.set(k,{a:e.a,L:[]});by.get(k).L.push(o)})}
-  let before=0,after=0;const dead=new Set();
-  for(const{a,L}of by.values()){before+=L.length;if(L.length<3)continue;const m=mergeInto(L,scene);after++;areaObjs.push({o:m,a});for(const o of L){if(o.parent===scene)dead.add(o);o.parent.remove(o);o.geometry.dispose()}}
-  for(let i=areaObjs.length-1;i>=0;i--){const o=areaObjs[i].o;if(dead.has(o)||(o.isGroup&&!o.children.length&&o.parent===scene&&(scene.remove(o),true)))areaObjs.splice(i,1)}
+/* ===== v115 성능: 같은 재질 메쉬 합치기 (맵 · 캐릭터 · 가구) ===== */
+'rise fall zap spinY opu flick hov orbit spin1 wobble swing sway pulse float flap2 face'.split(' ').forEach(k=>ANIMK.add(k));
+const MKEY=new WeakMap();
+function matKey(m){let k=MKEY.get(m);if(k)return k;const c=x=>x&&x.getHexString?x.getHexString():'';
+  k=[m.type,c(m.color),c(m.emissive),m.emissiveIntensity,m.map?m.map.uuid:'',m.side,m.transparent?1:0,m.opacity,m.depthWrite?1:0,m.vertexColors?1:0,m.flatShading?1:0,m.shininess,c(m.specular),m.alphaTest,m.blending,m.polygonOffset?1:0,m.wireframe?1:0].join('|');MKEY.set(m,k);return k}
+function geoSig(g){const a=g.attributes;if(!a.position||!a.normal)return null;if(a.color&&a.color.itemSize!==3)return null;for(const n in a)if(!['position','normal','uv','color','uv2'].includes(n))return null;if(g.morphAttributes&&Object.keys(g.morphAttributes).length)return null;return(a.uv?'u':'')+(a.color?'c':'')}
+const VCM=new Map();
+function vcOk(m){return !m.map&&!m.transparent&&m.opacity>=1&&(m.type==='MeshLambertMaterial'||m.type==='MeshPhongMaterial'||m.type==='MeshStandardMaterial')&&!(m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>0.001)&&!m.alphaMap&&!m.normalMap&&!m.bumpMap}
+function vcMat(m){const k=m.side+'|'+(m.flatShading?1:0);let r=VCM.get(k);if(!r){r=new THREE.MeshLambertMaterial({vertexColors:true,side:m.side});VCM.set(k,r)}return r}
+function mKey(o){const m=o.material;return vcOk(m)?'VC|'+m.side+'|'+(m.flatShading?1:0):matKey(m)+'#'+geoSig(o.geometry)}
+function mergeOk(o){if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!o.visible||o.renderOrder||o.frustumCulled===false)return false;const m=o.material;if(!m||Array.isArray(m)||m.isShaderMaterial)return false;if(!o.geometry||!o.geometry.isBufferGeometry||geoSig(o.geometry)==null)return false;if(o.matrixWorld.determinant()<=0)return false;return true}
+function mergeSame(list,parent){parent.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(parent.matrixWorld).invert(),mm=new THREE.Matrix4();const vc=vcOk(list[0].material);const sig=vc?'c':geoSig(list[0].geometry);let n=0;const parts=[];
+  for(const o of list){const gg=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();gg.applyMatrix4(mm.multiplyMatrices(inv,o.matrixWorld));parts.push(gg);n+=gg.attributes.position.count}
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),U=sig.includes('u')?new Float32Array(n*2):null,C=sig.includes('c')?new Float32Array(n*3):null;let off=0;
+  parts.forEach((gg,pi)=>{const a=gg.attributes,k=a.position.count;P.set(a.position.array,off*3);N.set(a.normal.array,off*3);if(U)U.set(a.uv.array,off*2);if(C){if(vc){const col=list[pi].material.color;const vca=list[pi].material.vertexColors&&a.color?a.color.array:null;for(let i=0;i<k;i++){C[(off+i)*3]=col.r*(vca?vca[i*3]:1);C[(off+i)*3+1]=col.g*(vca?vca[i*3+1]:1);C[(off+i)*3+2]=col.b*(vca?vca[i*3+2]:1)}}else C.set(a.color.array,off*3)}off+=k;gg.dispose()})
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('normal',new THREE.BufferAttribute(N,3));if(U)geo.setAttribute('uv',new THREE.BufferAttribute(U,2));if(C)geo.setAttribute('color',new THREE.BufferAttribute(C,3));geo.computeBoundingSphere();geo.computeBoundingBox();
+  const m=new THREE.Mesh(geo,vc?vcMat(list[0].material):list[0].material);m.castShadow=list.some(o=>o.castShadow);m.receiveShadow=list.some(o=>o.receiveShadow);m.userData.batched=1;parent.add(m);return m}
+/* 묶음 안의 고정 메쉬를 "가장 가까운 움직이는 부모" 단위로 합침 */
+function mergeTree(root,joints){root.updateMatrixWorld(true);const by=new Map();
+  const isJ=o=>o===root||joints.has(o)||isAnimU(o.userData);
+  root.traverse(o=>{if(!o.isMesh||o.children.length||!mergeOk(o)||isAnimU(o.userData)||o.userData.face)return;let p=o.parent,ok=true;while(p&&!isJ(p)){if(!p.visible){ok=false;break}p=p.parent}if(!ok||!p)return;
+    const k=p.uuid+'#'+mKey(o)+(o.castShadow?1:0);let b=by.get(k);if(!b)by.set(k,b={p,L:[]});b.L.push(o)});
+  let before=0,after=0;for(const{p,L}of by.values()){before+=L.length;if(L.length<2){after+=L.length;continue}mergeSame(L,p);after++;for(const o of L)o.parent.remove(o)}
+  // 비어버린 그룹 정리
+  const empty=[];root.traverse(o=>{if(o!==root&&o.isGroup&&!o.children.length&&!isJ(o))empty.push(o)});for(const o of empty)o.parent&&o.parent.remove(o);
   return{before,after}}
+function avMerge(P){try{const J=new Set([P.g,P.body,P.chest,P.legL,P.legR,P.shinL,P.shinR,P.footL,P.footR,P.armL,P.armR,P.foreL,P.foreR,P.handL,P.handR,P.head,P.cig,P.tipP,P.shadow].filter(Boolean));
+  if(P.ride&&P.ride.g)J.add(P.ride.g);const skip=P.ride&&P.ride.g;if(skip)skip.parent.remove(skip);const r=mergeTree(P.g,J);if(skip)P.g.add(skip);return r}catch(e){console.warn('avMerge',e)}}
+function decoMerge(g){try{return mergeTree(g,new Set())}catch(e){console.warn('decoMerge',e)}}
+/* 맵: 구역(f1·옥상·별관) × 16m 타일 × 재질 로 합치기 */
+function batchStatic(scene,areaObjs,skip){const by=new Map(),v=new THREE.Vector3();scene.updateMatrixWorld(true);
+  for(const e of areaObjs){if(skip.has(e.o))continue;e.o.traverse(o=>{if(!o.isMesh||o.children.length||!mergeOk(o)||isAnimU(o.userData)||o.userData.face)return;for(let p=o.parent;p&&p!==scene;p=p.parent){if(isAnimU(p.userData)||!p.visible||skip.has(p))return}
+    o.getWorldPosition(v);const k=e.a+'|'+Math.floor(v.x/16)+','+Math.floor(v.z/16)+'|'+mKey(o)+(o.receiveShadow?1:0);if(!by.has(k))by.set(k,{a:e.a,L:[]});by.get(k).L.push(o)})}
+  let before=0,after=0;const dead=new Set();
+  for(const{a,L}of by.values()){before+=L.length;if(L.length<2){after+=L.length;continue}const m=mergeSame(L,scene);after++;areaObjs.push({o:m,a});for(const o of L){if(o.parent===scene)dead.add(o);o.parent.remove(o)}}
+  for(let i=areaObjs.length-1;i>=0;i--){const o=areaObjs[i].o;if(dead.has(o))areaObjs.splice(i,1)}
+  const empty=[];scene.traverse(o=>{if(o!==scene&&o.isGroup&&!o.children.length&&!isAnimU(o.userData))empty.push(o)});for(const o of empty){o.parent&&o.parent.remove(o);const i=areaObjs.findIndex(e=>e.o===o);if(i>=0)areaObjs.splice(i,1)}
+  return{before,after}}
+/* 거리 컬링: 멀리 있는 자리·건물 타일은 안 그림 (카메라 거리에 맞춰 반경 조절) */
+const CULL={t:0,_v:new THREE.Vector3()};
+function cullRad(o){const u=o.userData;if(u.__cr==null){const b=new THREE.Box3().setFromObject(o);if(b.isEmpty()){u.__cr=0;u.__cx=o.position.x;u.__cz=o.position.z}else{const c=b.getCenter(CULL._v);u.__cx=c.x;u.__cz=c.z;u.__cr=Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z)/2}}return u}
+function cullTick(){if(!R3||cur!=='office'||!joined)return;const a=R3.curArea||areaKey(me3.x);const R=20+(R3.dist||12)*1.6;const mx=me3.x,mz=me3.z;
+  const vis=(o,base)=>{if(!base){if(o.visible)o.visible=false;return}const u=cullRad(o);const on=Math.hypot(u.__cx-mx,u.__cz-mz)<R+u.__cr;if(o.visible!==on)o.visible=on};
+  for(const e of R3.areaObjs){if(e.o===R3.ring||e.o===R3.selRing)continue;vis(e.o,e.a===a)}
+  for(const o of SEATOBJ.values())vis(o.g,a==='f1');
+  for(const o of FURNOBJ.values())if(o&&o.isObject3D)vis(o,areaKey(o.position.x)===a)}
+setInterval(()=>{try{cullTick()}catch(e){}},250);
+
 
 /* ===== 개인 자리 (회사) — 컨셉마다 배치가 달라요 ===== */
 const SW_=SGW*CELL;
@@ -88972,7 +89014,7 @@ function syncSeats(force){if(!R3)return;let navDirty=[];
   for(let i=0;i<PSEAT.length;i++){const sig=seatSig(i);const cur=SEATOBJ.get(i);if(cur&&cur.sig===sig&&!force)continue;
     if(cur){R3.scene.remove(cur.g);cur.g.traverse(o=>{if(o.isMesh&&o.userData.batched)o.geometry.dispose()})}
     const u=seatOwner(i);const r=u?seatRoomOf(u):null;const S2=buildSeat(r?r.room:DEFAULT_ROOM,r?r.eq:DEF_EQ,{tile:!!u,screensOff:!!u&&!isOnline(u),notes:r&&r.notes,glass:THC().glass});const p=PSEAT[i];
-    const outer=new THREE.Group();outer.position.set(p.x,0,p.z);outer.rotation.y=(p.r||0)*Math.PI/2;S2.g.position.set(-SW_/2,0,-SW_/2);outer.add(S2.g);batchGroup(outer);outer.visible=!R3.curArea||R3.curArea==='f1';outer.userData.seat=i;R3.scene.add(outer);
+    const outer=new THREE.Group();outer.position.set(p.x,0,p.z);outer.rotation.y=(p.r||0)*Math.PI/2;S2.g.position.set(-SW_/2,0,-SW_/2);outer.add(S2.g);if(window.NOMERGE)batchGroup(outer);else decoMerge(outer);outer.visible=!R3.curArea||R3.curArea==='f1';outer.userData.seat=i;R3.scene.add(outer);
     const fx=[];outer.traverse(m=>{const u2=m.userData;if(u2.wag||u2.bob||u2.pulse||u2.spinY)fx.push(m)});
     const sol=S2.solids.map(b=>{const a=s2w(i,b.x0,b.z0),c=s2w(i,b.x1,b.z1);return{x0:Math.min(a.x,c.x),x1:Math.max(a.x,c.x),z0:Math.min(a.z,c.z),z1:Math.max(a.z,c.z)}});
     SEATOBJ.set(i,{g:outer,sig,fx,sits:S2.sits.map(s=>{const w=s2w(i,s.x,s.z);return{...s,x:w.x,z:w.z,r:s.r+(p.r||0)*Math.PI/2}}),solids:sol});navDirty.push(i)}
@@ -115979,7 +116021,7 @@ function makeAvatarV2(ch,eq,gold){
     face:(head,c,e)=>head.add(faceMesh(c,e,c.g==='f')),
     extras:(e,c,chest,head,g)=>{if(gold)return;hat3D(e.hat,head,c);hatExtra3D(e.hat,head);const bf=new THREE.Group();bf.position.y=-.62;chest.add(bf);add3dExtras(e,c,bf,head,g)}});
   let ride=null;if(!gold&&eq.ride&&eq.ride!=='rd_none'&&RIDEK[eq.ride]){const rg=makeRide(eq.ride);rg.visible=false;P.g.add(rg);ride={g:rg,id:eq.ride}}
-  P.ride=ride;return P}
+  P.ride=ride;if(!window.NOMERGE)avMerge(P);return P}
 function makeAvatarOld(ch,eq,gold){
   ch=cleanCh(ch);eq=cleanEq(eq);ch=dressCh(ch,eq);if(gold)ch={skin:'#e8b923',hair:'#d4a017',shirt:'#e8b923',pants:'#c99a10'};
   const g=new THREE.Group(),body=new THREE.Group();g.add(body);
@@ -116219,7 +116261,7 @@ function playEmote(cid,e){const a=AV.get(cid);if(!a||!(EMOS[e]||e==='sit'))retur
 $$('#emo [data-e]').forEach(b=>b.onclick=()=>doEmote(b.dataset.e));
 $('#emoMore').onclick=()=>{const p=$('#emoPanel');if(mobileUI())p.style.cssText='';p.classList.toggle('hide');if(!p.classList.contains('hide'))renderEmoPanel()};
 function sendPos(force){if(!joined)return;const now=performance.now();let dr=me3.r-(me3.lsr??me3.r);dr=Math.abs(Math.atan2(Math.sin(dr),Math.cos(dr)));
-  if(force||(me3.moving&&(now-me3.lastSend>50||(dr>.35&&now-me3.lastSend>40)))||(!me3.moving&&me3.sentMoving)||now-me3.lastSend>3000){const dtS=(now-me3.lastSend)/1000;let vx=0,vz=0;if(me3.moving&&me3.lsx!=null&&dtS>.02&&dtS<.6){vx=(me3.x-me3.lsx)/dtS;vz=(me3.z-me3.lsz)/dtS;const sp=Math.hypot(vx,vz);if(sp>25){vx*=25/sp;vz*=25/sp}}
+  if(force||(me3.moving&&(now-me3.lastSend>90||(dr>.35&&now-me3.lastSend>70)))||(!me3.moving&&me3.sentMoving)||now-me3.lastSend>3000){const dtS=(now-me3.lastSend)/1000;let vx=0,vz=0;if(me3.moving&&me3.lsx!=null&&dtS>.02&&dtS<.6){vx=(me3.x-me3.lsx)/dtS;vz=(me3.z-me3.lsz)/dtS;const sp=Math.hypot(vx,vz);if(sp>25){vx*=25/sp;vz*=25/sp}}
     Net.pub('pos',{x:+me3.x.toFixed(2),z:+me3.z.toFixed(2),r:+me3.r.toFixed(2),m:me3.moving,vx:+vx.toFixed(2),vz:+vz.toFixed(2),ps:me3.pose,zt:me3.zt||0,u:me3.useZ?1:0,ut:me3.ut||0,rd:riding()?1:0});me3.lastSend=now;me3.sentMoving=me3.moving;me3.lsx=me3.x;me3.lsz=me3.z;me3.lsr=me3.r}}
 
 const NPC=[];const RES=new Set();const npcSync=()=>{},npcUpdate=()=>{},npcRename=()=>{};
@@ -116271,8 +116313,8 @@ function renderFStore(){const el=$('#fstore');if(!el)return;const show=!!(deco&&
   bindStore('#fstore',renderFStore);$('#fsX').onclick=()=>$('#decoBtn').click()}
 
 /* ===== 첫 화면 (로그인 후 로비) ===== */
-const APPV='v114';
-const PATCH=[['v114','🏢 사무실 맵 전체 리디자인 (GPT 제작): 구역별 바닥 무늬(카펫 타일·헤링본·타일·데크·잔디), 걸레받이·몰딩·창틀·문틀·유리 파티션, 조명, 방마다 있는 소품 43종을 디테일하게'],['v113','🎨 캐릭터·옷·헤어·얼굴·모자·안경·날개·꼬리·오라·펫·아티팩트, 가구·전자기기·소품·벽 장식, 탈것 22종을 전부 새로 디자인했어요 (GPT 아트 디렉팅) · 망토는 진짜 천처럼, 인형탈은 진짜 음식처럼, 삼각형 수는 오히려 줄여서 더 가볍게'],['v112','🧹 지운 기능 흔적 정리: 재테크·혼자 놀기 메뉴, 채널 고르기 화면, NPC 코드, 시설 해금(정원 5명 고정 버그도 고침 → 50명), 연차, 카지노·즉석 복권, 재테크 호칭 3종(환불) · 🔄 새 버전이 올라오면 화면 위에 알려 줘요'],['v111','📍 장소 채팅 정리: 장소가 없는 복도·빈 공간에서는 12m 안 사람에게만 · 보내면 몇 명에게 보였는지 알려 줘요 · 출근 화면이 아닐 땐 장소 채팅을 안 받아요'],['v110','🎨 꾸미기 아이템 다시 만들기: 서랍장·미니 냉장고·패브릭 소파·벽걸이 TV(화면 그림)·에어컨·스피커 2종·게이밍 PC(유리 옆판·RGB 팬)·옷걸이(코트·모자·우산)·책 더미·레고·장스탠드 · 티가 잘 안 나던 6종(골드바·반지·태블릿·과자·포스트잇·에너지 드링크)은 빼고 산 값 환불'],['v109','🎬 장소마다 동작이 달라져요: 노래방 마이크 · 탬버린 · 밴드(드럼·기타·건반·보컬) · 명상 가부좌 · 요가 · 커피 마시기 · 독서 · 안마의자 · 오락기 · 탁구 · 고양이 쓰다듬기 · 사우나 수건 · 바벨 · 밥 먹기 · 보드게임 카드 · 화장실 폰 · 손에 드는 소품 · 🏙️ 옥상: 데크·전구 줄·바비큐·피크닉 테이블·선베드·파라솔·망원경·텃밭·농구 골대·자판기'],['v108','🧹 재테크(주식·적금·로또)·카지노 삭제 · 쓸모없는 방 15곳 삭제(우편실·회의실2·서버실·창고·의무실·주차장·대강당·샤워실·인사팀·복권방·증권사·골프·은행·이사회실·카지노) · 남은 방을 당겨서 건물을 절반 가까이 줄임 · 장소 채팅은 같은 장소 사람에게만'],['v107','🫥 월루 상태(머리 위에 지금 뭐 하는 척) · ☕ 수다 테이블(탕비실·라운지·카페 등에 앉으면 같이 앉은 사람끼리만 대화) · 🏆 게시판에 오늘의 꾸미기 자랑 · 혼자 놀기 탭 정리, 업무·재테크는 메뉴 뒤로'],['v106','🏢 채널 없앰 → 첫 화면이 바로 구인구직 게시판(모든 회사가 한눈에) · 💬 로비 수다방 · 시설 구매 없앰(모두 열려 있어요)'],['v105','🔓 잠긴 구역 모두 열림 · 🏢 회사 여러 개 만들기 · ✏️ 직급 이름 직접 입력 · 🐢 렉 줄이기(NPC 없앰 · 그림자는 높음에서만) · 💬 장소 채팅도 다른 장소에 흐리게 보이게 · 📶 빠른 서버 먼저 + 내 지연 시간 표시'],['v104','👁️ Q키 1인칭 다시 추가 · ⚡ 같은 회사 사람끼리 직접 연결(P2P)로 위치·채팅 지연 줄임 · 위치를 더 자주 보냄 · 다른 사람 채팅 글씨가 안 보이던 문제 · Esc로 마우스 꺼낼 때 화면이 마우스를 따라 돌던 문제 고침'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
+const APPV='v115';
+const PATCH=[['v115','⚡ 렉 줄이기: 같은 재질끼리 합쳐서 그리기 횟수(드로우콜) 1,350 → 약 300, 멀리 있는 자리·건물은 안 그림, 시야 거리 줄임, 위치 전송량 절반'],['v114','🏢 사무실 맵 전체 리디자인 (GPT 제작): 구역별 바닥 무늬(카펫 타일·헤링본·타일·데크·잔디), 걸레받이·몰딩·창틀·문틀·유리 파티션, 조명, 방마다 있는 소품 43종을 디테일하게'],['v113','🎨 캐릭터·옷·헤어·얼굴·모자·안경·날개·꼬리·오라·펫·아티팩트, 가구·전자기기·소품·벽 장식, 탈것 22종을 전부 새로 디자인했어요 (GPT 아트 디렉팅) · 망토는 진짜 천처럼, 인형탈은 진짜 음식처럼, 삼각형 수는 오히려 줄여서 더 가볍게'],['v112','🧹 지운 기능 흔적 정리: 재테크·혼자 놀기 메뉴, 채널 고르기 화면, NPC 코드, 시설 해금(정원 5명 고정 버그도 고침 → 50명), 연차, 카지노·즉석 복권, 재테크 호칭 3종(환불) · 🔄 새 버전이 올라오면 화면 위에 알려 줘요'],['v111','📍 장소 채팅 정리: 장소가 없는 복도·빈 공간에서는 12m 안 사람에게만 · 보내면 몇 명에게 보였는지 알려 줘요 · 출근 화면이 아닐 땐 장소 채팅을 안 받아요'],['v110','🎨 꾸미기 아이템 다시 만들기: 서랍장·미니 냉장고·패브릭 소파·벽걸이 TV(화면 그림)·에어컨·스피커 2종·게이밍 PC(유리 옆판·RGB 팬)·옷걸이(코트·모자·우산)·책 더미·레고·장스탠드 · 티가 잘 안 나던 6종(골드바·반지·태블릿·과자·포스트잇·에너지 드링크)은 빼고 산 값 환불'],['v109','🎬 장소마다 동작이 달라져요: 노래방 마이크 · 탬버린 · 밴드(드럼·기타·건반·보컬) · 명상 가부좌 · 요가 · 커피 마시기 · 독서 · 안마의자 · 오락기 · 탁구 · 고양이 쓰다듬기 · 사우나 수건 · 바벨 · 밥 먹기 · 보드게임 카드 · 화장실 폰 · 손에 드는 소품 · 🏙️ 옥상: 데크·전구 줄·바비큐·피크닉 테이블·선베드·파라솔·망원경·텃밭·농구 골대·자판기'],['v108','🧹 재테크(주식·적금·로또)·카지노 삭제 · 쓸모없는 방 15곳 삭제(우편실·회의실2·서버실·창고·의무실·주차장·대강당·샤워실·인사팀·복권방·증권사·골프·은행·이사회실·카지노) · 남은 방을 당겨서 건물을 절반 가까이 줄임 · 장소 채팅은 같은 장소 사람에게만'],['v107','🫥 월루 상태(머리 위에 지금 뭐 하는 척) · ☕ 수다 테이블(탕비실·라운지·카페 등에 앉으면 같이 앉은 사람끼리만 대화) · 🏆 게시판에 오늘의 꾸미기 자랑 · 혼자 놀기 탭 정리, 업무·재테크는 메뉴 뒤로'],['v106','🏢 채널 없앰 → 첫 화면이 바로 구인구직 게시판(모든 회사가 한눈에) · 💬 로비 수다방 · 시설 구매 없앰(모두 열려 있어요)'],['v105','🔓 잠긴 구역 모두 열림 · 🏢 회사 여러 개 만들기 · ✏️ 직급 이름 직접 입력 · 🐢 렉 줄이기(NPC 없앰 · 그림자는 높음에서만) · 💬 장소 채팅도 다른 장소에 흐리게 보이게 · 📶 빠른 서버 먼저 + 내 지연 시간 표시'],['v104','👁️ Q키 1인칭 다시 추가 · ⚡ 같은 회사 사람끼리 직접 연결(P2P)로 위치·채팅 지연 줄임 · 위치를 더 자주 보냄 · 다른 사람 채팅 글씨가 안 보이던 문제 · Esc로 마우스 꺼낼 때 화면이 마우스를 따라 돌던 문제 고침'],['v50','채널마다 회사가 따로 · 실시간 접속 인원 · 한 아이디 한 곳 접속 · Enter 채팅 · 조작법'],['v49','첫 화면 로비 · 채널별 구인구직 · 게임 화면 위에 뜨는 메뉴 창'],['v48','전체화면 출근 화면 · 더 매끈해진 캐릭터 · 접히는 반투명 채팅'],['v47','회사 컨셉마다 사옥 색감 · 구역 이름 · 자리 배치 · 소품 · 이스터에그가 달라져요'],['v47','내 자리 점수 · 등급 버프 · 꾸미기 세트 · 좋아요 · 베스트 자리'],['v47','헤어 전면 개편 + 염색(끝 염색 · 브릿지 · 반반) · 키/머리 크기'],['v47','초사이어인 · 울트라 본능 · 은하수 등 특수 오라 15종, 새 의상 · 모자 · 호칭'],['v47','채널 시스템 · 그래픽 품질 설정 · 렉 최적화'],['v46','내 홈피 = 사무실 내 자리 꾸미기 · 회사 물품 격자 배치']];
 function showLanding(){const el=$('#landing');if(!el||KICK||!SESSION)return;if(!el.classList.contains('hide')){renderLanding();return}LBY.step='board';LBY.busy=null;LBY.ch=chanPref();el.classList.remove('hide');document.body.classList.add('landing-on');bgStart();renderLanding();(async()=>{try{if(!ONLINE_ACCT)return;if(!Net.c&&!await ensureConn())return;lobbySub();Net.c.publish(LOBBY+'who','{}');lpSend();lbRefresh()}catch(e){}})()}
 setInterval(()=>{if(landingOn())lbRefresh()},3000);
 function hideLanding(){const el=$('#landing');if(el)el.classList.add('hide');document.body.classList.remove('landing-on')}
@@ -116290,7 +116332,7 @@ function renderChBtn(){}
 /* ===== 그래픽 품질 ===== */
 const GQN={auto:'자동',low:'낮음 (폰 추천)',mid:'보통',high:'높음'};
 function gq(){const v=S&&S.set&&S.set.gq||'auto';return v==='auto'?(LOWQ?'low':'mid'):v}
-function applyGQ(){if(!R3)return;const q=gq();R3.renderer.setPixelRatio(Math.min(devicePixelRatio||1,q==='low'?1:q==='mid'?1.25:2));R3.sun.castShadow=q==='high';R3.renderer.shadowMap.enabled=q==='high';R3.renderer.shadowMap.autoUpdate=false;R3.renderer.shadowMap.needsUpdate=true;R3.camera.far=q==='low'?140:q==='mid'?260:600;R3.camera.updateProjectionMatrix();resize3D();try{npcSync()}catch(e){}}
+function applyGQ(){if(!R3)return;const q=gq();R3.renderer.setPixelRatio(Math.min(devicePixelRatio||1,q==='low'?1:q==='mid'?1.25:2));R3.sun.castShadow=q==='high';R3.renderer.shadowMap.enabled=q==='high';R3.renderer.shadowMap.autoUpdate=false;R3.renderer.shadowMap.needsUpdate=true;R3.camera.far=q==='low'?90:q==='mid'?130:220;if(R3.scene.fog){R3.scene.fog.near=q==='low'?35:q==='mid'?50:70;R3.scene.fog.far=R3.camera.far}R3.camera.updateProjectionMatrix();resize3D();try{npcSync()}catch(e){}}
 const avDist=()=>{const q=gq();return q==='low'?24:q==='mid'?38:56};
 
 /* ===== 내 홈피: 내 자리 꾸미기 (격자 3D 편집기) ===== */
